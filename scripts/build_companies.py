@@ -178,6 +178,74 @@ def paraguay(sh, tmp):
     return n
 
 
+def brazil(sh, tmp):
+    """Brazil's CNPJ register (Receita Federal). Kept for search: corporations (S.A.) and companies with declared capital of
+    R$ 1 million or more, with their partners and shareholders. The full register stays in the archive."""
+    man = DATA / "br_cnpj" / "manifest.json"
+    if not man.exists():
+        return 0, 0
+    m = json.loads(man.read_text())
+    month = m.get("latest_complete") or m.get("latest")
+    files = (m.get("months", {}).get(month) or {}).get("files", {})
+    if not any(f.startswith("Empresas") for f in files) or not any(f.startswith("Socios") for f in files):
+        return 0, 0
+    assets = {a["name"]: a["url"] for a in release_assets(f"br_cnpj-{month}")}
+    def table(prefix):
+        out = {}
+        for f, v in files.items():
+            if f.startswith(prefix) and v.get("asset") in assets:
+                z = zipfile.ZipFile(fetch(assets[v["asset"]], tmp / "brt.zip"))
+                with z.open(z.namelist()[0]) as fh:
+                    for r in csv.reader(io.TextIOWrapper(fh, encoding="latin-1", errors="replace", newline=""), delimiter=";"):
+                        if len(r) >= 2:
+                            out[r[0]] = r[1].strip()
+        return out
+    nat, qual = table("Naturezas"), table("Qualificacoes")
+    SA = {"2046", "2054", "2038", "2011", "2003", "2143"}  # S.A. (open, closed), state companies, cooperatives
+    PORTE = {"01": "micro", "03": "small", "05": "other (medium or large)"}
+    keep, nc = {}, 0
+    for f in sorted(x for x in files if x.startswith("Empresas")):
+        if files[f].get("asset") not in assets:
+            continue
+        z = zipfile.ZipFile(fetch(assets[files[f]["asset"]], tmp / "bre.zip"))
+        with z.open(z.namelist()[0]) as fh:
+            for r in csv.reader(io.TextIOWrapper(fh, encoding="latin-1", errors="replace", newline=""), delimiter=";"):
+                if len(r) < 7:
+                    continue
+                try:
+                    cap = float(r[4].replace(".", "").replace(",", ".") or 0)
+                except ValueError:
+                    cap = 0
+                if r[2] not in SA and cap < 1_000_000:
+                    continue
+                rec = {"id": "BR" + r[0], "n": r[1].strip(), "t": f"CNPJ {r[0][:2]}.{r[0][2:5]}.{r[0][5:8]}/…", "s": f"Capital R$ {cap:,.0f}" + (f" · size: {PORTE[r[5]]}" if r[5] in PORTE else ""),
+                       "k": nat.get(r[2], r[2]), "a": r[6].strip(), "x": "https://solucoes.receita.fazenda.gov.br/servicos/cnpjreva/cnpjreva_solicitacao.asp",
+                       "src": f"Receita Federal CNPJ open data ({month})", "_p": []}
+                keep[r[0]] = rec
+                nc += 1
+    npp = 0
+    for f in sorted(x for x in files if x.startswith("Socios")):
+        if files[f].get("asset") not in assets:
+            continue
+        z = zipfile.ZipFile(fetch(assets[files[f]["asset"]], tmp / "brs.zip"))
+        with z.open(z.namelist()[0]) as fh:
+            for r in csv.reader(io.TextIOWrapper(fh, encoding="latin-1", errors="replace", newline=""), delimiter=";"):
+                if len(r) < 6 or r[0] not in keep:
+                    continue
+                e = keep[r[0]]
+                kind = {"1": "company", "2": "person", "3": "foreign"}.get(r[1], "")
+                role = qual.get(r[4], r[4])
+                since = f"{r[5][:4]}-{r[5][4:6]}-{r[5][6:8]}" if len(r[5]) == 8 else ""
+                if len(e["_p"]) < 80:
+                    e["_p"].append(f"{r[2].strip()} ({role}{', since ' + since if since else ''})")
+                sh.person("Brazil", {"n": r[2].strip(), "r": role + (f" since {since}" if since else "") + (" (company)" if kind == "company" else ""), "co": e["n"], "t": e["t"], "x": e["x"]})
+                npp += 1
+    for e in keep.values():
+        e["o"] = "; ".join(e.pop("_p"))
+        sh.company("Brazil", e)
+    return nc, npp
+
+
 class Shards:
     def __init__(self):
         self.co, self.pe = {}, {}
@@ -326,6 +394,11 @@ def main():
             counts[label] = fn(sh, tmp)
         except Exception as e:
             errors.append(f"{label}: {e!r}"[:300])
+    try:
+        c, p = brazil(sh, tmp)
+        counts["Brazil companies (CNPJ: S.A. and capital of R$ 1 million or more)"], counts["Brazil partners and shareholders (CNPJ)"] = c, p
+    except Exception as e:
+        errors.append(f"brazil: {e!r}"[:300])
     shards = write(sh, out)
     man = {"counts": counts, "errors": errors, "shards": shards}
     (out / "companies.json").write_text(json.dumps(man, ensure_ascii=False))
