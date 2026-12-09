@@ -1,0 +1,11 @@
+{
+ "errors": [
+  "2026-12-09T16:44:40+00:00 https://www.infoprobidad.cl/img/favico-img/manifest.json: HTTP Error 404: Not Found"
+ ],
+ "files": {},
+ "last_run": "2026-12-09T16:44:40+00:00",
+ "links_seen": [
+  "https://www.infoprobidad.cl/img/favico-img/manifest.json"
+ ],
+ "source": "Chile: InfoProbidad (declarations of interests and assets)"
+}
