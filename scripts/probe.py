@@ -1,28 +1,39 @@
-"""Check whether CNV's public company pages answer automated requests (manual run)."""
+"""Look at the structure of a CNV public filing page (manual run)."""
+import json
 import re
 import sys
 import urllib.request
 
 UA = "public-records archive (+https://github.com/argtool27/public-records)"
+H = "https://aif2.cnv.gov.ar"
 
 
-def show(name, url, pat=None, raw=0):
+def get(url, data=None, headers=None):
+    h = {"User-Agent": UA}
+    h.update(headers or {})
+    with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=h), timeout=60) as r:
+        return r.status, dict(r.headers), r.read()
+
+
+s, h, b = get(f"{H}/presentations/publicview/ab50ac0b-d61f-4536-9eae-7195f8ff44bb")
+t = b.decode("utf-8", "replace")
+guids = list(dict.fromkeys(re.findall(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", t)))
+print("GUIDS", guids[:20])
+for g in guids[:6]:
+    i = t.find(g)
+    print("CTX", g, "::", re.sub(r"\s+", " ", t[max(0, i - 400):i + 200]))
+for m in re.findall(r".{0,200}(?:ValetKey|blobHost|DownloadBlob|apiUrl|baseUrl)[^\n]{0,300}", t)[:10]:
+    print("JS", re.sub(r"\s+", " ", m)[:500])
+for src in re.findall(r'<script[^>]+src="(/[^"]+)"', t):
+    if "lib/" in src:
+        continue
     try:
-        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=40) as r:
-            t = r.read(900000).decode("utf-8", "replace")
-            out = f"OK {name} {r.status} len={len(t)}"
-        if pat:
-            m = list(dict.fromkeys(str(x)[:200] for x in re.findall(pat, t, re.S | re.I)))
-            out += f" n={len(m)} :: " + " | ".join(m[:40])
-        if raw:
-            out += " RAW:: " + re.sub(r"\s+", " ", t[:raw])
-        print(out[:4000])
+        _, _, js = get(H + src)
+        js = js.decode("utf-8", "replace")
+        for m in re.findall(r".{0,200}(?:ValetKey|DownloadBlob|blob)[^\n]{0,300}", js)[:8]:
+            print("JSF", src, "::", re.sub(r"\s+", " ", m)[:600])
     except Exception as e:
-        print(f"ERR {name}: {type(e).__name__} {str(e)[:200]}")
-
-
-show("cnv empresa", "https://www.cnv.gov.ar/SitioWeb/Empresas/Empresa/30546689979", r'(href="[^"]*(?:aif2|publicview|HechosRelevantes|Hecho)[^"]*"|/SitioWeb/Empresas/[A-Za-z]+/[^"\s]{0,80})')
-show("cnv hechos", "https://www.cnv.gov.ar/SitioWeb/Empresas/Empresa/30546689979?fdesde=01/11/2026&fhasta=09/12/2026#hechos", r'(publicview/[0-9a-f-]{36})')
-show("aif2 viewer", "https://aif2.cnv.gov.ar/presentations/publicview/ab50ac0b-d61f-4536-9eae-7195f8ff44bb", raw=600)
-show("aif2 js", "https://aif2.cnv.gov.ar/", r'(src="[^"]+\.js"|/api/[A-Za-z/]+)')
+        print("ERR", src, e)
+fi = re.search(r"Fecha.{0,400}", t, re.S)
+print("FECHA", re.sub(r"\s+", " ", fi.group(0))[:500] if fi else None)
 sys.exit(0)
