@@ -6,6 +6,7 @@ manifest with checksums, sizes and dates is kept in git. Nothing is ever deleted
 Usage: python3 scripts/files_from_pages.py <source_id>
 """
 import html
+import json
 import pathlib
 import re
 import sys
@@ -18,6 +19,12 @@ SOURCES = {
                      "pages": ["https://www.infolobby.cl/DatosAbiertos/Catalogos", "https://www.infolobby.cl/DatosAbiertos"]},
     "cl_infoprobidad": {"title": "Chile: InfoProbidad (declarations of interests and assets)",
                         "pages": ["https://www.infoprobidad.cl/DatosAbiertos/DatosAbiertos"]},
+    "ar_igj": {"title": "Argentina: IGJ and National Companies Register (entities, directors and officers)",
+               "ckan": ("https://datos.jus.gob.ar", ["igj", "registro nacional de sociedades"]), "pages": []},
+    "pe_sunat_ruc": {"title": "Peru: SUNAT taxpayer register (padrón reducido del RUC)",
+                     "direct": ["http://www2.sunat.gob.pe/padron_reducido_ruc.zip"], "pages": []},
+    "ec_supercias": {"title": "Ecuador: Superintendencia de Compañías company directory",
+                     "pages": ["https://www.supercias.gob.ec/portalscvs/", "https://appscvsmovil.supercias.gob.ec/ranking/reporte.html"]},
     "br_eagendas": {"title": "Brazil: e-Agendas (diaries of federal executive officials)",
                     "pages": ["https://www.gov.br/cgu/pt-br/acesso-a-informacao/dados-abertos/arquivos/agenda-de-autoridades"]},
 }
@@ -40,6 +47,21 @@ def main(sid):
             u = urllib.parse.urljoin(page, html.unescape(href))
             if EXT.search(u) and u not in links:
                 links.append(u)
+    for u in cfg.get("direct", []):
+        if u not in links:
+            links.append(u)
+    if cfg.get("ckan"):
+        base, queries = cfg["ckan"]
+        for q in queries:
+            try:
+                j = json.loads(get(f"{base}/api/3/action/package_search?" + urllib.parse.urlencode({"q": q, "rows": 50})))
+                for pkg in j["result"]["results"]:
+                    for res in pkg.get("resources", []):
+                        u = res.get("url", "")
+                        if u and EXT.search(u) and u not in links:
+                            links.append(u)
+            except Exception as e:
+                man.setdefault("errors", []).append(f"{now()} ckan {q}: {str(e)[:160]}")
     man["links_seen"] = links
     added = 0
     import datetime as _dt

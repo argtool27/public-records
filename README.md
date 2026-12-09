@@ -20,3 +20,5 @@ user agent. Nothing is ever deleted; changed files are kept as new versions.
 | mx_dof | Mexico | Diario Oficial de la Federación, full text |
 | gy_petroleum | Guyana | Petroleum agreements, licences and reports (Ministry of Natural Resources) |
 | br_congress | Brazil | Chamber of Deputies events and Senate committee agendas |
+| ar_igj | Argentina | IGJ entities and their directors and officers; National Companies Register |
+| pe_sunat_ruc | Peru | SUNAT taxpayer register (every RUC: name, status, address) |
