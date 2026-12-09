@@ -70,6 +70,11 @@ def argentina_afip(sh, tmp):
             cuit, name, iva, emp = line[:11], line[11:41].strip(), line[43:45], line[48:49]
             if not name:
                 continue
+            g = IGJ_BY_CUIT.get(cuit)
+            if g:  # already in the IGJ register: add the tax details to that record
+                g["s"] = " · ".join(x for x in [g["s"], IVA.get(iva, ""), "employer" if emp == "S" else ""] if x)
+                n += 1
+                continue
             sh.company("Argentina", {"id": "AR" + cuit, "n": name, "t": f"{cuit[:2]}-{cuit[2:10]}-{cuit[10:]}", "s": IVA.get(iva, ""),
                                      "k": "Employer" if emp == "S" else "", "a": "", "x": "https://seti.afip.gob.ar/padron-puc-constancia-internet/ConsultaConstanciaAction.do"})
             n += 1
@@ -211,55 +216,67 @@ def peru(sh, tmp):
 
 
 def argentina(sh, tmp):
-    man = DATA / "ar_igj" / "manifest.json"
-    if not man.exists():
+    """Argentina's IGJ register (companies registered in the City of Buenos Aires, including most large companies): the latest
+    half-yearly snapshot, joined on the company number: entity, addresses, officers and partners, balance sheets, assemblies."""
+    a = [x for x in release_assets("ar_igj-files") if re.search(r"igj-\d{4}-semestre-\d\.zip$", x["name"])]
+    if not a:
         return 0, 0
-    r = subprocess.run(["gh", "release", "view", "ar_igj-files", "--json", "assets"], capture_output=True, text=True)
-    assets = json.loads(r.stdout or "{}").get("assets", [])
-    nc = npp = 0
-    seen_co = set()
-    for a in sorted(assets, key=lambda a: a["name"]):
-        nm = a["name"].lower()
-        p = fetch(a["url"], tmp / "ar.bin")
-        blobs = []
-        if nm.endswith(".zip"):
-            zz = zipfile.ZipFile(p)
-            blobs = [(n, zz.read(n)) for n in zz.namelist() if n.lower().endswith(".csv")]
-        elif nm.endswith(".csv"):
-            blobs = [(nm, p.read_bytes())]
-        for bname, b in blobs:
-            try:
-                t = b.decode("utf-8-sig")
-            except UnicodeDecodeError:
-                t = b.decode("latin-1")
-            rd = csv.DictReader(io.StringIO(t))
-            cols = [c.lower() for c in (rd.fieldnames or [])]
-            is_people = any("apellido" in c or "nombre_autoridad" in c or c in ("autoridad", "nombre") for c in cols) and any("cargo" in c or "rol" in c for c in cols)
-            for row in rd:
-                low = {k.lower(): (v or "").strip() for k, v in row.items() if k}
-                cuit = low.get("cuit") or low.get("cuit_entidad") or ""
-                ent = low.get("razon_social") or low.get("denominacion") or low.get("entidad") or low.get("nombre_entidad") or ""
-                if is_people:
-                    person = " ".join(x for x in [low.get("apellido", ""), low.get("nombre", "")] if x) or low.get("autoridad", "") or low.get("nombre_autoridad", "")
-                    if not person:
-                        continue
-                    sh.person("Argentina", {"n": person, "r": low.get("cargo") or low.get("rol", ""), "co": ent, "t": cuit,
-                                            "x": "https://www.argentina.gob.ar/justicia/igj"})
-                    npp += 1
-                elif ent:
-                    key = cuit or ent
-                    if key in seen_co:
-                        continue
-                    seen_co.add(key)
-                    sh.company("Argentina", {"id": "AR" + (cuit or hashlib.sha1(ent.encode()).hexdigest()[:10]), "n": ent, "t": cuit,
-                                             "s": low.get("estado", "") or low.get("fecha_baja", ""), "k": low.get("tipo_societario") or low.get("tipo_entidad", ""),
-                                             "a": " ".join(x for x in [low.get("domicilio", ""), low.get("localidad", ""), low.get("provincia", "")] if x),
-                                             "f": low.get("fecha_contrato_social") or low.get("fecha_inscripcion", ""), "x": "https://www.argentina.gob.ar/justicia/igj"})
-                    nc += 1
-    return nc, npp
+    newest = max(a, key=lambda x: re.search(r"igj-(\d{4}-semestre-\d)", x["name"]).group(1))
+    z = zipfile.ZipFile(fetch(newest["url"], tmp / "igj.zip"))
+    def rows(part):
+        n = [x for x in z.namelist() if f"igj-{part}-" in x]
+        if not n:
+            return
+        with z.open(n[0]) as fh:
+            yield from csv.DictReader(io.TextIOWrapper(fh, encoding="utf-8-sig", errors="replace", newline=""))
+    ent = {}
+    for r in rows("entidades"):
+        cuit = (r.get("cuit") or "").strip()
+        ent[r["numero_correlativo"]] = {"id": "ARIGJ" + r["numero_correlativo"], "n": (r.get("razon_social") or "").strip(),
+            "t": f"{cuit[:2]}-{cuit[2:10]}-{cuit[10:]}" if len(cuit) == 11 else cuit, "k": (r.get("descripcion_tipo_societario") or "").strip().capitalize(),
+            "s": ("Removed from the register" + (f": {r['detalle_baja'].strip().lower()}" if r.get("detalle_baja") else "")) if r.get("dada_de_baja") else "Registered",
+            "a": "", "x": "https://www.argentina.gob.ar/justicia/igj", "src": "IGJ (Inspección General de Justicia)", "_off": [], "_bal": "", "_asm": [0, ""]}
+    for r in rows("domicilios"):
+        e = ent.get(r["numero_correlativo"])
+        if e:
+            ad = ", ".join(x.strip().title() for x in [f"{r.get('calle', '')} {r.get('numero', '')}", r.get("localidad", ""), r.get("provincia", "")] if x and x.strip())
+            e["a"] = (e["a"] + "; " if e["a"] else "") + f"{(r.get('descripcion_tipo_domicilio') or '').capitalize()}: {ad}" + (f" ({r['codigo_postal']})" if r.get("codigo_postal") else "")
+    for r in rows("balances"):
+        e = ent.get(r["numero_correlativo"])
+        fb = r.get("fecha_balance") or ""
+        if e and fb > e["_bal"][:8]:
+            e["_bal"] = f"{fb} capital {r.get('capital_informado', '')} (filed {r.get('fecha_presentacion', '')})"
+    for r in rows("asambleas"):
+        e = ent.get(r["numero_correlativo"])
+        if e:
+            e["_asm"][0] += 1
+            d = r.get("fecha_realizacion") or r.get("fecha_presentacion") or ""
+            if d > e["_asm"][1]:
+                e["_asm"][1] = d
+    npp = 0
+    for r in rows("autoridades"):
+        e = ent.get(r["numero_correlativo"])
+        name = (r.get("apellido_nombre") or "").strip()
+        if not e or not name:
+            continue
+        role = (r.get("descripcion_tipo_administrador") or "").strip().capitalize()
+        key = (norm(name), role)
+        if len(e["_off"]) < 80 and key not in e.setdefault("_seen", set()):
+            e["_seen"].add(key)
+            e["_off"].append(f"{name} ({role})")
+        sh.person("Argentina", {"n": name, "r": role, "co": e["n"], "t": e["t"], "x": "https://www.argentina.gob.ar/justicia/igj"})
+        npp += 1
+    fmt = lambda d: f"{d[:4]}-{d[4:6]}-{d[6:8]}" if len(d) >= 8 and d[:8].isdigit() else d
+    for e in ent.values():
+        off, bal, asm = e.pop("_off"), e.pop("_bal"), e.pop("_asm"); e.pop("_seen", None)
+        e["o"] = "; ".join(off)
+        e["h"] = "; ".join(x for x in [f"Latest balance sheet: {fmt(bal[:8])}{bal[8:]}" if bal else "", f"{asm[0]} assemblies filed, latest {fmt(asm[1])}" if asm[0] else ""] if x)
+        IGJ_BY_CUIT[e["t"].replace("-", "")] = e
+        sh.company("Argentina", e)
+    return len(ent), npp
 
 
-BUCKET = 60000  # records per file: about 1-3 MB zipped, so a lookup loads one or two small files
+IGJ_BY_CUIT = {}
 
 
 def write(sh, out):
@@ -300,7 +317,7 @@ def main():
         errors.append(f"peru: {e!r}"[:300])
     try:
         c, p = argentina(sh, tmp)
-        counts["Argentina companies"], counts["Argentina directors and officers"] = c, p
+        counts["Argentina companies (IGJ register)"], counts["Argentina officers and partners (IGJ)"] = c, p
     except Exception as e:
         errors.append(f"argentina: {e!r}"[:300])
     for label, fn in (("Argentina companies (AFIP tax register)", argentina_afip), ("Chile companies (Register of Companies and Partnerships)", chile),
