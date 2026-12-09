@@ -1,0 +1,35 @@
+name: Build app data
+
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Collect public records"]
+    types: [completed]
+
+concurrency:
+  group: build-app
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet pypdf
+      - name: Build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: cd scripts && python3 build_app.py /tmp/app
+      - name: Publish as release files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view app-data >/dev/null 2>&1 || gh release create app-data --title "App data (rebuilt every hour)" --notes "Search data for the records app, rebuilt from the archive. Derived files, replaced on each build; the originals are in the other releases."
+          mkdir -p /tmp/flat
+          cd /tmp/app && find . -type f | while read f; do n=$(echo "${f#./}" | sed 's#/#__#g'); cp "$f" "/tmp/flat/$n"; done
+          ls -la /tmp/flat | head -50
+          gh release upload app-data /tmp/flat/* --clobber

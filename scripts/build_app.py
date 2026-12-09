@@ -1,0 +1,269 @@
+"""Build the regional records app's data (run in GitHub Actions, where the original files are reachable).
+
+Usage: python3 build_app.py <out_dir>
+Writes docs.json (small, always loaded), p/<source>/<YYYY-MM>.json month files ({"docs": [...], "passages": [...]}),
+and manifest.json listing months and their files. Only records from 2023 onwards.
+"""
+import csv
+import datetime as dt
+import gzip
+import io
+import json
+import pathlib
+import re
+import subprocess
+import sys
+import zipfile
+
+from common import DATA
+
+SINCE = "2023-01-01"
+REPO = "https://github.com/argtool27/public-records"
+csv.field_size_limit(10**8)
+PASSAGE = 1400
+
+
+def split(text):
+    paras = [re.sub(r"[ \t]+", " ", p).strip() for p in re.split(r"\n\s*\n", text or "") if p.strip()]
+    out, cur = [], ""
+    for p in paras:
+        while len(p) > PASSAGE * 2:
+            cut = p.rfind(". ", PASSAGE, PASSAGE * 2)
+            cut = cut + 1 if cut > 0 else PASSAGE * 2
+            if cur:
+                out.append(cur)
+                cur = ""
+            out.append(p[:cut].strip())
+            p = p[cut:].strip()
+        if len(cur) + len(p) + 1 <= PASSAGE:
+            cur = f"{cur}\n{p}" if cur else p
+        else:
+            if cur:
+                out.append(cur)
+            cur = p
+    if cur:
+        out.append(cur)
+    return out
+
+
+class Out:
+    def __init__(self):
+        self.months = {}   # (src_key, month) -> {"docs": [], "passages": []}
+        self.always = {"docs": [], "passages": []}
+        self.n = 0
+
+    def add(self, key, doc, text, always=False):
+        if not doc.get("date") or doc["date"] < SINCE:
+            if not always:
+                return
+        self.n += 1
+        doc["id"] = f"{key.upper()[:2]}{self.n}"
+        ps = split(text) or [doc.get("title", "")]
+        doc["passages"] = doc["total_passages"] = len(ps)
+        b = self.always if always else self.months.setdefault((key, doc["date"][:7]), {"docs": [], "passages": []})
+        if not always:
+            doc["file"] = f"p/{key}/{doc['date'][:7]}.json"
+        b["docs"].append(doc)
+        b["passages"].extend({"d": doc["id"], "i": i, "t": t} for i, t in enumerate(ps))
+
+
+def release_assets(tag):
+    r = subprocess.run(["gh", "release", "view", tag, "--json", "assets"], capture_output=True, text=True)
+    return json.loads(r.stdout or "{}").get("assets", [])
+
+
+def fetch(url, path):
+    subprocess.run(["curl", "-sSL", "--retry", "3", "-o", str(path), url], check=True)
+    return path
+
+
+def latest(tag, contains):
+    c = [a for a in release_assets(tag) if contains in a["name"]]
+    return sorted(c, key=lambda a: a["name"])[-1] if c else None
+
+
+def utf16_rows(path):
+    raw = open(path, "rb").read(4)
+    enc = "utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig"
+    with open(path, encoding=enc, newline="", errors="replace") as fh:
+        yield from csv.DictReader(fh)
+
+
+def mx_dof(o):
+    for f in sorted((DATA / "mx_dof" / "notes").glob("*/*.jsonl.gz")):
+        with gzip.open(f, "rt", encoding="utf-8") as fh:
+            for line in fh:
+                if not line.strip():
+                    continue
+                r = json.loads(line)
+                o.add("mx_dof", {"src": "Mexico: official gazette (DOF)", "org": "Mexico", "kind": "Gazette notice", "date": r["date"],
+                                 "title": r["title"][:220], "url": r["url"], "archive": f"{REPO}/blob/main/data/mx_dof/notes/{r['date'][:4]}/{r['date']}.jsonl.gz",
+                                 "lead": re.sub(r"\s+", " ", r["text"][:400])[:220]}, r["text"])
+
+
+def cl_infolobby(o, tmp):
+    files = {}
+    for name in ["audiencias.csv", "datosAudiencia.csv", "asistenciasPasivos.csv", "asistenciasActivos.csv", "otrosAsistentes.csv", "viajes.csv", "donativos.csv"]:
+        a = latest("cl_infolobby-files", "_" + name)
+        if a:
+            files[name] = fetch(a["url"], tmp / name)
+    if "audiencias.csv" not in files:
+        return
+    aud = {}
+    for r in utf16_rows(files["audiencias.csv"]):
+        d = (r.get("fechaEvento") or "")[:10]
+        if d >= SINCE:
+            aud[r["CodigoURI"]] = {"date": d, "org": r.get("organismo", ""), "uri": r.get("uriAudiencia", "")}
+    for r in utf16_rows(files.get("datosAudiencia.csv", "/dev/null")) if "datosAudiencia.csv" in files else []:
+        a = aud.get(r.get("CodigoURI"))
+        if a:
+            a["materia"], a["desc"], a["obs"] = r.get("materia", ""), r.get("descripcion", ""), r.get("observaciones", "")
+    for key, name, fields in [("pas", "asistenciasPasivos.csv", ("pasivo", "cargo")), ("act", "asistenciasActivos.csv", ("activo", "empresaLobby", "representado", "giroRepresentado")), ("otr", "otrosAsistentes.csv", ("asistente",))]:
+        if name not in files:
+            continue
+        for r in utf16_rows(files[name]):
+            a = aud.get(r.get("codigoAudiencia"))
+            if a:
+                a.setdefault(key, []).append(" / ".join(r.get(f, "") for f in fields if r.get(f)))
+    for code, a in aud.items():
+        reps = sorted({x.split(" / ")[2] for x in a.get("act", []) if len(x.split(" / ")) > 2} - {""})
+        title = f"{a['org']}: {('meeting with ' + ', '.join(reps[:3])) if reps else 'lobbying meeting'}"
+        text = (f"Lobbying meeting (Chile, InfoLobby) on {a['date']} at {a['org']}.\nOfficials: {'; '.join(a.get('pas', [])) or 'not listed'}\n"
+                f"Lobbyists and interest representatives (name / firm / represented / sector): {'; '.join(a.get('act', [])) or 'not listed'}\n"
+                f"Other attendees: {'; '.join(a.get('otr', [])) or 'none'}\nSubject: {a.get('materia', '')}\nDescription: {a.get('desc', '')}\n{a.get('obs', '')}")
+        o.add("cl_lobby", {"src": "Chile: lobbying meetings (InfoLobby)", "org": "Chile", "kind": "Lobbying meeting", "date": a["date"], "title": title[:220],
+                           "url": a.get("uri") or "https://www.infolobby.cl/", "archive": f"{REPO}/releases/tag/cl_infolobby-files", "lead": (a.get("materia", "") + " — " + a.get("desc", ""))[:220]}, text)
+    for name, kind, dfield in [("viajes.csv", "Official trip", "fechaInicio"), ("donativos.csv", "Gift to an official", "fechaDonativo")]:
+        if name not in files:
+            continue
+        for r in utf16_rows(files[name]):
+            d = (r.get(dfield) or "")[:10]
+            if d < SINCE:
+                continue
+            text = "\n".join(f"{k}: {v}" for k, v in r.items() if k and v)
+            o.add("cl_lobby", {"src": "Chile: lobbying meetings (InfoLobby)", "org": "Chile", "kind": kind, "date": d,
+                               "title": f"{kind}: {r.get('pasivo', '')}, {r.get('organismo', '')}"[:220], "url": "https://www.infolobby.cl/",
+                               "archive": f"{REPO}/releases/tag/cl_infolobby-files", "lead": (r.get("descripcion") or r.get("destino") or "")[:220]}, text)
+
+
+def br_eagendas(o, tmp):
+    a = latest("br_eagendas-files", "dados_e-agendas")
+    if not a:
+        return
+    z = zipfile.ZipFile(fetch(a["url"], tmp / "eagendas.zip"))
+    for n in z.namelist():
+        if not n.endswith(".csv") or n[:7] < SINCE[:7]:
+            continue
+        with z.open(n) as fh:
+            for r in csv.DictReader(io.TextIOWrapper(fh, encoding="utf-8", errors="replace")):
+                parts = r.get("Participantes", "") or ""
+                if "||" not in parts and not re.search(r"(?i)representantes? de|particular", parts):
+                    continue  # keep only appointments with people from outside government
+                ds = r.get("Data de início", "")
+                try:
+                    d = dt.datetime.strptime(ds, "%d-%m-%Y").date().isoformat()
+                except ValueError:
+                    continue
+                text = "\n".join(f"{k}: {v}" for k, v in r.items() if k and v and v != "ND")
+                o.add("br_agendas", {"src": "Brazil: officials' diaries (e-Agendas)", "org": "Brazil", "kind": r.get("Tipo de registro", "Appointment"), "date": d,
+                                     "title": f"{r.get('Nome', '')} ({r.get('Cargo/Função', '')}, {r.get('Órgão/Entidade', '')}): {r.get('Assunto do Compromisso', '')}"[:220],
+                                     "url": "https://eagendas.cgu.gov.br/", "archive": f"{REPO}/releases/tag/br_eagendas-files", "lead": parts[:220]}, text)
+
+
+def br_congress(o):
+    for f in sorted((DATA / "br_congress").glob("*/*_camara_eventos.json.gz")):
+        with gzip.open(f, "rt", encoding="utf-8") as fh:
+            for e in json.load(fh):
+                d = (e.get("dataHoraInicio") or "")[:10]
+                orgs = ", ".join(x.get("sigla", "") + " " + x.get("nome", "") for x in e.get("orgaos", []))
+                text = f"{e.get('descricaoTipo', '')}: {e.get('descricao', '')}\nCommittees: {orgs}\nStatus: {e.get('situacao', '')}\nWhen: {e.get('dataHoraInicio', '')}"
+                o.add("br_camara", {"src": "Brazil: Chamber of Deputies hearings", "org": "Brazil", "kind": e.get("descricaoTipo", "Event"), "date": d,
+                                    "title": f"{e.get('descricaoTipo', '')}: {e.get('descricao', '')}"[:220], "url": f"https://www.camara.leg.br/evento-legislativo/{e.get('id')}",
+                                    "archive": f"{REPO}/tree/main/data/br_congress", "lead": orgs[:220]}, text)
+
+
+def gy_petroleum(o, tmp):
+    man = DATA / "gy_petroleum" / "manifest.json"
+    if not man.exists():
+        return
+    try:
+        import pypdf
+    except ImportError:
+        pypdf = None
+    assets = {a["name"]: a["url"] for a in release_assets("gy_petroleum-documents")}
+    for k, d in json.loads(man.read_text()).get("documents", {}).items():
+        text = d.get("title", "")
+        url = assets.get(d.get("asset", ""))
+        if pypdf and url and d.get("asset", "").lower().endswith(".pdf") and d.get("bytes", 0) < 40_000_000:
+            try:
+                p = fetch(url, tmp / "gy.pdf")
+                text = "\n\n".join((pg.extract_text() or "") for pg in pypdf.PdfReader(str(p)).pages)[:600000] or text
+            except Exception:
+                pass
+        o.add("gy_petro", {"src": "Guyana: petroleum agreements and licences", "org": "Guyana", "kind": "Ministry document", "date": (d.get("date") or "")[:10],
+                           "title": d.get("title") or d.get("asset", ""), "url": d.get("page") or d.get("url"), "archive": url or "", "lead": ""}, text, always=True)
+
+
+def co_secop(o, tmp):
+    man = DATA / "co_secop2_contracts" / "manifest.json"
+    if not man.exists():
+        return
+    assets = {a["name"]: a["url"] for a in release_assets("co_secop2_contracts-2026") + release_assets("co_secop2_contracts-2025") + release_assets("co_secop2_contracts-2024") + release_assets("co_secop2_contracts-2023")}
+    for month, m in json.loads(man.read_text()).get("months", {}).items():
+        url = assets.get(m.get("asset", ""))
+        if not url:
+            continue
+        p = fetch(url, tmp / "co.csv.gz")
+        with gzip.open(p, "rt", encoding="utf-8", errors="replace") as fh:
+            for r in csv.DictReader(fh):
+                try:
+                    val = float(r.get("valor_del_contrato") or 0)
+                except ValueError:
+                    val = 0
+                if val < 2_000_000_000:  # contracts of 2 billion pesos (about USD 500,000) or more
+                    continue
+                d = (r.get("fecha_de_firma") or "")[:10]
+                text = "\n".join(f"{k}: {v}" for k, v in r.items() if k and v and len(v) < 2000)
+                o.add("co_secop", {"src": "Colombia: large public contracts (SECOP II)", "org": "Colombia", "kind": "Public contract", "date": d,
+                                   "title": f"{r.get('nombre_entidad', '')} → {r.get('proveedor_adjudicado', '')}: COP {val:,.0f}"[:220],
+                                   "url": (r.get("urlproceso") or "").replace('{"url": "', "").rstrip('"}') or "https://www.colombiacompra.gov.co/",
+                                   "archive": f"{REPO}/releases", "lead": (r.get("descripcion_del_proceso") or r.get("objeto_del_contrato") or "")[:220]}, text)
+
+
+def main():
+    out = pathlib.Path(sys.argv[1])
+    tmp = pathlib.Path("/tmp/buildsrc")
+    tmp.mkdir(parents=True, exist_ok=True)
+    o = Out()
+    errors = []
+    for fn in [lambda: mx_dof(o), lambda: cl_infolobby(o, tmp), lambda: br_eagendas(o, tmp), lambda: br_congress(o), lambda: gy_petroleum(o, tmp), lambda: co_secop(o, tmp)]:
+        try:
+            fn()
+        except Exception as e:
+            errors.append(repr(e)[:300])
+    (out / "p").mkdir(parents=True, exist_ok=True)
+    months = {}
+    for (key, m), b in o.months.items():
+        f = out / "p" / key / f"{m}.json"
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(json.dumps(b, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        e = months.setdefault(m, {"month": m, "files": [], "bytes": 0, "docs": 0})
+        e["files"].append(f"p/{key}/{m}.json")
+        e["bytes"] += f.stat().st_size
+        e["docs"] += len(b["docs"])
+    (out / "p" / "always.json").write_text(json.dumps({"docs": [], "passages": o.always["passages"]}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (out / "docs.json").write_text(json.dumps(o.always["docs"], ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    by_src = {}
+    for b in list(o.months.values()) + [o.always]:
+        for d in b["docs"]:
+            by_src[d["src"]] = by_src.get(d["src"], 0) + 1
+    dates = [m for m in months]
+    man = {"built_at": dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"), "documents": o.n,
+           "by_source": by_src, "always": ["p/always.json"], "months": sorted(months.values(), key=lambda e: e["month"], reverse=True),
+           "oldest": (min(dates) + "-01") if dates else "", "newest": dt.date.today().isoformat(), "errors": errors}
+    (out / "manifest.json").write_text(json.dumps(man, indent=1, ensure_ascii=False), encoding="utf-8")
+    print(json.dumps({k: v for k, v in man.items() if k != "months"}, indent=1, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()
