@@ -1,0 +1,97 @@
+{
+ "dataset": "jbjy-vk9h",
+ "last_run": "2026-12-09T17:30:04+00:00",
+ "months": {
+  "2025-10-01": {
+   "asset": "co_secop2_contracts_2025-10_2026-12-09.csv.gz",
+   "fetched": "2026-12-09T17:30:04+00:00",
+   "rows": 83542,
+   "stored": true
+  },
+  "2025-11-01": {
+   "asset": "co_secop2_contracts_2025-11_2026-12-09.csv.gz",
+   "fetched": "2026-12-09T17:27:03+00:00",
+   "rows": 74459,
+   "stored": true
+  },
+  "2025-12-01": {
+   "asset": "co_secop2_contracts_2025-12_2026-12-09.csv.gz",
+   "fetched": "2026-12-09T17:24:57+00:00",
+   "rows": 49247,
+   "stored": true
+  },
+  "2026-01-01": {
+   "asset": "co_secop2_contracts_2026-01_2026-12-09.csv.gz",
+   "fetched": "2026-12-09T17:23:47+00:00",
+   "rows": 487401,
+   "stored": true
+  },
+  "2026-02-01": {
+   "asset": "co_secop2_contracts_2026-02_2026-12-09.csv.gz",
+   "fetched": "2026-12-09T17:01:11+00:00",
+   "rows": 22252,
+   "stored": true
+  },
+  "2026-03-01": {
+   "asset": "co_secop2_contracts_2026-03_2026-12-09.csv.gz",
+   "fetched": "2026-12-09T17:00:06+00:00",
+   "rows": 17155,
+   "stored": true
+  },
+  "2026-04-01": {
+   "asset": "co_secop2_contracts_2026-04_2026-12-09.csv.gz",
+   "fetched": "2026-12-09T16:59:43+00:00",
+   "rows": 16137,
+   "stored": true
+  },
+  "2026-05-01": {
+   "asset": "co_secop2_contracts_2026-05_2026-12-09.csv.gz",
+   "fetched": "2026-12-09T16:59:30+00:00",
+   "rows": 15331,
+   "stored": true
+  },
+  "2026-06-01": {
+   "asset": "co_secop2_contracts_2026-06_2026-12-09.csv.gz",
+   "fetched": "2026-12-09T16:59:06+00:00",
+   "rows": 21199,
+   "stored": true
+  },
+  "2026-07-01": {
+   "asset": "co_secop2_contracts_2026-07_2026-12-09.csv.gz",
+   "fetched": "2026-12-09T16:58:25+00:00",
+   "rows": 103917,
+   "stored": true
+  },
+  "2026-08-01": {
+   "asset": "co_secop2_contracts_2026-08_2026-12-09.csv.gz",
+   "fetched": "2026-12-09T16:55:14+00:00",
+   "rows": 98077,
+   "stored": true
+  },
+  "2026-09-01": {
+   "asset": "co_secop2_contracts_2026-09_2026-12-09.csv.gz",
+   "fetched": "2026-12-09T16:51:29+00:00",
+   "rows": 88818,
+   "stored": true
+  },
+  "2026-10-01": {
+   "asset": "co_secop2_contracts_2026-10_2026-12-09.csv.gz",
+   "fetched": "2026-12-09T16:49:06+00:00",
+   "rows": 80502,
+   "stored": true
+  },
+  "2026-11-01": {
+   "asset": "co_secop2_contracts_2026-11_2026-12-09.csv.gz",
+   "fetched": "2026-12-09T16:47:04+00:00",
+   "rows": 63011,
+   "stored": true
+  },
+  "2026-12-01": {
+   "asset": "co_secop2_contracts_2026-12_2026-12-09.csv.gz",
+   "fetched": "2026-12-09T16:44:58+00:00",
+   "rows": 7877,
+   "stored": true
+  }
+ },
+ "source": "Colombia: SECOP II contracts"
+}
