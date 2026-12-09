@@ -1,7 +1,97 @@
 {
  "dataset": "jbjy-vk9h",
- "last_run": "2026-12-09T18:36:07+00:00",
+ "last_run": "2026-12-09T20:29:05+00:00",
  "months": {
+  "2023-01-01": {
+   "asset": "co_secop2_contracts_2023-01_2026-12-09.csv.gz",
+   "fetched": "2026-12-09T20:29:05+00:00",
+   "rows": 125749,
+   "stored": true
+  },
+  "2023-02-01": {
+   "asset": "co_secop2_contracts_2023-02_2026-12-09.csv.gz",
+   "fetched": "2026-12-09T20:23:55+00:00",
+   "rows": 144004,
+   "stored": true
+  },
+  "2023-03-01": {
+   "asset": "co_secop2_contracts_2023-03_2026-12-09.csv.gz",
+   "fetched": "2026-12-09T20:18:58+00:00",
+   "rows": 83611,
+   "stored": true
+  },
+  "2023-04-01": {
+   "asset": "co_secop2_contracts_2023-04_2026-12-09.csv.gz",
+   "fetched": "2026-12-09T20:17:10+00:00",
+   "rows": 44120,
+   "stored": true
+  },
+  "2023-05-01": {
+   "asset": "co_secop2_contracts_2023-05_2026-12-09.csv.gz",
+   "fetched": "2026-12-09T20:16:26+00:00",
+   "rows": 66665,
+   "stored": true
+  },
+  "2023-06-01": {
+   "asset": "co_secop2_contracts_2023-06_2026-12-09.csv.gz",
+   "fetched": "2026-12-09T20:14:14+00:00",
+   "rows": 102594,
+   "stored": true
+  },
+  "2023-07-01": {
+   "asset": "co_secop2_contracts_2023-07_2026-12-09.csv.gz",
+   "fetched": "2026-12-09T20:11:27+00:00",
+   "rows": 47265,
+   "stored": true
+  },
+  "2023-08-01": {
+   "asset": "co_secop2_contracts_2023-08_2026-12-09.csv.gz",
+   "fetched": "2026-12-09T20:10:10+00:00",
+   "rows": 41604,
+   "stored": true
+  },
+  "2023-09-01": {
+   "asset": "co_secop2_contracts_2023-09_2026-12-09.csv.gz",
+   "fetched": "2026-12-09T20:09:22+00:00",
+   "rows": 41788,
+   "stored": true
+  },
+  "2023-10-01": {
+   "asset": "co_secop2_contracts_2023-10_2026-12-09.csv.gz",
+   "fetched": "2026-12-09T20:07:19+00:00",
+   "rows": 39799,
+   "stored": true
+  },
+  "2023-11-01": {
+   "asset": "co_secop2_contracts_2023-11_2026-12-09.csv.gz",
+   "fetched": "2026-12-09T20:05:58+00:00",
+   "rows": 60828,
+   "stored": true
+  },
+  "2023-12-01": {
+   "asset": "co_secop2_contracts_2023-12_2026-12-09.csv.gz",
+   "fetched": "2026-12-09T20:04:39+00:00",
+   "rows": 37367,
+   "stored": true
+  },
+  "2024-01-01": {
+   "asset": "co_secop2_contracts_2024-01_2026-12-09.csv.gz",
+   "fetched": "2026-12-09T20:04:06+00:00",
+   "rows": 99929,
+   "stored": true
+  },
+  "2024-02-01": {
+   "asset": "co_secop2_contracts_2024-02_2026-12-09.csv.gz",
+   "fetched": "2026-12-09T20:01:07+00:00",
+   "rows": 116341,
+   "stored": true
+  },
+  "2024-03-01": {
+   "asset": "co_secop2_contracts_2024-03_2026-12-09.csv.gz",
+   "fetched": "2026-12-09T19:56:27+00:00",
+   "rows": 74695,
+   "stored": true
+  },
   "2024-04-01": {
    "asset": "co_secop2_contracts_2024-04_2026-12-09.csv.gz",
    "fetched": "2026-12-09T18:34:10+00:00",
@@ -190,14 +280,14 @@
   },
   "2026-11-01": {
    "asset": "co_secop2_contracts_2026-11_2026-12-09.csv.gz",
-   "fetched": "2026-12-09T17:53:49+00:00",
+   "fetched": "2026-12-09T19:53:29+00:00",
    "rows": 63011,
    "stored": true
   },
   "2026-12-01": {
    "asset": "co_secop2_contracts_2026-12_2026-12-09.csv.gz",
-   "fetched": "2026-12-09T17:51:16+00:00",
-   "rows": 7877,
+   "fetched": "2026-12-09T19:52:13+00:00",
+   "rows": 8151,
    "stored": true
   }
  },
