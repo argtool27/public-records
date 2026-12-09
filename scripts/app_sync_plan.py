@@ -1,10 +1,15 @@
-"""Plan an hourly refresh of the records app from the app-data release.
+"""Plan and finish an hourly refresh of the records app from the app-data release.
 
-Usage: python3 app_sync_plan.py <live_manifest.json or "none"> <out_dir> [backfill_months]
-Downloads the new manifest, decides which month files to publish (the two most recent months, months
-whose size changed, and up to N older months not yet published), downloads those files into out_dir with
-their served paths, writes out_dir/manifest.json listing only months that will be live, and prints a JSON
-plan: {"batches": [[{"as": ..., "path": ...}, ...], ...]} with each batch at most 60 MB.
+The app's month files are stored as artifact assets (zip files, up to 1 GB in total); the page's own
+files are only index.html, app.js, glossary.js and data/{manifest,docs,always}.json.
+
+  python3 app_sync_plan.py plan <live_manifest.json|none> <out_dir>
+      Downloads the new manifest and every zip whose content changed (by checksum) since the live
+      manifest; prints {"upload": [{"name": ..., "path": ...}], "keep": {zip: url}, "stale_urls": [...]}.
+  python3 app_sync_plan.py finish <out_dir> <urls.json>
+      urls.json maps each uploaded zip name to the url upload_asset returned. Writes
+      <out_dir>/data/manifest.json with month files pointing at asset urls, plus docs.json and always.json,
+      and prints the list of files to publish.
 """
 import json
 import os
@@ -20,49 +25,69 @@ def fetch(name, dest):
     subprocess.run(["curl", "-sSfL", "--retry", "3", "-o", str(dest), BASE + name], check=True)
 
 
-def main():
-    live_f, out = sys.argv[1], pathlib.Path(sys.argv[2])
-    backfill = int(sys.argv[3]) if len(sys.argv) > 3 else 3
+def plan(live_f, out):
     out.mkdir(parents=True, exist_ok=True)
     fetch("manifest.json", out / "manifest.full.json")
     new = json.loads((out / "manifest.full.json").read_text())
-    live = json.loads(pathlib.Path(live_f).read_text()) if live_f != "none" and os.path.exists(live_f) else {"months": []}
-    live_months = {m["month"]: m for m in live.get("months", [])}
-    months = new["months"]
-    recent = {m["month"] for m in months[:2]}
-    publish, keep, added_old = [], [], 0
-    for m in months:
-        lm = live_months.get(m["month"])
-        if m["month"] in recent or (lm and (lm.get("bytes") != m["bytes"] or lm.get("files") != m["files"])):
-            publish.extend(m["files"])
-            keep.append(m)
-        elif lm:
-            keep.append(m)
-        elif added_old < backfill:
-            publish.extend(m["files"])
-            keep.append(m)
-            added_old += 1
-    files = [("data/docs.json", "docs.json")] + [("data/" + a, a.replace("/", "__")) for a in new.get("always", [])] + [("data/" + f, f.replace("/", "__")) for f in publish]
-    entries = []
-    for served, asset in files:
-        dest = out / served
-        fetch(asset, dest)
-        entries.append({"as": served, "path": str(dest.resolve()), "bytes": dest.stat().st_size})
-    new["months"] = keep
-    (out / "data").mkdir(parents=True, exist_ok=True)
-    (out / "data" / "manifest.json").write_text(json.dumps(new, ensure_ascii=False, indent=1))
-    entries.append({"as": "data/manifest.json", "path": str((out / "data" / "manifest.json").resolve()), "bytes": 0})
-    batches, cur, size = [], [], 0
-    for e in entries[:-1]:
-        if cur and size + e["bytes"] > 60 * 1048576:
-            batches.append(cur)
+    live = json.loads(pathlib.Path(live_f).read_text()) if live_f != "none" and os.path.exists(live_f) else {}
+    have = {}
+    for m in live.get("months", []):
+        for p in m.get("parts", []):
+            if p.get("url"):
+                have[(p["zip"], p["sha"])] = p["url"]
+    upload, keep, used = [], {}, set()
+    for m in new["months"]:
+        for p in m["parts"]:
+            k = (p["zip"], p["sha"])
+            if k in have:
+                keep[p["zip"]] = have[k]
+                used.add(have[k])
+            else:
+                dest = out / "z" / p["zip"]
+                fetch(p["zip"], dest)
+                upload.append({"name": p["zip"], "path": str(dest.resolve()), "bytes": dest.stat().st_size})
+    stale = sorted(set(have.values()) - used)
+    (out / "plan_state.json").write_text(json.dumps({"keep": keep}))
+    print(json.dumps({"upload": upload, "keep": len(keep), "stale_urls": stale, "batches": batch(upload)}))
+
+
+def batch(files, limit=60 * 1048576, n=25):
+    out, cur, size = [], [], 0
+    for f in files:
+        if cur and (size + f["bytes"] > limit or len(cur) >= n):
+            out.append(cur)
             cur, size = [], 0
-        cur.append({"as": e["as"], "path": e["path"]})
-        size += e["bytes"]
-    cur.append({"as": entries[-1]["as"], "path": entries[-1]["path"]})  # manifest goes last, once its files are live
-    batches.append(cur)
-    print(json.dumps({"batches": batches, "months_live": [m["month"] for m in keep], "built_at": new.get("built_at"), "by_source": new.get("by_source")}))
+        cur.append({"name": f["name"], "path": f["path"]})
+        size += f["bytes"]
+    if cur:
+        out.append(cur)
+    return out
+
+
+def finish(out, urls_f):
+    new = json.loads((out / "manifest.full.json").read_text())
+    keep = json.loads((out / "plan_state.json").read_text())["keep"]
+    urls = dict(keep)
+    urls.update(json.loads(pathlib.Path(urls_f).read_text()))
+    months = []
+    for m in new["months"]:
+        parts = [dict(p, url=urls.get(p["zip"])) for p in m["parts"]]
+        if all(p["url"] for p in parts):
+            months.append(dict(m, parts=parts, files=[p["url"] for p in parts]))
+    new["months"] = months
+    d = out / "data"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "manifest.json").write_text(json.dumps(new, ensure_ascii=False, indent=1))
+    fetch("docs.json", d / "docs.json")
+    fetch("always.json", d / "always.json")
+    print(json.dumps({"publish": [{"as": "data/docs.json", "path": str((d / "docs.json").resolve())},
+                                  {"as": "data/always.json", "path": str((d / "always.json").resolve())},
+                                  {"as": "data/manifest.json", "path": str((d / "manifest.json").resolve())}],
+                      "months_live": [m["month"] for m in months]}))
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1] == "plan":
+        plan(sys.argv[2], pathlib.Path(sys.argv[3]))
+    else:
+        finish(pathlib.Path(sys.argv[2]), sys.argv[3])

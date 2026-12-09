@@ -32,7 +32,7 @@ jobs:
           have=$(gh release view app-data --json assets --jq '.assets[].name' || true)
           recent="$(date -u +%Y-%m) $(date -u -d "$(date -u +%Y-%m-01) -1 day" +%Y-%m)"
           mkdir -p /tmp/flat
-          (cd /tmp/app && find . -type f) | while read f; do
+          (cd /tmp/app && find . -type f -not -path './p/*') | while read f; do
             n=$(echo "${f#./}" | sed 's#/#__#g')
             m=$(echo "$n" | grep -oE '[0-9]{4}-[0-9]{2}' || true)
             if ! echo "$have" | grep -qx "$n" || [ -z "$m" ] || echo "$recent" | grep -q "$m"; then cp "/tmp/app/${f#./}" "/tmp/flat/$n"; fi

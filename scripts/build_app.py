@@ -243,15 +243,23 @@ def main():
             errors.append(repr(e)[:300])
     (out / "p").mkdir(parents=True, exist_ok=True)
     months = {}
+    import hashlib
+    import zipfile as zf
     for (key, m), b in o.months.items():
         f = out / "p" / key / f"{m}.json"
         f.parent.mkdir(parents=True, exist_ok=True)
-        f.write_text(json.dumps(b, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-        e = months.setdefault(m, {"month": m, "files": [], "bytes": 0, "docs": 0})
+        raw = json.dumps(b, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        f.write_bytes(raw)
+        z = out / "z" / f"{key}__{m}.zip"
+        z.parent.mkdir(parents=True, exist_ok=True)
+        with zf.ZipFile(z, "w", compression=zf.ZIP_DEFLATED, compresslevel=9) as zh:
+            zh.writestr(f"{key}__{m}.json", raw)
+        e = months.setdefault(m, {"month": m, "files": [], "parts": [], "bytes": 0, "docs": 0})
         e["files"].append(f"p/{key}/{m}.json")
-        e["bytes"] += f.stat().st_size
+        e["parts"].append({"zip": z.name, "sha": hashlib.sha256(raw).hexdigest()[:16], "bytes": z.stat().st_size})
+        e["bytes"] += z.stat().st_size
         e["docs"] += len(b["docs"])
-    (out / "p" / "always.json").write_text(json.dumps({"docs": [], "passages": o.always["passages"]}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (out / "always.json").write_text(json.dumps({"docs": [], "passages": o.always["passages"]}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (out / "docs.json").write_text(json.dumps(o.always["docs"], ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     by_src = {}
     for b in list(o.months.values()) + [o.always]:
@@ -259,7 +267,7 @@ def main():
             by_src[d["src"]] = by_src.get(d["src"], 0) + 1
     dates = [m for m in months]
     man = {"built_at": dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"), "documents": o.n,
-           "by_source": by_src, "always": ["p/always.json"], "months": sorted(months.values(), key=lambda e: e["month"], reverse=True),
+           "by_source": by_src, "always": ["always.json"], "months": sorted(months.values(), key=lambda e: e["month"], reverse=True),
            "oldest": (min(dates) + "-01") if dates else "", "newest": dt.date.today().isoformat(), "errors": errors}
     (out / "manifest.json").write_text(json.dumps(man, indent=1, ensure_ascii=False), encoding="utf-8")
     print(json.dumps({k: v for k, v in man.items() if k != "months"}, indent=1, ensure_ascii=False))
