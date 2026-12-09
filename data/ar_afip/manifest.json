@@ -1,0 +1,22 @@
+{
+ "errors": [],
+ "files": {
+  "https://www.afip.gob.ar/genericos/cInscripcion/archivos/apellidoNombreDenominacion.zip": {
+   "last_checked": "2026-12-09T18:27:22+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_691ee5ec52_apellidoNombreDenominacion.zip",
+     "bytes": 85405717,
+     "fetched": "2026-12-09T18:27:22+00:00",
+     "sha256": "691ee5ec529a6fe28b9129ab481c893e9ea36dea357e937d770663658a0e80d5",
+     "stored": true
+    }
+   ]
+  }
+ },
+ "last_run": "2026-12-09T18:27:22+00:00",
+ "links_seen": [
+  "https://www.afip.gob.ar/genericos/cInscripcion/archivos/apellidoNombreDenominacion.zip"
+ ],
+ "source": "Argentina: AFIP register of tax IDs (CUIT) with names"
+}
