@@ -13,6 +13,10 @@ from common import Stop, download, get, load, now, save, store_release
 
 SOURCES = {
     "gy_petroleum": ("https://petroleum.gov.gy", "Guyana: Ministry of Natural Resources, Petroleum Management (agreements, licences, reports)"),
+    "gy_eiti": ("https://eiti.gy", "Guyana: EITI reports and open data (extractive companies, payments, licences, beneficial owners)"),
+    "gy_forestry": ("https://forestry.gov.gy", "Guyana: Forestry Commission (concessions, licences, notices)"),
+    "gy_ggmc": ("https://www.ggmc.gov.gy/ggmc_web", "Guyana: Geology and Mines Commission (mining licences, claims gazettes, notices)"),
+    "sr_rechtspraak": ("https://rechtspraak.sr", "Suriname: Judiciary of Suriname (court rulings and notices)"),
 }
 KEEP = re.compile(r"\.(pdf|docx?|xlsx?|csv|zip)$", re.I)
 

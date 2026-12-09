@@ -28,6 +28,10 @@ jobs:
           - { id: py_dncp, cmd: "python3 ocds_py.py" }
           - { id: mx_dof, cmd: "python3 dof_mx.py" }
           - { id: gy_petroleum, cmd: "python3 wp_documents.py gy_petroleum" }
+          - { id: gy_eiti, cmd: "python3 wp_documents.py gy_eiti" }
+          - { id: gy_forestry, cmd: "python3 wp_documents.py gy_forestry" }
+          - { id: gy_ggmc, cmd: "python3 wp_documents.py gy_ggmc" }
+          - { id: sr_rechtspraak, cmd: "python3 wp_documents.py sr_rechtspraak" }
           - { id: br_congress, cmd: "python3 br_congress.py" }
     steps:
       - uses: actions/checkout@v4
