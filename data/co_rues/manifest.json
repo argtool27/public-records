@@ -1,0 +1,20 @@
+{
+ "current": [
+  "co_rues_2026-12-09_from0.csv.gz"
+ ],
+ "dataset": "c82u-588k",
+ "last_complete": "2026-12-09T18:48:16+00:00",
+ "partial": null,
+ "parts": [
+  {
+   "asset": "co_rues_2026-12-09_from0.csv.gz",
+   "fetched": "2026-12-09T18:48:16+00:00",
+   "from": 0,
+   "rows": 2489276
+  }
+ ],
+ "rows": 2489276,
+ "runs": [],
+ "source": "Colombia: company register (RUES, chambers of commerce)",
+ "started": "2026-12-09T18:26:09+00:00"
+}
