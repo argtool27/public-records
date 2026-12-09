@@ -190,9 +190,14 @@ def br_congress(o):
                                     "archive": f"{REPO}/tree/main/data/br_congress", "lead": orgs[:220]}, text)
 
 
-def ocr_pdf(path, pages=6):
-    """Text from a scanned PDF (no text layer): first pages only, with Tesseract if it is installed."""
+def ocr_pdf(path, pages=12):
+    """Text from a scanned PDF (no text layer): first pages only, with Tesseract if it is installed. Cached by file hash."""
     import shutil
+    cache = pathlib.Path("/tmp/ocrcache")
+    cache.mkdir(exist_ok=True)
+    key = cache / (hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()[:24] + ".txt")
+    if key.exists():
+        return key.read_text()
     if not (shutil.which("pdftoppm") and shutil.which("tesseract")):
         return ""
     out = []
@@ -203,7 +208,9 @@ def ocr_pdf(path, pages=6):
         r = subprocess.run(["tesseract", str(img), "-", "-l", "eng"], capture_output=True, text=True, timeout=300)
         out.append(r.stdout)
         img.unlink()
-    return "\n\n".join(out)
+    text = "\n\n".join(out)
+    key.write_text(text)
+    return text
 
 
 def lead_from(text, title):

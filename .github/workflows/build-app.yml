@@ -20,6 +20,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install --quiet pypdf && sudo apt-get install -y -qq tesseract-ocr poppler-utils >/dev/null
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/ocrcache
+          key: ocr-${{ github.run_id }}
+          restore-keys: ocr-
       - name: Build
         env:
           GH_TOKEN: ${{ github.token }}
