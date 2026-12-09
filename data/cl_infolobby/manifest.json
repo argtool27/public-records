@@ -1,0 +1,152 @@
+{
+ "errors": [],
+ "files": {
+  "https://datosinfolobby.cplt.cl/catalogos/activos.csv": {
+   "last_checked": "2026-12-09T16:45:00+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_765f03f3e4_activos.csv",
+     "bytes": 50481737,
+     "fetched": "2026-12-09T16:45:00+00:00",
+     "sha256": "765f03f3e46d9a29e7e60d0932c911c070deb54a060b3412344fb8435bf34a16",
+     "stored": true
+    }
+   ]
+  },
+  "https://datosinfolobby.cplt.cl/catalogos/asistenciasActivos.csv": {
+   "last_checked": "2026-12-09T16:49:08+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_5fc869e3d2_asistenciasActivos.csv",
+     "bytes": 626189440,
+     "fetched": "2026-12-09T16:49:08+00:00",
+     "sha256": "5fc869e3d21d446393d195ec5b6cb0bdac2e2f6573d302d122516f59325d9fde",
+     "stored": true
+    }
+   ]
+  },
+  "https://datosinfolobby.cplt.cl/catalogos/asistenciasPasivos.csv": {
+   "last_checked": "2026-12-09T16:49:32+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_638ba22f66_asistenciasPasivos.csv",
+     "bytes": 220562298,
+     "fetched": "2026-12-09T16:49:32+00:00",
+     "sha256": "638ba22f66de0b028806f334569e0c9a1a3421a3d5a46ceef2c63d97d7c790c6",
+     "stored": true
+    }
+   ]
+  },
+  "https://datosinfolobby.cplt.cl/catalogos/audiencias.csv": {
+   "last_checked": "2026-12-09T16:45:58+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_e51b0558c6_audiencias.csv",
+     "bytes": 514673856,
+     "fetched": "2026-12-09T16:45:58+00:00",
+     "sha256": "e51b0558c65ac681097628a14584acc1bf4f2e7510e93b39b98bb5033e3a42ca",
+     "stored": true
+    }
+   ]
+  },
+  "https://datosinfolobby.cplt.cl/catalogos/datosAudiencia.csv": {
+   "last_checked": "2026-12-09T16:47:57+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_afbb240f77_datosAudiencia.csv",
+     "bytes": 1140974414,
+     "fetched": "2026-12-09T16:47:57+00:00",
+     "sha256": "afbb240f77b0e2e4820c75e86efec5e5e9b8e6a6806d0f5574872cb0e29da06f",
+     "stored": true
+    }
+   ]
+  },
+  "https://datosinfolobby.cplt.cl/catalogos/donativos.csv": {
+   "last_checked": "2026-12-09T16:51:30+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_17140870c8_donativos.csv",
+     "bytes": 29027130,
+     "fetched": "2026-12-09T16:51:30+00:00",
+     "sha256": "17140870c89c0f92f6035e85f0e0fbe226f1379fd0207bdd9e31dfa8a81567e6",
+     "stored": true
+    }
+   ]
+  },
+  "https://datosinfolobby.cplt.cl/catalogos/otrosAsistentes.csv": {
+   "last_checked": "2026-12-09T16:50:29+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_653270b78d_otrosAsistentes.csv",
+     "bytes": 8058286,
+     "fetched": "2026-12-09T16:50:29+00:00",
+     "sha256": "653270b78d5cbbe2212439f68f442c49ffeb6c16a3a3dfd53db226e6b8558694",
+     "stored": true
+    }
+   ]
+  },
+  "https://datosinfolobby.cplt.cl/catalogos/pasivos.csv": {
+   "last_checked": "2026-12-09T16:45:07+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_1cab44c63a_pasivos.csv",
+     "bytes": 20403702,
+     "fetched": "2026-12-09T16:45:07+00:00",
+     "sha256": "1cab44c63af45a7aaa93cd0618aa28d0428036aff7779ca15903c70bae8fa484",
+     "stored": true
+    }
+   ]
+  },
+  "https://datosinfolobby.cplt.cl/catalogos/representaciones.csv": {
+   "last_checked": "2026-12-09T16:50:09+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_154493a988_representaciones.csv",
+     "bytes": 276598778,
+     "fetched": "2026-12-09T16:50:09+00:00",
+     "sha256": "154493a988471f0d3eb25a6198f91cad3d144775ecb96ffff512157396131963",
+     "stored": true
+    }
+   ]
+  },
+  "https://datosinfolobby.cplt.cl/catalogos/trabajaPara.csv": {
+   "last_checked": "2026-12-09T16:50:22+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_f36d96541e_trabajaPara.csv",
+     "bytes": 89344328,
+     "fetched": "2026-12-09T16:50:22+00:00",
+     "sha256": "f36d96541e2479ad20d8220d35c9b2269a32c30eca1e560b17acb5bb36a5c00b",
+     "stored": true
+    }
+   ]
+  },
+  "https://datosinfolobby.cplt.cl/catalogos/viajes.csv": {
+   "last_checked": "2026-12-09T16:51:21+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_1635e7690c_viajes.csv",
+     "bytes": 507758078,
+     "fetched": "2026-12-09T16:51:21+00:00",
+     "sha256": "1635e7690c78bee99054039f5c32369764600b175343ff6abd47ac81991f1ab7",
+     "stored": true
+    }
+   ]
+  }
+ },
+ "last_run": "2026-12-09T16:51:30+00:00",
+ "links_seen": [
+  "https://datosinfolobby.cplt.cl/catalogos/activos.csv",
+  "https://datosinfolobby.cplt.cl/catalogos/pasivos.csv",
+  "https://datosinfolobby.cplt.cl/catalogos/audiencias.csv",
+  "https://datosinfolobby.cplt.cl/catalogos/datosAudiencia.csv",
+  "https://datosinfolobby.cplt.cl/catalogos/asistenciasActivos.csv",
+  "https://datosinfolobby.cplt.cl/catalogos/asistenciasPasivos.csv",
+  "https://datosinfolobby.cplt.cl/catalogos/representaciones.csv",
+  "https://datosinfolobby.cplt.cl/catalogos/trabajaPara.csv",
+  "https://datosinfolobby.cplt.cl/catalogos/otrosAsistentes.csv",
+  "https://datosinfolobby.cplt.cl/catalogos/viajes.csv",
+  "https://datosinfolobby.cplt.cl/catalogos/donativos.csv"
+ ],
+ "source": "Chile: InfoLobby (lobbying meetings, travel and gifts of officials)"
+}
