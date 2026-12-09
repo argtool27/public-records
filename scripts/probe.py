@@ -21,9 +21,3 @@ def show(name, url, pat=None, raw=0):
         print(f"ERR {name}: {type(e).__name__} {str(e)[:160]}")
 
 
-show("PY dnit ruc", "https://www.dnit.gov.py/web/portal-institucional/listado-de-ruc-con-sus-equivalencias", r'href="([^"]*(?:ruc|\.zip)[^"]*)"')
-show("PY dnit search", "https://www.dnit.gov.py/web/portal-institucional/search?q=listado%20ruc%20equivalencias", r'href="([^"]*(?:ruc|equival)[^"]*)"')
-show("PY dnit docs", "https://www.dnit.gov.py/web/portal-institucional/ruc", r'href="([^"]*(?:ruc|\.zip|equival|listado)[^"]*)"')
-show("BR cnpj share", "https://arquivos.receitafederal.gov.br/index.php/s/YggdBLfdninEJX9", raw=500)
-show("BR cnpj dados", "https://arquivos.receitafederal.gov.br/dados/cnpj/", r'href="([^"]+)"')
-show("BR cnpj root", "https://arquivos.receitafederal.gov.br/", r'href="([^"]+)"')
