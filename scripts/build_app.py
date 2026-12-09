@@ -5,6 +5,7 @@ Writes docs.json (small, always loaded), p/<source>/<YYYY-MM>.json month files (
 and manifest.json listing months and their files. Only records from 2023 onwards.
 """
 import csv
+import html
 import datetime as dt
 import gzip
 import hashlib
@@ -189,6 +190,32 @@ def br_congress(o):
                                     "archive": f"{REPO}/tree/main/data/br_congress", "lead": orgs[:220]}, text)
 
 
+def ocr_pdf(path, pages=6):
+    """Text from a scanned PDF (no text layer): first pages only, with Tesseract if it is installed."""
+    import shutil
+    if not (shutil.which("pdftoppm") and shutil.which("tesseract")):
+        return ""
+    out = []
+    d = pathlib.Path(str(path) + "_ocr")
+    d.mkdir(exist_ok=True)
+    subprocess.run(["pdftoppm", "-r", "150", "-l", str(pages), "-png", str(path), str(d / "p")], capture_output=True, timeout=300)
+    for img in sorted(d.glob("p*.png")):
+        r = subprocess.run(["tesseract", str(img), "-", "-l", "eng"], capture_output=True, text=True, timeout=300)
+        out.append(r.stdout)
+        img.unlink()
+    return "\n\n".join(out)
+
+
+def lead_from(text, title):
+    """A short description from the document itself: the sentence naming the parties if there is one, else its opening."""
+    flat = re.sub(r"\s+", " ", text or "").strip()
+    if not flat or flat == title:
+        return ""
+    m = re.search(r"[^.]{0,200}\b(?:between|entered into|is made|by and among|granted to|issued to)\b[^.]{20,300}\.?", flat, re.I)
+    lead = (m.group(0) if m else flat[:400]).strip(" .;,:")
+    return (lead[:397] + "…") if len(lead) > 400 else lead
+
+
 def gy_petroleum(o, tmp):
     man = DATA / "gy_petroleum" / "manifest.json"
     if not man.exists():
@@ -199,16 +226,25 @@ def gy_petroleum(o, tmp):
         pypdf = None
     assets = {a["name"]: a["url"] for a in release_assets("gy_petroleum-documents")}
     for k, d in json.loads(man.read_text()).get("documents", {}).items():
-        text = d.get("title", "")
+        title = html.unescape(d.get("title") or d.get("asset", "")).strip()
+        text = title
         url = assets.get(d.get("asset", ""))
-        if pypdf and url and d.get("asset", "").lower().endswith(".pdf") and d.get("bytes", 0) < 40_000_000:
+        note = ""
+        if url and d.get("asset", "").lower().endswith(".pdf") and d.get("bytes", 0) < 40_000_000:
             try:
                 p = fetch(url, tmp / "gy.pdf")
-                text = "\n\n".join((pg.extract_text() or "") for pg in pypdf.PdfReader(str(p)).pages)[:600000] or text
+                got = ""
+                if pypdf:
+                    got = "\n\n".join((pg.extract_text() or "") for pg in pypdf.PdfReader(str(p)).pages)[:600000]
+                if len(re.sub(r"\s+", "", got)) < 300:  # a scan: read the first pages with OCR
+                    got = ocr_pdf(p) or got
+                    note = " (text read from a scan of the first pages)" if got else " (scanned document: open the original)"
+                text = got or text
             except Exception:
                 pass
+        lead = lead_from(text, title) or f"{title}: document published by Guyana's Ministry of Natural Resources{note}."
         o.add("gy_petro", {"src": "Guyana: petroleum agreements and licences", "org": "Guyana", "kind": "Ministry document", "date": (d.get("date") or "")[:10],
-                           "title": d.get("title") or d.get("asset", ""), "url": d.get("page") or d.get("url"), "archive": url or "", "lead": ""}, text, always=True)
+                           "title": title, "url": d.get("page") or d.get("url"), "archive": url or "", "lead": lead}, text, always=True)
 
 
 def co_secop(o, tmp):
