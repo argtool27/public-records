@@ -126,18 +126,33 @@ def argentina(sh, tmp):
     return nc, npp
 
 
+BUCKET = 60000  # records per file: about 1-3 MB zipped, so a lookup loads one or two small files
+
+
 def write(sh, out):
+    """Group the two-letter name prefixes of each country into files of about BUCKET records, so there are dozens of files, not thousands."""
     shards = []
     for kind, data in (("co", sh.co), ("pe", sh.pe)):
-        for (country, pp), recs in data.items():
-            raw = json.dumps(recs, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-            name = f"{kind}__{country}__{pp}.zip"
-            p = out / "z" / name
-            p.parent.mkdir(parents=True, exist_ok=True)
-            with zipfile.ZipFile(p, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-                z.writestr(name[:-4] + ".json", raw)
-            shards.append({"kind": kind, "country": country, "prefix": pp, "zip": name, "sha": hashlib.sha256(raw).hexdigest()[:16],
-                           "bytes": p.stat().st_size, "records": len(recs)})
+        for country in sorted({c for c, _ in data}):
+            pps = sorted(pp for c, pp in data if c == country)
+            groups, cur, n = [], [], 0
+            for pp in pps:
+                k = len(data[(country, pp)])
+                if cur and n + k > BUCKET:
+                    groups.append(cur); cur, n = [], 0
+                cur.append(pp); n += k
+            if cur:
+                groups.append(cur)
+            for g in groups:
+                recs = [r for pp in g for r in data[(country, pp)]]
+                raw = json.dumps(recs, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+                name = f"{kind}__{country}__{g[0]}-{g[-1]}.zip"
+                p = out / "z" / name
+                p.parent.mkdir(parents=True, exist_ok=True)
+                with zipfile.ZipFile(p, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+                    z.writestr(name[:-4] + ".json", raw)
+                shards.append({"kind": kind, "country": country, "prefixes": g, "zip": name, "sha": hashlib.sha256(raw).hexdigest()[:16],
+                               "bytes": p.stat().st_size, "records": len(recs)})
     return shards
 
 

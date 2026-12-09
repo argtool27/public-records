@@ -53,4 +53,7 @@ jobs:
           while read z; do [ -n "$z" ] && cp "/tmp/app/z/$z" /tmp/flat/; done < /tmp/changed.txt
           for z in /tmp/app/z/*.zip; do n=$(basename "$z"); echo "$have" | grep -qx "$n" || cp "$z" /tmp/flat/; done
           ls /tmp/flat | wc -l
-          gh release upload app-data /tmp/flat/* --clobber
+          # one file at a time with a pause and retries (GitHub refuses bursts); the manifest goes last so it never names a missing file
+          up() { for i in 1 2 3 4 5; do gh release upload app-data "$1" --clobber && return 0; sleep $((i * 30)); done; return 1; }
+          for f in /tmp/flat/*.zip; do [ -e "$f" ] || continue; up "$f"; sleep 1; done
+          for f in docs.json always.json manifest.json; do up "/tmp/flat/$f"; done
