@@ -29,8 +29,9 @@ SOURCES = {
                "ckan": ("https://datos.gob.cl", ["registro de empresas y sociedades"], "registro-de-empresas-y-sociedades"), "pages": []},
     "ar_afip": {"title": "Argentina: AFIP register of tax IDs (CUIT) with names",
                 "direct": ["https://www.afip.gob.ar/genericos/cInscripcion/archivos/apellidoNombreDenominacion.zip"], "pages": []},
-    "py_ruc": {"title": "Paraguay: SET taxpayer register (RUC)",
-               "direct": [f"https://www.set.gov.py/rest/contents/download/collaboration/sites/PARAGUAY-SET/documents/informes-periodicos/ruc/ruc{i}.zip" for i in range(10)], "pages": []},
+    "py_ruc": {"title": "Paraguay: DNIT taxpayer register (RUC, with equivalences)",
+               "pages": ["https://www.dnit.gov.py/web/portal-institucional/listado-de-ruc-con-sus-equivalencias"],
+               "ext": r"/documents/[^\s\"']*ruc\d\.zip"},
     "br_eagendas": {"title": "Brazil: e-Agendas (diaries of federal executive officials)",
                     "pages": ["https://www.gov.br/cgu/pt-br/acesso-a-informacao/dados-abertos/arquivos/agenda-de-autoridades"]},
 }
@@ -51,7 +52,7 @@ def main(sid):
             continue
         for href in re.findall(r'href="([^"]+)"', t):
             u = urllib.parse.urljoin(page, html.unescape(href))
-            if EXT.search(u) and u not in links:
+            if (re.search(cfg["ext"], u) if cfg.get("ext") else EXT.search(u)) and u not in links:
                 links.append(u)
     for u in cfg.get("direct", []):
         if u not in links:
@@ -79,7 +80,10 @@ def main(sid):
         lc = prev.get("last_checked")
         if lc and (_dt.datetime.now(_dt.timezone.utc) - _dt.datetime.fromisoformat(lc)).total_seconds() < 20 * 3600:
             continue  # bulk files are re-checked once a day
-        name = re.sub(r"[^A-Za-z0-9._-]+", "_", urllib.parse.urlparse(u).path.rsplit("/", 1)[-1] or "file")[:120]
+        path = urllib.parse.urlparse(u).path
+        if cfg.get("ext"):  # links like /documents/…/ruc0.zip/<uuid>: name the file after its .zip part
+            path = re.sub(r"(\.zip)/[^/]*$", r"\1", path)
+        name = re.sub(r"[^A-Za-z0-9._-]+", "_", path.rsplit("/", 1)[-1] or "file")[:120]
         f = tmp / name
         try:
             sha = download(u, f)

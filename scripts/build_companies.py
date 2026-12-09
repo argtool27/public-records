@@ -145,6 +145,34 @@ def colombia(sh, tmp):
     return n
 
 
+def paraguay(sh, tmp):
+    """Paraguay's taxpayer register (RUC), published in ten files by the last digit; legal entities have RUCs starting 80."""
+    latest = {}
+    for a in sorted(release_assets("py_ruc-files"), key=lambda x: x["name"]):
+        m = re.search(r"ruc(\d)\.zip$", a["name"])
+        if m:
+            latest.setdefault(m.group(1), []).append(a)
+    n = 0
+    for digit, assets in latest.items():
+        for a in reversed(assets):  # newest first; early copies were web pages, not zips
+            try:
+                z = zipfile.ZipFile(fetch(a["url"], tmp / f"py{digit}.zip"))
+            except zipfile.BadZipFile:
+                continue
+            for info in z.infolist():
+                with z.open(info) as fh:
+                    for line in io.TextIOWrapper(fh, encoding="utf-8", errors="replace"):
+                        f = line.rstrip("\r\n").split("|")
+                        if len(f) < 3 or not f[0].startswith("80"):
+                            continue
+                        ruc, name, dv = f[0].strip(), f[1].strip(), f[2].strip()
+                        sh.company("Paraguay", {"id": "PY" + ruc, "n": name, "t": f"RUC {ruc}-{dv}", "s": (f[4].strip().capitalize() if len(f) > 4 else ""),
+                                                "k": "", "a": "", "x": "https://www.dnit.gov.py/web/portal-institucional/consulta-ruc"})
+                        n += 1
+            break
+    return n
+
+
 class Shards:
     def __init__(self):
         self.co, self.pe = {}, {}
@@ -271,7 +299,7 @@ def main():
     except Exception as e:
         errors.append(f"argentina: {e!r}"[:300])
     for label, fn in (("Argentina companies (AFIP tax register)", argentina_afip), ("Chile companies (Register of Companies and Partnerships)", chile),
-                      ("Colombia companies (chambers of commerce, RUES)", colombia)):
+                      ("Colombia companies (chambers of commerce, RUES)", colombia), ("Paraguay companies (DNIT taxpayer register)", paraguay)):
         try:
             counts[label] = fn(sh, tmp)
         except Exception as e:
