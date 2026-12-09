@@ -117,6 +117,13 @@
      "sha256": "9cb4a04711bb44049467b7c1ca6306ea7e9e6859693173a78b24f829bd3a8915",
      "stored": true
     },
+    "Simples.zip": {
+     "asset": "2026-11_Simples.zip",
+     "bytes": 53162288,
+     "fetched": "2026-12-09T20:01:44+00:00",
+     "sha256": "0b6aa607dbaafb9f4a6ad8ce0055f6c4417bb19a8724e640a248db70ce8d5ea2",
+     "stored": true
+    },
     "Socios0.zip": {
      "asset": "2026-11_Socios0.zip",
      "bytes": 255704600,
@@ -150,6 +157,41 @@
      "bytes": 49569340,
      "fetched": "2026-12-09T19:34:36+00:00",
      "sha256": "6d4e889142c67b113abb84dcf48c85dd347790cffd0310784d33d3b5166c1dc5",
+     "stored": true
+    },
+    "Socios5.zip": {
+     "asset": "2026-11_Socios5.zip",
+     "bytes": 49052806,
+     "fetched": "2026-12-09T19:56:03+00:00",
+     "sha256": "bc8588620589242c2344ebd2b7f42c266f47e719693ea6dc730a96c61d27490f",
+     "stored": true
+    },
+    "Socios6.zip": {
+     "asset": "2026-11_Socios6.zip",
+     "bytes": 49138696,
+     "fetched": "2026-12-09T19:57:11+00:00",
+     "sha256": "5a67b19fea99ea0184b8e3b0c6eaac0b389f6c63d8f94dc68d7a6e07d9c997d0",
+     "stored": true
+    },
+    "Socios7.zip": {
+     "asset": "2026-11_Socios7.zip",
+     "bytes": 49324881,
+     "fetched": "2026-12-09T19:58:16+00:00",
+     "sha256": "4880987a108f44ce4e2e4168f72e498d187c5b5e68171ecfc4881e77efa2296a",
+     "stored": true
+    },
+    "Socios8.zip": {
+     "asset": "2026-11_Socios8.zip",
+     "bytes": 49387258,
+     "fetched": "2026-12-09T19:59:22+00:00",
+     "sha256": "b80af5b3a2853f25e4fefdec0c69926f5bdcae3387e155a4896825bf1ac14196",
+     "stored": true
+    },
+    "Socios9.zip": {
+     "asset": "2026-11_Socios9.zip",
+     "bytes": 49168829,
+     "fetched": "2026-12-09T20:00:30+00:00",
+     "sha256": "dab54ecb6eb96cc112088b1ca7848516848782efd7ad3cb5eae9b2b06da14fec",
      "stored": true
     }
    }
