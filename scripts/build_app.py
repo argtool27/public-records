@@ -7,6 +7,7 @@ and manifest.json listing months and their files. Only records from 2023 onwards
 import csv
 import datetime as dt
 import gzip
+import hashlib
 import io
 import json
 import pathlib
@@ -51,13 +52,19 @@ class Out:
         self.months = {}   # (src_key, month) -> {"docs": [], "passages": []}
         self.always = {"docs": [], "passages": []}
         self.n = 0
+        self.ids = set()
 
     def add(self, key, doc, text, always=False):
         if not doc.get("date") or doc["date"] < SINCE:
             if not always:
                 return
         self.n += 1
-        doc["id"] = f"{key.upper()[:2]}{self.n}"
+        prefix = {"cl_lobby": "CL", "br_agendas": "BA", "br_camara": "BC", "co_secop": "CO", "mx_dof": "MX", "gy_petro": "GY"}.get(key, key[:2].upper())
+        h = hashlib.sha1("|".join([key, doc.get("date", ""), doc.get("title", ""), doc.get("url", ""), (text or "")[:300]]).encode("utf-8")).hexdigest()
+        doc["id"] = f"{prefix}{int(h[:12], 16) % 10**11}"  # stable across builds, so citations and files never get mixed up
+        while doc["id"] in self.ids:
+            doc["id"] += "1"
+        self.ids.add(doc["id"])
         ps = split(text) or [doc.get("title", "")]
         doc["passages"] = doc["total_passages"] = len(ps)
         b = self.always if always else self.months.setdefault((key, doc["date"][:7]), {"docs": [], "passages": []})
