@@ -88,6 +88,12 @@ def main(sid):
         except Exception as e:
             man.setdefault("errors", []).append(f"{now()} {u}: {str(e)[:160]}")
             continue
+        with open(f, "rb") as fh:
+            first = fh.read(512)
+        if name.lower().endswith(".zip") and not first.startswith(b"PK") or (name.lower().endswith((".zip", ".csv")) and b"<html" in first.lower()):
+            man.setdefault("errors", []).append(f"{now()} {u}: the site answered with a web page, not the file (moved?)")
+            f.unlink()
+            continue
         entry = man["files"].setdefault(u, {"versions": []})
         if entry["versions"] and entry["versions"][-1]["sha256"] == sha:
             entry["last_checked"] = now()
