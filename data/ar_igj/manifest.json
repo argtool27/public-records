@@ -73,6 +73,18 @@
     }
    ]
   },
+  "https://datos.jus.gob.ar/dataset/da045e06-35cb-4bdd-9b5e-ddee6712c86c/resource/4487914e-2f83-4b70-a9de-6abf54678b4d/download/igj-2018-semestre-1.zip": {
+   "last_checked": "2026-12-09T21:37:50+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_714f9b03c9_igj-2018-semestre-1.zip",
+     "bytes": 391553231,
+     "fetched": "2026-12-09T21:37:50+00:00",
+     "sha256": "714f9b03c9c2cb8480177cb90c8b97b8e62be79f24e578888f96f28e828e3c0f",
+     "stored": true
+    }
+   ]
+  },
   "https://datos.jus.gob.ar/dataset/da045e06-35cb-4bdd-9b5e-ddee6712c86c/resource/4907d9dc-46f1-4667-9517-99f538bfdcfb/download/igj-2021-semestre-1.zip": {
    "last_checked": "2026-12-09T20:23:50+00:00",
    "versions": [
@@ -93,6 +105,18 @@
      "bytes": 324393101,
      "fetched": "2026-12-09T18:00:14+00:00",
      "sha256": "f608761af93f8406d239f5003a800cb1c57ae6b66fcb1cf47971c47dcbfb4f94",
+     "stored": true
+    }
+   ]
+  },
+  "https://datos.jus.gob.ar/dataset/da045e06-35cb-4bdd-9b5e-ddee6712c86c/resource/64c61e5d-6601-4e99-8e84-06723c6d8f44/download/igj-2018-semestre-2.zip": {
+   "last_checked": "2026-12-09T21:29:18+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_cf3402803b_igj-2018-semestre-2.zip",
+     "bytes": 396335154,
+     "fetched": "2026-12-09T21:29:18+00:00",
+     "sha256": "cf3402803bf4edbde069edf3f9af40bef33e008d6db05be7a2cf446a33bb8b9f",
      "stored": true
     }
    ]
@@ -157,6 +181,18 @@
     }
    ]
   },
+  "https://datos.jus.gob.ar/dataset/da045e06-35cb-4bdd-9b5e-ddee6712c86c/resource/9c65b272-bd29-4743-b91a-18d32e846641/download/igj-2017-semestre-1.zip": {
+   "last_checked": "2026-12-09T21:48:28+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_4128b23737_igj-2017-semestre-1.zip",
+     "bytes": 354982353,
+     "fetched": "2026-12-09T21:48:28+00:00",
+     "sha256": "4128b237370b169e92f75cca46b4187c4011839bf1119a1d7d813ac349002d91",
+     "stored": true
+    }
+   ]
+  },
   "https://datos.jus.gob.ar/dataset/da045e06-35cb-4bdd-9b5e-ddee6712c86c/resource/a2be31ba-77bc-426b-855d-ed85118c7bfc/download/igj-2023-semestre-2.zip": {
    "last_checked": "2026-12-09T20:02:45+00:00",
    "versions": [
@@ -165,6 +201,18 @@
      "bytes": 221396189,
      "fetched": "2026-12-09T20:02:45+00:00",
      "sha256": "334352316822e949098af215d6291b776f7f4b6877c75e8c85ae1f9d16eb2d13",
+     "stored": true
+    }
+   ]
+  },
+  "https://datos.jus.gob.ar/dataset/da045e06-35cb-4bdd-9b5e-ddee6712c86c/resource/ba669676-6e53-4c87-a65e-f5165e5366da/download/igj-2016-cuatrimestre-3.zip": {
+   "last_checked": "2026-12-09T21:52:11+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_e46580c435_igj-2016-cuatrimestre-3.zip",
+     "bytes": 245032142,
+     "fetched": "2026-12-09T21:52:11+00:00",
+     "sha256": "e46580c43519e2ab7404775f1251d83543d2710cf244e382932515224807c6e3",
      "stored": true
     }
    ]
@@ -205,6 +253,18 @@
     }
    ]
   },
+  "https://datos.jus.gob.ar/dataset/da045e06-35cb-4bdd-9b5e-ddee6712c86c/resource/e16d7421-e7b7-4b05-9767-75d7754c0ae1/download/igj-2019-semestre-1.zip": {
+   "last_checked": "2026-12-09T21:24:01+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_2a97ad0e50_igj-2019-semestre-1.zip",
+     "bytes": 406864072,
+     "fetched": "2026-12-09T21:24:01+00:00",
+     "sha256": "2a97ad0e503639213d440885ab8dfa8c3643bc0f2e238d2e8c0102e3261dc527",
+     "stored": true
+    }
+   ]
+  },
   "https://datos.jus.gob.ar/dataset/da045e06-35cb-4bdd-9b5e-ddee6712c86c/resource/e7ac500b-e02a-4d1e-8686-1a417f058896/download/igj-2022-semestre-1.zip": {
    "last_checked": "2026-12-09T20:09:25+00:00",
    "versions": [
@@ -225,6 +285,18 @@
      "bytes": 319397616,
      "fetched": "2026-12-09T18:18:57+00:00",
      "sha256": "8644e4fcb8aea203983344cb0c646eb377155790157de6f5294d2d7242ccc1b7",
+     "stored": true
+    }
+   ]
+  },
+  "https://datos.jus.gob.ar/dataset/da045e06-35cb-4bdd-9b5e-ddee6712c86c/resource/f603b951-00c3-4e30-891a-f16703663941/download/igj-2017-semestre-2.zip": {
+   "last_checked": "2026-12-09T21:43:33+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_d839886706_igj-2017-semestre-2.zip",
+     "bytes": 364576626,
+     "fetched": "2026-12-09T21:43:33+00:00",
+     "sha256": "d8398867062d0c40fc607f8fdd6c1e8ffb99f65016d0b09bbc1d8cd0c199afeb",
      "stored": true
     }
    ]
@@ -252,9 +324,153 @@
      "stored": true
     }
    ]
+  },
+  "https://datos.jus.gob.ar/dataset/ee83de85-4305-4c53-9a9f-fd3d15e42c36/resource/1126bd77-449e-4cdd-a96c-41e8c414fa75/download/registro-nacional-sociedades-2022.zip": {
+   "last_checked": "2026-12-09T21:59:25+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_b7ca105efe_registro-nacional-sociedades-2022.zip",
+     "bytes": 51688681,
+     "fetched": "2026-12-09T21:59:25+00:00",
+     "sha256": "b7ca105efec13ee15cf4db20fbfce6fe8f8131fb03eaec4d218472cfa799eabe",
+     "stored": true
+    }
+   ]
+  },
+  "https://datos.jus.gob.ar/dataset/ee83de85-4305-4c53-9a9f-fd3d15e42c36/resource/13a1a66f-9f49-4d2d-9582-7b4540ef1b83/download/registro-nacional-sociedades-2026.zip": {
+   "last_checked": "2026-12-09T21:54:48+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_04dfeaf073_registro-nacional-sociedades-2026.zip",
+     "bytes": 117672254,
+     "fetched": "2026-12-09T21:54:48+00:00",
+     "sha256": "04dfeaf073ce1892db5978dcee4be2e8cf28115b1140a56c44c2b1f86dcbbe53",
+     "stored": true
+    }
+   ]
+  },
+  "https://datos.jus.gob.ar/dataset/ee83de85-4305-4c53-9a9f-fd3d15e42c36/resource/1b5f96fa-9399-4580-b97a-cd2739cfa8cd/download/registro-nacional-sociedades-2020.zip": {
+   "last_checked": "2026-12-09T22:01:22+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_39c89028bd_registro-nacional-sociedades-2020.zip",
+     "bytes": 47063333,
+     "fetched": "2026-12-09T22:01:22+00:00",
+     "sha256": "39c89028bd3e5a7d4b16b659f36c31dcc7c8c4903d05921d4089a2e198651f76",
+     "stored": true
+    }
+   ]
+  },
+  "https://datos.jus.gob.ar/dataset/ee83de85-4305-4c53-9a9f-fd3d15e42c36/resource/6096331b-0511-4728-b01b-6c6b535f4c2b/download/registro-nacional-sociedades-muestreo.csv": {
+   "last_checked": "2026-12-09T21:52:18+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_7556ee18c0_registro-nacional-sociedades-muestreo.csv",
+     "bytes": 273110,
+     "fetched": "2026-12-09T21:52:18+00:00",
+     "sha256": "7556ee18c0717ec0bff92fe8506425897e20ee230913cce3fdb5767b2245af8c",
+     "stored": true
+    }
+   ]
+  },
+  "https://datos.jus.gob.ar/dataset/ee83de85-4305-4c53-9a9f-fd3d15e42c36/resource/61987339-5160-4d95-b49c-d5c2ff4e5fe7/download/registro-nacional-sociedades-asociaciones-sin-fines-lucro-20260918.csv": {
+   "last_checked": "2026-12-09T21:52:57+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_865b71070a_registro-nacional-sociedades-asociaciones-sin-fines-lucro-20260918.csv",
+     "bytes": 66079782,
+     "fetched": "2026-12-09T21:52:57+00:00",
+     "sha256": "865b71070a4f8880218386bdda790559c2bc54dc7f80076ad184a09fc563cd54",
+     "stored": true
+    }
+   ]
+  },
+  "https://datos.jus.gob.ar/dataset/ee83de85-4305-4c53-9a9f-fd3d15e42c36/resource/763036e5-d6a4-4249-9e8d-dc204db63f58/download/registro-nacional-sociedades-2021.zip": {
+   "last_checked": "2026-12-09T22:00:32+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_b3f3797387_registro-nacional-sociedades-2021.zip",
+     "bytes": 50300650,
+     "fetched": "2026-12-09T22:00:32+00:00",
+     "sha256": "b3f379738778f2ddc42145ccd9e0e8717cf46a5df00ea6593b86adb993f3e0f7",
+     "stored": true
+    }
+   ]
+  },
+  "https://datos.jus.gob.ar/dataset/ee83de85-4305-4c53-9a9f-fd3d15e42c36/resource/a0301845-8440-4640-9435-9d975b496cac/download/registro-nacional-sociedades-asociaciones-sin-fines-lucro-2026.zip": {
+   "last_checked": "2026-12-09T21:55:03+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_079b577b21_registro-nacional-sociedades-asociaciones-sin-fines-lucro-2026.zip",
+     "bytes": 10019716,
+     "fetched": "2026-12-09T21:55:03+00:00",
+     "sha256": "079b577b2126264260429d70f66455b1934d81b536c60cde8492fee25e273035",
+     "stored": true
+    }
+   ]
+  },
+  "https://datos.jus.gob.ar/dataset/ee83de85-4305-4c53-9a9f-fd3d15e42c36/resource/a3f34d54-72fc-4848-802e-d3307310b1e9/download/registro-nacional-sociedades-2024.zip": {
+   "last_checked": "2026-12-09T21:57:50+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_dedcbc5642_registro-nacional-sociedades-2024.zip",
+     "bytes": 57485535,
+     "fetched": "2026-12-09T21:57:50+00:00",
+     "sha256": "dedcbc5642fdd4a04e9279ffa940aa9b3df3abcfb41891f14abd751bc451bb97",
+     "stored": true
+    }
+   ]
+  },
+  "https://datos.jus.gob.ar/dataset/ee83de85-4305-4c53-9a9f-fd3d15e42c36/resource/ac42fc32-7d72-4be5-9d37-e1f796634e55/download/registro-nacional-sociedades-2019.zip": {
+   "last_checked": "2026-12-09T22:03:14+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_34a83ca613_registro-nacional-sociedades-2019.zip",
+     "bytes": 94727377,
+     "fetched": "2026-12-09T22:03:14+00:00",
+     "sha256": "34a83ca6135a68709d07dcea95d026a9db7a637b5d5688ee5e4cd48c0db10813",
+     "stored": true
+    }
+   ]
+  },
+  "https://datos.jus.gob.ar/dataset/ee83de85-4305-4c53-9a9f-fd3d15e42c36/resource/cf93b46f-ec0b-4956-bcaf-412cd4799eef/download/registro-nacional-sociedades-2025.zip": {
+   "last_checked": "2026-12-09T21:56:38+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_b3d8025c73_registro-nacional-sociedades-2025.zip",
+     "bytes": 112573343,
+     "fetched": "2026-12-09T21:56:38+00:00",
+     "sha256": "b3d8025c73234b0db78a32fe0d02caa84bd137f4443024035529581047613fbb",
+     "stored": true
+    }
+   ]
+  },
+  "https://datos.jus.gob.ar/dataset/ee83de85-4305-4c53-9a9f-fd3d15e42c36/resource/e7ef4a8d-b1bd-412d-8886-e2b1e81c5fad/download/registro-nacional-sociedades-asociaciones-sin-fines-lucro-2025.zip": {
+   "last_checked": "2026-12-09T21:56:53+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_3ce87d03d6_registro-nacional-sociedades-asociaciones-sin-fines-lucro-2025.zip",
+     "bytes": 9748415,
+     "fetched": "2026-12-09T21:56:53+00:00",
+     "sha256": "3ce87d03d674598f8ea2e89172fbf94e92d00672232bc01d445fe370aa69ced7",
+     "stored": true
+    }
+   ]
+  },
+  "https://datos.jus.gob.ar/dataset/ee83de85-4305-4c53-9a9f-fd3d15e42c36/resource/fa9253b2-50c5-43c2-80db-8095e0dcbc8f/download/registro-nacional-sociedades-2023.zip": {
+   "last_checked": "2026-12-09T21:58:30+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_09873a69a0_registro-nacional-sociedades-2023.zip",
+     "bytes": 54150848,
+     "fetched": "2026-12-09T21:58:30+00:00",
+     "sha256": "09873a69a03c04511464496c5bb80b69349e3477308e3db3a44cab23ff56f51a",
+     "stored": true
+    }
+   ]
   }
  },
- "last_run": "2026-12-09T20:38:47+00:00",
+ "last_run": "2026-12-09T22:03:14+00:00",
  "links_seen": [
   "https://datos.jus.gob.ar/dataset/30f36834-49f0-4d9e-91d9-33621fb52b6d/resource/30558188-9c77-41cb-8c83-06f3bb84b0bf/download/igj-autoridades-genero-202603.csv",
   "https://datos.jus.gob.ar/dataset/da045e06-35cb-4bdd-9b5e-ddee6712c86c/resource/6652404c-7de4-45b5-8344-80f4bcc200f7/download/igj-entidades-muestreo.csv",
