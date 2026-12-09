@@ -1,0 +1,22 @@
+{
+ "errors": [],
+ "files": {
+  "https://dadosabertos-download.cgu.gov.br/dados_e-agendas/dados_e-agendas.zip": {
+   "last_checked": "2026-12-09T16:45:15+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_e870190d7f_dados_e-agendas.zip",
+     "bytes": 214982341,
+     "fetched": "2026-12-09T16:45:15+00:00",
+     "sha256": "e870190d7f316734578a400bc4b720c7b612c39b3eae2ddb52cf6bab50a1a1c1",
+     "stored": true
+    }
+   ]
+  }
+ },
+ "last_run": "2026-12-09T16:45:15+00:00",
+ "links_seen": [
+  "https://dadosabertos-download.cgu.gov.br/dados_e-agendas/dados_e-agendas.zip"
+ ],
+ "source": "Brazil: e-Agendas (diaries of federal executive officials)"
+}
