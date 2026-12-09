@@ -8,3 +8,5 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 scripts/probe.py
+        env:
+          GH_TOKEN: ${{ github.token }}

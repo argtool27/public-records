@@ -42,7 +42,12 @@ def main(sid):
                 links.append(u)
     man["links_seen"] = links
     added = 0
+    import datetime as _dt
     for u in links:
+        prev = man["files"].get(u, {})
+        lc = prev.get("last_checked")
+        if lc and (_dt.datetime.now(_dt.timezone.utc) - _dt.datetime.fromisoformat(lc)).total_seconds() < 20 * 3600:
+            continue  # bulk files are re-checked once a day
         name = re.sub(r"[^A-Za-z0-9._-]+", "_", urllib.parse.urlparse(u).path.rsplit("/", 1)[-1] or "file")[:120]
         f = tmp / name
         try:
