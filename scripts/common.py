@@ -80,7 +80,13 @@ def store_release(tag, title, path, notes="Original files as published by the so
     if subprocess.run(["gh", "release", "view", tag], capture_output=True, env=env).returncode != 0:
         subprocess.run(["gh", "release", "create", tag, "--title", title, "--notes", notes], capture_output=True, env=env)
     r = subprocess.run(["gh", "release", "upload", tag, str(path)], capture_output=True, env=env)
-    return r.returncode == 0 or b"already exists" in r.stderr
+    ok = r.returncode == 0 or b"already exists" in r.stderr
+    try:
+        import b2
+        b2.upload(str(path), f"public-records/{tag}/{pathlib.Path(path).name}")
+    except Exception as e:
+        print("B2 copy skipped:", str(e)[:160])
+    return ok
 
 
 def load(path, default):
