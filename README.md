@@ -14,8 +14,9 @@ user agent. Nothing is ever deleted; changed files are kept as new versions.
 | Source | Country | What |
 |---|---|---|
 | cl_infolobby | Chile | Lobbying meetings, travel and gifts of officials (InfoLobby) |
-| cl_infoprobidad | Chile | Officials' declarations of interests and assets |
 | br_eagendas | Brazil | Diaries of federal executive officials (e-Agendas) |
 | co_secop2_contracts | Colombia | SECOP II public contracts |
 | py_dncp | Paraguay | Public procurement (open contracting) |
 | mx_dof | Mexico | Diario Oficial de la Federación, full text |
+| gy_petroleum | Guyana | Petroleum agreements, licences and reports (Ministry of Natural Resources) |
+| br_congress | Brazil | Chamber of Deputies events and Senate committee agendas |

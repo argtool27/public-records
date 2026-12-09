@@ -21,11 +21,12 @@ jobs:
       matrix:
         source:
           - { id: cl_infolobby, cmd: "python3 files_from_pages.py cl_infolobby" }
-          - { id: cl_infoprobidad, cmd: "python3 files_from_pages.py cl_infoprobidad" }
           - { id: br_eagendas, cmd: "python3 files_from_pages.py br_eagendas" }
           - { id: co_secop2_contracts, cmd: "python3 socrata_co.py" }
           - { id: py_dncp, cmd: "python3 ocds_py.py" }
           - { id: mx_dof, cmd: "python3 dof_mx.py" }
+          - { id: gy_petroleum, cmd: "python3 wp_documents.py gy_petroleum" }
+          - { id: br_congress, cmd: "python3 br_congress.py" }
     steps:
       - uses: actions/checkout@v4
       - name: Collect ${{ matrix.source.id }}
