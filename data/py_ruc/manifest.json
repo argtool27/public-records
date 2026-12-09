@@ -1,0 +1,139 @@
+{
+ "errors": [],
+ "files": {
+  "https://www.set.gov.py/rest/contents/download/collaboration/sites/PARAGUAY-SET/documents/informes-periodicos/ruc/ruc0.zip": {
+   "last_checked": "2026-12-09T18:26:20+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_346f57b8b9_ruc0.zip",
+     "bytes": 197031,
+     "fetched": "2026-12-09T18:26:20+00:00",
+     "sha256": "346f57b8b9a7f7ddb42101cb9fd31ad5194b7f02c7f36fdade1d35d288cd0812",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.set.gov.py/rest/contents/download/collaboration/sites/PARAGUAY-SET/documents/informes-periodicos/ruc/ruc1.zip": {
+   "last_checked": "2026-12-09T18:26:29+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_ff37d0b1a9_ruc1.zip",
+     "bytes": 197031,
+     "fetched": "2026-12-09T18:26:29+00:00",
+     "sha256": "ff37d0b1a93bc199a234436f968ef73734f6b1e9abdf3e5dbb76213dafc45012",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.set.gov.py/rest/contents/download/collaboration/sites/PARAGUAY-SET/documents/informes-periodicos/ruc/ruc2.zip": {
+   "last_checked": "2026-12-09T18:26:37+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_41bd9c8e3d_ruc2.zip",
+     "bytes": 197031,
+     "fetched": "2026-12-09T18:26:37+00:00",
+     "sha256": "41bd9c8e3dfda6de946c536a3eaa390d2c3e9261e239f8df8167635de0df3d54",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.set.gov.py/rest/contents/download/collaboration/sites/PARAGUAY-SET/documents/informes-periodicos/ruc/ruc3.zip": {
+   "last_checked": "2026-12-09T18:26:46+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_cfc80b8ed2_ruc3.zip",
+     "bytes": 195472,
+     "fetched": "2026-12-09T18:26:46+00:00",
+     "sha256": "cfc80b8ed20c4a6cfeadf447d59f49f438fcf1a048194f13c4fda1d45731aed1",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.set.gov.py/rest/contents/download/collaboration/sites/PARAGUAY-SET/documents/informes-periodicos/ruc/ruc4.zip": {
+   "last_checked": "2026-12-09T18:26:55+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_c85b59aad4_ruc4.zip",
+     "bytes": 197031,
+     "fetched": "2026-12-09T18:26:55+00:00",
+     "sha256": "c85b59aad46ade0c52298e63c546e194a637f56f10b2a586befa841f719725c2",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.set.gov.py/rest/contents/download/collaboration/sites/PARAGUAY-SET/documents/informes-periodicos/ruc/ruc5.zip": {
+   "last_checked": "2026-12-09T18:27:03+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_858440c22f_ruc5.zip",
+     "bytes": 195472,
+     "fetched": "2026-12-09T18:27:03+00:00",
+     "sha256": "858440c22f7c17780d7945704299291ff7cacd96721d3dc5f6088a0c325ce751",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.set.gov.py/rest/contents/download/collaboration/sites/PARAGUAY-SET/documents/informes-periodicos/ruc/ruc6.zip": {
+   "last_checked": "2026-12-09T18:27:11+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_84395efe90_ruc6.zip",
+     "bytes": 195472,
+     "fetched": "2026-12-09T18:27:11+00:00",
+     "sha256": "84395efe90bc8353191059cccef38619bb2e44edac6c684b9e03e0c92628d891",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.set.gov.py/rest/contents/download/collaboration/sites/PARAGUAY-SET/documents/informes-periodicos/ruc/ruc7.zip": {
+   "last_checked": "2026-12-09T18:27:20+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_5e1e7becba_ruc7.zip",
+     "bytes": 197031,
+     "fetched": "2026-12-09T18:27:20+00:00",
+     "sha256": "5e1e7becba6d39c3adb90696d1c85b614cdc6906d24a7edb28215dd06f39247f",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.set.gov.py/rest/contents/download/collaboration/sites/PARAGUAY-SET/documents/informes-periodicos/ruc/ruc8.zip": {
+   "last_checked": "2026-12-09T18:27:44+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_a9a32c1eeb_ruc8.zip",
+     "bytes": 197031,
+     "fetched": "2026-12-09T18:27:44+00:00",
+     "sha256": "a9a32c1eebfc092d9c2e560b88354f19805a82b083bf932eddb36d5b6bd03f1c",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.set.gov.py/rest/contents/download/collaboration/sites/PARAGUAY-SET/documents/informes-periodicos/ruc/ruc9.zip": {
+   "last_checked": "2026-12-09T18:27:51+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_96ec182045_ruc9.zip",
+     "bytes": 197031,
+     "fetched": "2026-12-09T18:27:51+00:00",
+     "sha256": "96ec182045580153a3a938b3afb3e54f7e403d1c0b16016c4f91137ea2299805",
+     "stored": true
+    }
+   ]
+  }
+ },
+ "last_run": "2026-12-09T18:27:51+00:00",
+ "links_seen": [
+  "https://www.set.gov.py/rest/contents/download/collaboration/sites/PARAGUAY-SET/documents/informes-periodicos/ruc/ruc0.zip",
+  "https://www.set.gov.py/rest/contents/download/collaboration/sites/PARAGUAY-SET/documents/informes-periodicos/ruc/ruc1.zip",
+  "https://www.set.gov.py/rest/contents/download/collaboration/sites/PARAGUAY-SET/documents/informes-periodicos/ruc/ruc2.zip",
+  "https://www.set.gov.py/rest/contents/download/collaboration/sites/PARAGUAY-SET/documents/informes-periodicos/ruc/ruc3.zip",
+  "https://www.set.gov.py/rest/contents/download/collaboration/sites/PARAGUAY-SET/documents/informes-periodicos/ruc/ruc4.zip",
+  "https://www.set.gov.py/rest/contents/download/collaboration/sites/PARAGUAY-SET/documents/informes-periodicos/ruc/ruc5.zip",
+  "https://www.set.gov.py/rest/contents/download/collaboration/sites/PARAGUAY-SET/documents/informes-periodicos/ruc/ruc6.zip",
+  "https://www.set.gov.py/rest/contents/download/collaboration/sites/PARAGUAY-SET/documents/informes-periodicos/ruc/ruc7.zip",
+  "https://www.set.gov.py/rest/contents/download/collaboration/sites/PARAGUAY-SET/documents/informes-periodicos/ruc/ruc8.zip",
+  "https://www.set.gov.py/rest/contents/download/collaboration/sites/PARAGUAY-SET/documents/informes-periodicos/ruc/ruc9.zip"
+ ],
+ "source": "Paraguay: SET taxpayer register (RUC)"
+}
