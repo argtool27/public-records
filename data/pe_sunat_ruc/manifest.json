@@ -1,6 +1,7 @@
 {
  "errors": [
-  "2026-12-09T19:51:49+00:00 http://www2.sunat.gob.pe/padron_reducido_local_anexo.zip: HTTP Error 404: Not Found"
+  "2026-12-09T19:51:49+00:00 http://www2.sunat.gob.pe/padron_reducido_local_anexo.zip: HTTP Error 404: Not Found",
+  "2026-12-09T21:17:36+00:00 http://www2.sunat.gob.pe/padron_reducido_local_anexo.zip: HTTP Error 404: Not Found"
  ],
  "files": {
   "http://www2.sunat.gob.pe/padron_reducido_ruc.zip": {
@@ -28,7 +29,7 @@
    ]
   }
  },
- "last_run": "2026-12-09T19:52:00+00:00",
+ "last_run": "2026-12-09T21:17:36+00:00",
  "links_seen": [
   "http://www2.sunat.gob.pe/padron_reducido_ruc.zip",
   "http://www2.sunat.gob.pe/padron_reducido_local_anexo.zip",
