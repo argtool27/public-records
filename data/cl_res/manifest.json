@@ -1,0 +1,191 @@
+{
+ "errors": [],
+ "files": {
+  "https://datos.gob.cl/dataset/363edd60-4919-4ff1-b85f-f8e14d61285a/resource/0d0d0ffb-fb28-4314-9bf0-8402353c9448/download/2019-sociedades-por-fecha-rut-constitucion-v3.csv": {
+   "last_checked": "2026-12-09T18:26:58+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_41d34883c4_2019-sociedades-por-fecha-rut-constitucion-v3.csv",
+     "bytes": 16763562,
+     "fetched": "2026-12-09T18:26:58+00:00",
+     "sha256": "41d34883c446aa94f4a7ee3d948f9c4d5f5b1cb913a9acdd940a31e92af0dbd8",
+     "stored": true
+    }
+   ]
+  },
+  "https://datos.gob.cl/dataset/363edd60-4919-4ff1-b85f-f8e14d61285a/resource/1ad6cd82-8859-4601-a993-043009279f45/download/2020-sociedades-por-fecha-rut-constitucion.csv": {
+   "last_checked": "2026-12-09T18:27:04+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_e1e71a27fd_2020-sociedades-por-fecha-rut-constitucion.csv",
+     "bytes": 20366761,
+     "fetched": "2026-12-09T18:27:04+00:00",
+     "sha256": "e1e71a27fd88f34270c732acc67e9d90f1c8bdb85faa2c7a8c2c2b6ba1de2b0f",
+     "stored": true
+    }
+   ]
+  },
+  "https://datos.gob.cl/dataset/363edd60-4919-4ff1-b85f-f8e14d61285a/resource/288b0a7d-2d40-4c59-a312-2cc562cfe4eb/download/2016-sociedades-por-fecha-rut-constitucion_v3.csv": {
+   "last_checked": "2026-12-09T18:26:37+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_89a8e2ccce_2016-sociedades-por-fecha-rut-constitucion_v3.csv",
+     "bytes": 12191944,
+     "fetched": "2026-12-09T18:26:37+00:00",
+     "sha256": "89a8e2ccce45389ea778af7141533d870477a1fe995e29ba35cb15df4bdbeb4d",
+     "stored": true
+    }
+   ]
+  },
+  "https://datos.gob.cl/dataset/363edd60-4919-4ff1-b85f-f8e14d61285a/resource/2fbe5f40-6c3d-42e6-8a84-e6ddce56d888/download/2023-sociedades-por-fecha-rut-constitucion.csv": {
+   "last_checked": "2026-12-09T18:27:26+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_7f1af664b7_2023-sociedades-por-fecha-rut-constitucion.csv",
+     "bytes": 21945215,
+     "fetched": "2026-12-09T18:27:26+00:00",
+     "sha256": "7f1af664b7cdb375d37edcc57235334222fa90e6d2d2ca82e06a2bce95090932",
+     "stored": true
+    }
+   ]
+  },
+  "https://datos.gob.cl/dataset/363edd60-4919-4ff1-b85f-f8e14d61285a/resource/3e286353-146d-47aa-ac42-e2f36e703d1f/download/2022-sociedades-por-fecha-rut-constitucion.csv": {
+   "last_checked": "2026-12-09T18:27:19+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_1d54f41b95_2022-sociedades-por-fecha-rut-constitucion.csv",
+     "bytes": 21643520,
+     "fetched": "2026-12-09T18:27:19+00:00",
+     "sha256": "1d54f41b95c42e61b7427f91a4d31ba030cb5a7c228548afbe87725bb01d42d5",
+     "stored": true
+    }
+   ]
+  },
+  "https://datos.gob.cl/dataset/363edd60-4919-4ff1-b85f-f8e14d61285a/resource/42ee8c8c-59cf-42e4-89af-ec19a87dbf8d/download/2024-sociedades-por-fecha-rut-constitucion.csv": {
+   "last_checked": "2026-12-09T18:27:32+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_88a4ae6e62_2024-sociedades-por-fecha-rut-constitucion.csv",
+     "bytes": 24450789,
+     "fetched": "2026-12-09T18:27:32+00:00",
+     "sha256": "88a4ae6e6222427cbcb13e78a31c38d5ad2088142a7d055dcc1212cd7a93fe1e",
+     "stored": true
+    }
+   ]
+  },
+  "https://datos.gob.cl/dataset/363edd60-4919-4ff1-b85f-f8e14d61285a/resource/472de7b5-384f-452d-9da5-2928689d8f2f/download/202610-sociedades-por-fecha-rut-constitucion.csv": {
+   "last_checked": "2026-12-09T18:27:48+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_8e2bed2d53_202610-sociedades-por-fecha-rut-constitucion.csv",
+     "bytes": 26873907,
+     "fetched": "2026-12-09T18:27:48+00:00",
+     "sha256": "8e2bed2d531ef74389e442e776a1a9360a6709cd0e168edfd5ba6ac8657c911d",
+     "stored": true
+    }
+   ]
+  },
+  "https://datos.gob.cl/dataset/363edd60-4919-4ff1-b85f-f8e14d61285a/resource/667eef5c-0896-424b-baf1-d13356d40326/download/2017-sociedades-por-fecha-rut-constitucion.csv": {
+   "last_checked": "2026-12-09T18:26:44+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_810a96a7a6_2017-sociedades-por-fecha-rut-constitucion.csv",
+     "bytes": 13858510,
+     "fetched": "2026-12-09T18:26:44+00:00",
+     "sha256": "810a96a7a6c588d082a4675c4df2d03d0a678a53d9ebfc59343883d03fd17f05",
+     "stored": true
+    }
+   ]
+  },
+  "https://datos.gob.cl/dataset/363edd60-4919-4ff1-b85f-f8e14d61285a/resource/6ffd416f-376f-40a8-9537-0d739f29fac9/download/2015-sociedades-por-fecha-rut-constitucion.csv": {
+   "last_checked": "2026-12-09T18:26:31+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_8d4734f1ad_2015-sociedades-por-fecha-rut-constitucion.csv",
+     "bytes": 10511879,
+     "fetched": "2026-12-09T18:26:31+00:00",
+     "sha256": "8d4734f1adb046fb55bd693c890ad92649402e792019cff7678c29af00aba00a",
+     "stored": true
+    }
+   ]
+  },
+  "https://datos.gob.cl/dataset/363edd60-4919-4ff1-b85f-f8e14d61285a/resource/71c8e355-226a-461e-809a-870c2275a178/download/2025-sociedades-por-fecha-rut-constitucion.csv": {
+   "last_checked": "2026-12-09T18:27:40+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_adb0857b32_2025-sociedades-por-fecha-rut-constitucion.csv",
+     "bytes": 29713181,
+     "fetched": "2026-12-09T18:27:40+00:00",
+     "sha256": "adb0857b324fc03d2466722ee6fb18a7790b417a6c256982524c79f18a83ecd5",
+     "stored": true
+    }
+   ]
+  },
+  "https://datos.gob.cl/dataset/363edd60-4919-4ff1-b85f-f8e14d61285a/resource/ba5d9b2a-c292-45f5-9767-93420c62529e/download/2014-sociedades-por-fecha-rut-constitucion.csv": {
+   "last_checked": "2026-12-09T18:26:24+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_29407b7dc1_2014-sociedades-por-fecha-rut-constitucion.csv",
+     "bytes": 8676442,
+     "fetched": "2026-12-09T18:26:24+00:00",
+     "sha256": "29407b7dc1e447cd46f4c233df048af0c2f255dc711e53fdfaf488798c5a06a1",
+     "stored": true
+    }
+   ]
+  },
+  "https://datos.gob.cl/dataset/363edd60-4919-4ff1-b85f-f8e14d61285a/resource/ca45026b-4dde-44b0-8725-64446a95f69d/download/2018-sociedades-por-fecha-rut-constitucion-v2.csv": {
+   "last_checked": "2026-12-09T18:26:51+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_a20a8bd427_2018-sociedades-por-fecha-rut-constitucion-v2.csv",
+     "bytes": 15860578,
+     "fetched": "2026-12-09T18:26:51+00:00",
+     "sha256": "a20a8bd42788767dbe7ea77a4881d71be6e25ac09bbfd243910e7f8432a67395",
+     "stored": true
+    }
+   ]
+  },
+  "https://datos.gob.cl/dataset/363edd60-4919-4ff1-b85f-f8e14d61285a/resource/d5c69cb4-2fa8-4e92-906f-34776a30ce59/download/2021-sociedades-por-fecha-rut-constitucion.csv": {
+   "last_checked": "2026-12-09T18:27:12+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_a975baa4c8_2021-sociedades-por-fecha-rut-constitucion.csv",
+     "bytes": 25706719,
+     "fetched": "2026-12-09T18:27:12+00:00",
+     "sha256": "a975baa4c8f7a1f0ecfb3333e296ece49c4ca518db742aaadd6f78b8cf3a4c13",
+     "stored": true
+    }
+   ]
+  },
+  "https://datos.gob.cl/dataset/363edd60-4919-4ff1-b85f-f8e14d61285a/resource/fd2b91b0-eb8e-45f1-98d0-1f3316bb6468/download/2013-sociedades-por-fecha-rut-constitucion.csv": {
+   "last_checked": "2026-12-09T18:26:18+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_ec493ca953_2013-sociedades-por-fecha-rut-constitucion.csv",
+     "bytes": 3349978,
+     "fetched": "2026-12-09T18:26:18+00:00",
+     "sha256": "ec493ca9533dc6730e400d58b27569746d247b129620673b8c0476c0528d8500",
+     "stored": true
+    }
+   ]
+  }
+ },
+ "last_run": "2026-12-09T18:27:48+00:00",
+ "links_seen": [
+  "https://datos.gob.cl/dataset/363edd60-4919-4ff1-b85f-f8e14d61285a/resource/fd2b91b0-eb8e-45f1-98d0-1f3316bb6468/download/2013-sociedades-por-fecha-rut-constitucion.csv",
+  "https://datos.gob.cl/dataset/363edd60-4919-4ff1-b85f-f8e14d61285a/resource/ba5d9b2a-c292-45f5-9767-93420c62529e/download/2014-sociedades-por-fecha-rut-constitucion.csv",
+  "https://datos.gob.cl/dataset/363edd60-4919-4ff1-b85f-f8e14d61285a/resource/6ffd416f-376f-40a8-9537-0d739f29fac9/download/2015-sociedades-por-fecha-rut-constitucion.csv",
+  "https://datos.gob.cl/dataset/363edd60-4919-4ff1-b85f-f8e14d61285a/resource/288b0a7d-2d40-4c59-a312-2cc562cfe4eb/download/2016-sociedades-por-fecha-rut-constitucion_v3.csv",
+  "https://datos.gob.cl/dataset/363edd60-4919-4ff1-b85f-f8e14d61285a/resource/667eef5c-0896-424b-baf1-d13356d40326/download/2017-sociedades-por-fecha-rut-constitucion.csv",
+  "https://datos.gob.cl/dataset/363edd60-4919-4ff1-b85f-f8e14d61285a/resource/ca45026b-4dde-44b0-8725-64446a95f69d/download/2018-sociedades-por-fecha-rut-constitucion-v2.csv",
+  "https://datos.gob.cl/dataset/363edd60-4919-4ff1-b85f-f8e14d61285a/resource/0d0d0ffb-fb28-4314-9bf0-8402353c9448/download/2019-sociedades-por-fecha-rut-constitucion-v3.csv",
+  "https://datos.gob.cl/dataset/363edd60-4919-4ff1-b85f-f8e14d61285a/resource/1ad6cd82-8859-4601-a993-043009279f45/download/2020-sociedades-por-fecha-rut-constitucion.csv",
+  "https://datos.gob.cl/dataset/363edd60-4919-4ff1-b85f-f8e14d61285a/resource/d5c69cb4-2fa8-4e92-906f-34776a30ce59/download/2021-sociedades-por-fecha-rut-constitucion.csv",
+  "https://datos.gob.cl/dataset/363edd60-4919-4ff1-b85f-f8e14d61285a/resource/3e286353-146d-47aa-ac42-e2f36e703d1f/download/2022-sociedades-por-fecha-rut-constitucion.csv",
+  "https://datos.gob.cl/dataset/363edd60-4919-4ff1-b85f-f8e14d61285a/resource/2fbe5f40-6c3d-42e6-8a84-e6ddce56d888/download/2023-sociedades-por-fecha-rut-constitucion.csv",
+  "https://datos.gob.cl/dataset/363edd60-4919-4ff1-b85f-f8e14d61285a/resource/42ee8c8c-59cf-42e4-89af-ec19a87dbf8d/download/2024-sociedades-por-fecha-rut-constitucion.csv",
+  "https://datos.gob.cl/dataset/363edd60-4919-4ff1-b85f-f8e14d61285a/resource/71c8e355-226a-461e-809a-870c2275a178/download/2025-sociedades-por-fecha-rut-constitucion.csv",
+  "https://datos.gob.cl/dataset/363edd60-4919-4ff1-b85f-f8e14d61285a/resource/472de7b5-384f-452d-9da5-2928689d8f2f/download/202610-sociedades-por-fecha-rut-constitucion.csv"
+ ],
+ "source": "Chile: Register of Companies and Partnerships (constitutions under Law 20.659)"
+}
