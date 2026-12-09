@@ -29,13 +29,21 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view app-data >/dev/null 2>&1 || gh release create app-data --title "App data (rebuilt every hour)" --notes "Search data for the records app, rebuilt from the archive. Derived files, replaced on each build; the originals are in the other releases."
+          curl -sSfL -o /tmp/old_manifest.json https://github.com/argtool27/public-records/releases/download/app-data/manifest.json || echo '{}' > /tmp/old_manifest.json
           have=$(gh release view app-data --json assets --jq '.assets[].name' || true)
-          recent="$(date -u +%Y-%m) $(date -u -d "$(date -u +%Y-%m-01) -1 day" +%Y-%m)"
+          python3 - <<'PY' > /tmp/changed.txt
+          import json
+          old = json.load(open("/tmp/old_manifest.json"))
+          new = json.load(open("/tmp/app/manifest.json"))
+          prev = {p["zip"]: p.get("sha") for m in old.get("months", []) for p in m.get("parts", [])}
+          for m in new["months"]:
+              for p in m["parts"]:
+                  if prev.get(p["zip"]) != p["sha"]:
+                      print(p["zip"])
+          PY
           mkdir -p /tmp/flat
-          (cd /tmp/app && find . -type f -not -path './p/*') | while read f; do
-            n=$(echo "${f#./}" | sed 's#/#__#g')
-            m=$(echo "$n" | grep -oE '[0-9]{4}-[0-9]{2}' || true)
-            if ! echo "$have" | grep -qx "$n" || [ -z "$m" ] || echo "$recent" | grep -q "$m"; then cp "/tmp/app/${f#./}" "/tmp/flat/$n"; fi
-          done
+          cp /tmp/app/manifest.json /tmp/app/docs.json /tmp/app/always.json /tmp/flat/
+          while read z; do [ -n "$z" ] && cp "/tmp/app/z/$z" /tmp/flat/; done < /tmp/changed.txt
+          for z in /tmp/app/z/*.zip; do n=$(basename "$z"); echo "$have" | grep -qx "$n" || cp "$z" /tmp/flat/; done
           ls /tmp/flat | wc -l
           gh release upload app-data /tmp/flat/* --clobber
