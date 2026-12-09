@@ -23,7 +23,7 @@ jobs:
       - name: Build
         env:
           GH_TOKEN: ${{ github.token }}
-        run: cd scripts && python3 build_app.py /tmp/app
+        run: cd scripts && python3 build_app.py /tmp/app && python3 build_companies.py /tmp/app
       - name: Publish as release files
         env:
           GH_TOKEN: ${{ github.token }}
@@ -36,10 +36,17 @@ jobs:
           old = json.load(open("/tmp/old_manifest.json"))
           new = json.load(open("/tmp/app/manifest.json"))
           prev = {p["zip"]: p.get("sha") for m in old.get("months", []) for p in m.get("parts", [])}
+          prev.update({s["zip"]: s.get("sha") for s in old.get("companies", {}).get("shards", [])})
+          comp = json.load(open("/tmp/app/companies.json"))
           for m in new["months"]:
               for p in m["parts"]:
                   if prev.get(p["zip"]) != p["sha"]:
                       print(p["zip"])
+          for s in comp["shards"]:
+              if prev.get(s["zip"]) != s["sha"]:
+                  print(s["zip"])
+          new["companies"] = comp
+          json.dump(new, open("/tmp/app/manifest.json", "w"), ensure_ascii=False)
           PY
           mkdir -p /tmp/flat
           cp /tmp/app/manifest.json /tmp/app/docs.json /tmp/app/always.json /tmp/flat/

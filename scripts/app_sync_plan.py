@@ -31,12 +31,12 @@ def plan(live_f, out):
     new = json.loads((out / "manifest.full.json").read_text())
     live = json.loads(pathlib.Path(live_f).read_text()) if live_f != "none" and os.path.exists(live_f) else {}
     have = {}
-    for m in live.get("months", []):
+    for m in live.get("months", []) + [{"parts": live.get("companies", {}).get("shards", [])}]:
         for p in m.get("parts", []):
             if p.get("url"):
                 have[(p["zip"], p["sha"])] = p["url"]
     upload, keep, used = [], {}, set()
-    for m in new["months"]:
+    for m in new["months"] + [{"parts": new.get("companies", {}).get("shards", [])}]:
         for p in m["parts"]:
             k = (p["zip"], p["sha"])
             if k in have:
@@ -75,6 +75,9 @@ def finish(out, urls_f):
         if all(p["url"] for p in parts):
             months.append(dict(m, parts=parts, files=[p["url"] for p in parts]))
     new["months"] = months
+    if new.get("companies"):
+        sh = [dict(p, url=urls.get(p["zip"])) for p in new["companies"].get("shards", [])]
+        new["companies"]["shards"] = [p for p in sh if p["url"]]
     d = out / "data"
     d.mkdir(parents=True, exist_ok=True)
     (d / "manifest.json").write_text(json.dumps(new, ensure_ascii=False, indent=1))
