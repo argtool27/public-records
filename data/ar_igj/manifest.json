@@ -49,6 +49,42 @@
     }
    ]
   },
+  "https://datos.jus.gob.ar/dataset/da045e06-35cb-4bdd-9b5e-ddee6712c86c/resource/440636f6-8283-440e-84cb-382042ba8d3b/download/igj-2020-semestre-2.zip": {
+   "last_checked": "2026-12-09T20:28:59+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_4b396041c2_igj-2020-semestre-2.zip",
+     "bytes": 379686230,
+     "fetched": "2026-12-09T20:28:59+00:00",
+     "sha256": "4b396041c29e23709105eecbc9a969e6ff9e67441f13f8e0bf213f78cef68bb4",
+     "stored": true
+    }
+   ]
+  },
+  "https://datos.jus.gob.ar/dataset/da045e06-35cb-4bdd-9b5e-ddee6712c86c/resource/4432f5f2-8417-4c4a-bd15-fa5dfae6733c/download/igj-2020-semestre-1.zip": {
+   "last_checked": "2026-12-09T20:33:16+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_cde3677706_igj-2020-semestre-1.zip",
+     "bytes": 392576784,
+     "fetched": "2026-12-09T20:33:16+00:00",
+     "sha256": "cde3677706e3aa4e489f8b90ae258e115824c68aa758f6d2f88967ffa1a96f73",
+     "stored": true
+    }
+   ]
+  },
+  "https://datos.jus.gob.ar/dataset/da045e06-35cb-4bdd-9b5e-ddee6712c86c/resource/4907d9dc-46f1-4667-9517-99f538bfdcfb/download/igj-2021-semestre-1.zip": {
+   "last_checked": "2026-12-09T20:23:50+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_f54a02c052_igj-2021-semestre-1.zip",
+     "bytes": 433961084,
+     "fetched": "2026-12-09T20:23:50+00:00",
+     "sha256": "f54a02c0520d12336bae1625013b4ca569ff5cf5cf54ecc8d963582e1593baab",
+     "stored": true
+    }
+   ]
+  },
   "https://datos.jus.gob.ar/dataset/da045e06-35cb-4bdd-9b5e-ddee6712c86c/resource/508d3b3a-cd5b-4208-a27f-68846fb5fc86/download/igj-2026-semestre-2.zip": {
    "last_checked": "2026-12-09T18:00:14+00:00",
    "versions": [
@@ -97,6 +133,42 @@
     }
    ]
   },
+  "https://datos.jus.gob.ar/dataset/da045e06-35cb-4bdd-9b5e-ddee6712c86c/resource/9142b160-7445-4fea-bc27-e35c1e83a6d6/download/igj-2021-semestre-2.zip": {
+   "last_checked": "2026-12-09T20:16:55+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_110f0bdee4_igj-2021-semestre-2.zip",
+     "bytes": 441033814,
+     "fetched": "2026-12-09T20:16:55+00:00",
+     "sha256": "110f0bdee460501a0043b0ca099e8fb705c64301fa0f54e110f814ae277b0e19",
+     "stored": true
+    }
+   ]
+  },
+  "https://datos.jus.gob.ar/dataset/da045e06-35cb-4bdd-9b5e-ddee6712c86c/resource/9a82c6a3-a30c-48fc-b809-baffb3124faa/download/igj-2023-semestre-1.zip": {
+   "last_checked": "2026-12-09T19:58:37+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_816426abcd_igj-2023-semestre-1.zip",
+     "bytes": 459791598,
+     "fetched": "2026-12-09T19:58:37+00:00",
+     "sha256": "816426abcdc5855af19e5d289fd8698eef8d5c3ec4700c0443ac55f2bf8c5ee4",
+     "stored": true
+    }
+   ]
+  },
+  "https://datos.jus.gob.ar/dataset/da045e06-35cb-4bdd-9b5e-ddee6712c86c/resource/a2be31ba-77bc-426b-855d-ed85118c7bfc/download/igj-2023-semestre-2.zip": {
+   "last_checked": "2026-12-09T20:02:45+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_3343523168_igj-2023-semestre-2.zip",
+     "bytes": 221396189,
+     "fetched": "2026-12-09T20:02:45+00:00",
+     "sha256": "334352316822e949098af215d6291b776f7f4b6877c75e8c85ae1f9d16eb2d13",
+     "stored": true
+    }
+   ]
+  },
   "https://datos.jus.gob.ar/dataset/da045e06-35cb-4bdd-9b5e-ddee6712c86c/resource/c8da9549-ad13-4143-a192-56c2810bf39c/download/igj-domicilios-muestreo.csv": {
    "last_checked": "2026-12-09T17:55:03+00:00",
    "versions": [
@@ -109,6 +181,18 @@
     }
    ]
   },
+  "https://datos.jus.gob.ar/dataset/da045e06-35cb-4bdd-9b5e-ddee6712c86c/resource/c972e60c-e5da-47b7-801e-6dd9f3451e95/download/igj-2019-semestre-2.zip": {
+   "last_checked": "2026-12-09T20:38:47+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_192f140c28_igj-2019-semestre-2.zip",
+     "bytes": 411521158,
+     "fetched": "2026-12-09T20:38:47+00:00",
+     "sha256": "192f140c28258990dd975f75c6d63eea6a7fb93b3d8d82aa13b9ba9ea1224be3",
+     "stored": true
+    }
+   ]
+  },
   "https://datos.jus.gob.ar/dataset/da045e06-35cb-4bdd-9b5e-ddee6712c86c/resource/dc840e68-86fc-405f-87b6-904d292891ff/download/igj-autoridades-muestreo.csv": {
    "last_checked": "2026-12-09T17:55:14+00:00",
    "versions": [
@@ -117,6 +201,18 @@
      "bytes": 101511,
      "fetched": "2026-12-09T17:55:14+00:00",
      "sha256": "24f2c885e1ebb0c66b7257fdc92f09eca302e7e9449476482c671ebf3dde2e9f",
+     "stored": true
+    }
+   ]
+  },
+  "https://datos.jus.gob.ar/dataset/da045e06-35cb-4bdd-9b5e-ddee6712c86c/resource/e7ac500b-e02a-4d1e-8686-1a417f058896/download/igj-2022-semestre-1.zip": {
+   "last_checked": "2026-12-09T20:09:25+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_9fd398ae47_igj-2022-semestre-1.zip",
+     "bytes": 449234847,
+     "fetched": "2026-12-09T20:09:25+00:00",
+     "sha256": "9fd398ae472dac768cc20589d06c1d21a4aaca3eebf5d0cde0b6270efa34e283",
      "stored": true
     }
    ]
@@ -158,7 +254,7 @@
    ]
   }
  },
- "last_run": "2026-12-09T18:41:11+00:00",
+ "last_run": "2026-12-09T20:38:47+00:00",
  "links_seen": [
   "https://datos.jus.gob.ar/dataset/30f36834-49f0-4d9e-91d9-33621fb52b6d/resource/30558188-9c77-41cb-8c83-06f3bb84b0bf/download/igj-autoridades-genero-202603.csv",
   "https://datos.jus.gob.ar/dataset/da045e06-35cb-4bdd-9b5e-ddee6712c86c/resource/6652404c-7de4-45b5-8344-80f4bcc200f7/download/igj-entidades-muestreo.csv",
