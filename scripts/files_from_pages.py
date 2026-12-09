@@ -25,6 +25,12 @@ SOURCES = {
                      "direct": ["http://www2.sunat.gob.pe/padron_reducido_ruc.zip"], "pages": []},
     "ec_supercias": {"title": "Ecuador: Superintendencia de Compañías company directory",
                      "pages": ["https://www.supercias.gob.ec/portalscvs/", "https://appscvsmovil.supercias.gob.ec/ranking/reporte.html"]},
+    "cl_res": {"title": "Chile: Register of Companies and Partnerships (constitutions under Law 20.659)",
+               "ckan": ("https://datos.gob.cl", ["registro de empresas y sociedades"], "registro-de-empresas-y-sociedades"), "pages": []},
+    "ar_afip": {"title": "Argentina: AFIP register of tax IDs (CUIT) with names",
+                "direct": ["https://www.afip.gob.ar/genericos/cInscripcion/archivos/apellidoNombreDenominacion.zip"], "pages": []},
+    "py_ruc": {"title": "Paraguay: SET taxpayer register (RUC)",
+               "direct": [f"https://www.set.gov.py/rest/contents/download/collaboration/sites/PARAGUAY-SET/documents/informes-periodicos/ruc/ruc{i}.zip" for i in range(10)], "pages": []},
     "br_eagendas": {"title": "Brazil: e-Agendas (diaries of federal executive officials)",
                     "pages": ["https://www.gov.br/cgu/pt-br/acesso-a-informacao/dados-abertos/arquivos/agenda-de-autoridades"]},
 }
@@ -51,11 +57,14 @@ def main(sid):
         if u not in links:
             links.append(u)
     if cfg.get("ckan"):
-        base, queries = cfg["ckan"]
+        base, queries = cfg["ckan"][:2]
+        only = cfg["ckan"][2] if len(cfg["ckan"]) > 2 else None
         for q in queries:
             try:
                 j = json.loads(get(f"{base}/api/3/action/package_search?" + urllib.parse.urlencode({"q": q, "rows": 50})))
                 for pkg in j["result"]["results"]:
+                    if only and pkg.get("name") != only:
+                        continue
                     for res in pkg.get("resources", []):
                         u = res.get("url", "")
                         if u and EXT.search(u) and u not in links:
