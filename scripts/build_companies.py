@@ -198,9 +198,14 @@ def peru(sh, tmp):
             f = line.rstrip("\r\n").split("|")
             if len(f) < 5 or not f[0].startswith("20"):
                 continue  # RUC 20… = legal entities; people's own tax numbers are left out
-            addr = " ".join(x for x in [f[5] if len(f) > 5 else "", f[6] if len(f) > 6 else "", f[9] if len(f) > 9 else "", f[12] if len(f) > 12 else ""] if x and x != "-").strip()
-            sh.company("Peru", {"id": "PE" + f[0], "n": f[1].strip(), "t": f[0], "s": f[2].strip(), "k": "", "a": addr + (f" (ubigeo {f[4]})" if f[4] and f[4] != "-" else ""),
-                                "x": f"https://e-consultaruc.sunat.gob.pe/cl-ti-itmrconsruc/FrameCriterioBusquedaWeb.jsp"})
+            g = lambda i: (f[i].strip() if len(f) > i and f[i].strip() not in ("-", "----") else "")
+            # padrón reducido: RUC|name|status|condition|ubigeo|street type|street|zone code|zone type|number|interior|lot|apartment|block|km
+            addr = ", ".join(x for x in [" ".join(x for x in [g(5), g(6)] if x), ("Nro. " + g(9)) if g(9) else "", ("Int. " + g(10)) if g(10) else "",
+                                         ("Dpto. " + g(12)) if g(12) else "", ("Mz. " + g(13)) if g(13) else "", ("Lote " + g(11)) if g(11) else "",
+                                         ("Km " + g(14)) if g(14) else "", " ".join(x for x in [g(7), g(8)] if x)] if x)
+            sh.company("Peru", {"id": "PE" + f[0], "n": f[1].strip(), "t": f[0], "s": " · ".join(x.capitalize() for x in [g(2), g(3)] if x),
+                                "k": "", "a": addr + (f" (ubigeo {g(4)})" if g(4) else ""),
+                                "x": "https://e-consultaruc.sunat.gob.pe/cl-ti-itmrconsruc/FrameCriterioBusquedaWeb.jsp"})
             n += 1
     return n
 

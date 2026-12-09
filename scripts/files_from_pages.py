@@ -22,7 +22,7 @@ SOURCES = {
     "ar_igj": {"title": "Argentina: IGJ and National Companies Register (entities, directors and officers)",
                "ckan": ("https://datos.jus.gob.ar", ["igj", "registro nacional de sociedades"]), "pages": []},
     "pe_sunat_ruc": {"title": "Peru: SUNAT taxpayer register (padrón reducido del RUC)",
-                     "direct": ["http://www2.sunat.gob.pe/padron_reducido_ruc.zip"], "pages": []},
+                     "direct": ["http://www2.sunat.gob.pe/padron_reducido_ruc.zip", "http://www2.sunat.gob.pe/padron_reducido_local_anexo.zip"], "pages": []},
     "ec_supercias": {"title": "Ecuador: Superintendencia de Compañías company directory",
                      "pages": ["https://www.supercias.gob.ec/portalscvs/", "https://appscvsmovil.supercias.gob.ec/ranking/reporte.html"]},
     "cl_res": {"title": "Chile: Register of Companies and Partnerships (constitutions under Law 20.659)",
