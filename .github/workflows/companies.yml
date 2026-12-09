@@ -1,0 +1,47 @@
+name: Collect company registers
+
+on:
+  schedule:
+    - cron: "47 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: collect-companies
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        source:
+          - { id: co_rues, cmd: "python3 co_rues.py" }
+          - { id: cl_res, cmd: "python3 files_from_pages.py cl_res" }
+          - { id: ar_afip, cmd: "python3 files_from_pages.py ar_afip" }
+          - { id: py_ruc, cmd: "python3 files_from_pages.py py_ruc" }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collect ${{ matrix.source.id }}
+        continue-on-error: true
+        timeout-minutes: 50
+        env:
+          MINUTES: "45"
+          GH_TOKEN: ${{ github.token }}
+          B2_KEY_ID: ${{ secrets.B2_KEY_ID }}
+          B2_APP_KEY: ${{ secrets.B2_APP_KEY }}
+          B2_BUCKET: ${{ secrets.B2_BUCKET }}
+        run: cd scripts && ${{ matrix.source.cmd }}
+      - name: Save
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data || true
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -q -m "Update company register ${{ matrix.source.id }} ($(date -u +%Y-%m-%dT%H:%MZ))"
+          for i in 1 2 3 4 5 6; do git pull --rebase --quiet origin main && git push && break; sleep $((RANDOM % 20 + 5)); done

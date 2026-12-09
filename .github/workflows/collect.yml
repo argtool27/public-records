@@ -29,10 +29,6 @@ jobs:
           - { id: mx_dof, cmd: "python3 dof_mx.py" }
           - { id: gy_petroleum, cmd: "python3 wp_documents.py gy_petroleum" }
           - { id: br_congress, cmd: "python3 br_congress.py" }
-          - { id: co_rues, cmd: "python3 co_rues.py" }
-          - { id: cl_res, cmd: "python3 files_from_pages.py cl_res" }
-          - { id: ar_afip, cmd: "python3 files_from_pages.py ar_afip" }
-          - { id: py_ruc, cmd: "python3 files_from_pages.py py_ruc" }
     steps:
       - uses: actions/checkout@v4
       - name: Collect ${{ matrix.source.id }}

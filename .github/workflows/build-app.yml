@@ -3,7 +3,7 @@ name: Build app data
 on:
   workflow_dispatch:
   workflow_run:
-    workflows: ["Collect public records"]
+    workflows: ["Collect public records", "Collect company registers"]
     types: [completed]
 
 concurrency:
