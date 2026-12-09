@@ -1,0 +1,159 @@
+{
+ "last_run": "2026-12-09T19:34:36+00:00",
+ "latest": "2026-11",
+ "months": {
+  "2026-11": {
+   "complete": false,
+   "files": {
+    "Cnaes.zip": {
+     "asset": "2026-11_Cnaes.zip",
+     "bytes": 22078,
+     "fetched": "2026-12-09T18:49:09+00:00",
+     "sha256": "46bebd1e1c44a26d0f0707db646933b3471605e78ed040823aab7109b8882415",
+     "stored": true
+    },
+    "Empresas0.zip": {
+     "asset": "2026-11_Empresas0.zip",
+     "bytes": 580989288,
+     "fetched": "2026-12-09T19:03:17+00:00",
+     "sha256": "f36cb562cf6e21aaa54b5cabaa1f2590db8fc32c2974e6e6d7b384b2485fd395",
+     "stored": true
+    },
+    "Empresas1.zip": {
+     "asset": "2026-11_Empresas1.zip",
+     "bytes": 77906042,
+     "fetched": "2026-12-09T19:05:06+00:00",
+     "sha256": "5aaa6308485098878c8f0da9a66a63af09b3d50aaf5fccb4eb70479fb12951b9",
+     "stored": true
+    },
+    "Empresas2.zip": {
+     "asset": "2026-11_Empresas2.zip",
+     "bytes": 79128361,
+     "fetched": "2026-12-09T19:07:01+00:00",
+     "sha256": "c4e99e15ba36ec0540259a2ac1811e2e471e92eb64739f962dfc9086e36284ef",
+     "stored": true
+    },
+    "Empresas3.zip": {
+     "asset": "2026-11_Empresas3.zip",
+     "bytes": 85101965,
+     "fetched": "2026-12-09T19:09:32+00:00",
+     "sha256": "f6325f66148a19070d82148f9a7c99128c05da30c0fcac3650194b43f4ed1b31",
+     "stored": true
+    },
+    "Empresas4.zip": {
+     "asset": "2026-11_Empresas4.zip",
+     "bytes": 90215342,
+     "fetched": "2026-12-09T19:11:56+00:00",
+     "sha256": "3b64f3e6363a562347000e637993b9019dbaabeb8f67d197069ee63d27792000",
+     "stored": true
+    },
+    "Empresas5.zip": {
+     "asset": "2026-11_Empresas5.zip",
+     "bytes": 97296322,
+     "fetched": "2026-12-09T19:14:10+00:00",
+     "sha256": "17770d440a4d4368097bca90d0eed913213ae3e4f61e6ff12c2ec4d86ec4b167",
+     "stored": true
+    },
+    "Empresas6.zip": {
+     "asset": "2026-11_Empresas6.zip",
+     "bytes": 94174592,
+     "fetched": "2026-12-09T19:16:20+00:00",
+     "sha256": "764cc83a399d2327114ab03f7e4080a4bbae2880c536030aefc2f1bd1b3a6c28",
+     "stored": true
+    },
+    "Empresas7.zip": {
+     "asset": "2026-11_Empresas7.zip",
+     "bytes": 98646283,
+     "fetched": "2026-12-09T19:18:35+00:00",
+     "sha256": "cf0c88b5e7ef05a686655aae143d393d0376bccc52dfa8722d32bf347108d17c",
+     "stored": true
+    },
+    "Empresas8.zip": {
+     "asset": "2026-11_Empresas8.zip",
+     "bytes": 98698336,
+     "fetched": "2026-12-09T19:20:55+00:00",
+     "sha256": "b652f1b0c63715488d512dc8bddfd4d2c0daf8216f4679e4943a79c8fccbefc7",
+     "stored": true
+    },
+    "Empresas9.zip": {
+     "asset": "2026-11_Empresas9.zip",
+     "bytes": 94274393,
+     "fetched": "2026-12-09T19:23:04+00:00",
+     "sha256": "d02267281980adb4cbc83d7f5d09832d8821d9e35cdfd83fc7906d97d455b581",
+     "stored": true
+    },
+    "Motivos.zip": {
+     "asset": "2026-11_Motivos.zip",
+     "bytes": 1180,
+     "fetched": "2026-12-09T18:49:04+00:00",
+     "sha256": "3b3e9228bf1b48fb3217d52071d76626622601714d121815c4287471c11efa7b",
+     "stored": true
+    },
+    "Municipios.zip": {
+     "asset": "2026-11_Municipios.zip",
+     "bytes": 43443,
+     "fetched": "2026-12-09T18:48:58+00:00",
+     "sha256": "694b8fa71b0b4d1fc06299effd7f559836881139ef55d57e120f428218a60c2c",
+     "stored": true
+    },
+    "Naturezas.zip": {
+     "asset": "2026-11_Naturezas.zip",
+     "bytes": 1585,
+     "fetched": "2026-12-09T18:48:38+00:00",
+     "sha256": "fa33129202f8447ae00181d9db59e8245c4260595ade21e90862c1a297f088ea",
+     "stored": true
+    },
+    "Paises.zip": {
+     "asset": "2026-11_Paises.zip",
+     "bytes": 2745,
+     "fetched": "2026-12-09T18:48:51+00:00",
+     "sha256": "c47c50b6d1722c22bc23693a7b6c0f0284ee73748fecff8389cb1642c3677c1f",
+     "stored": true
+    },
+    "Qualificacoes.zip": {
+     "asset": "2026-11_Qualificacoes.zip",
+     "bytes": 980,
+     "fetched": "2026-12-09T18:48:45+00:00",
+     "sha256": "9cb4a04711bb44049467b7c1ca6306ea7e9e6859693173a78b24f829bd3a8915",
+     "stored": true
+    },
+    "Socios0.zip": {
+     "asset": "2026-11_Socios0.zip",
+     "bytes": 255704600,
+     "fetched": "2026-12-09T19:28:52+00:00",
+     "sha256": "9143ea085f9d7f90d9af605eece34faea2c56432ce21f505173ef3fd98cbaab7",
+     "stored": true
+    },
+    "Socios1.zip": {
+     "asset": "2026-11_Socios1.zip",
+     "bytes": 49557823,
+     "fetched": "2026-12-09T19:30:05+00:00",
+     "sha256": "3518dfc9c36e49dca34a88f67d66c45a7e43df599c0b2d03c0c88501e70074dd",
+     "stored": true
+    },
+    "Socios2.zip": {
+     "asset": "2026-11_Socios2.zip",
+     "bytes": 49062173,
+     "fetched": "2026-12-09T19:31:29+00:00",
+     "sha256": "0c203c22d0bc6bfd89927f88e8c56497b82e0c26efeeb3500461f33ab6319f57",
+     "stored": true
+    },
+    "Socios3.zip": {
+     "asset": "2026-11_Socios3.zip",
+     "bytes": 49029338,
+     "fetched": "2026-12-09T19:32:54+00:00",
+     "sha256": "5cfaf7322ba1d08550a917f8e5f4f7bcf875d518b808b6bc88090c1f8df7d87f",
+     "stored": true
+    },
+    "Socios4.zip": {
+     "asset": "2026-11_Socios4.zip",
+     "bytes": 49569340,
+     "fetched": "2026-12-09T19:34:36+00:00",
+     "sha256": "6d4e889142c67b113abb84dcf48c85dd347790cffd0310784d33d3b5166c1dc5",
+     "stored": true
+    }
+   }
+  }
+ },
+ "source": "Brazil: national company register (CNPJ open data, Receita Federal)"
+}
