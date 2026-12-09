@@ -1,0 +1,22 @@
+{
+ "errors": [],
+ "files": {
+  "http://www2.sunat.gob.pe/padron_reducido_ruc.zip": {
+   "last_checked": "2026-12-09T17:51:27+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_fc1c0996da_padron_reducido_ruc.zip",
+     "bytes": 396227529,
+     "fetched": "2026-12-09T17:51:27+00:00",
+     "sha256": "fc1c0996da423365123cbdccf5241b03f14a5e695a24be046384c3036810ebe8",
+     "stored": true
+    }
+   ]
+  }
+ },
+ "last_run": "2026-12-09T17:51:27+00:00",
+ "links_seen": [
+  "http://www2.sunat.gob.pe/padron_reducido_ruc.zip"
+ ],
+ "source": "Peru: SUNAT taxpayer register (padrón reducido del RUC)"
+}
