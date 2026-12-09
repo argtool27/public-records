@@ -27,6 +27,8 @@ SOURCES = {
                      "pages": ["https://www.supercias.gob.ec/portalscvs/", "https://appscvsmovil.supercias.gob.ec/ranking/reporte.html"]},
     "cl_res": {"title": "Chile: Register of Companies and Partnerships (constitutions under Law 20.659)",
                "ckan": ("https://datos.gob.cl", ["registro de empresas y sociedades"], "registro-de-empresas-y-sociedades"), "pages": []},
+    "cl_sii": {"title": "Chile: SII lists of companies (legal entities: names, activities, addresses, size band, start dates)",
+               "pages": ["https://www.sii.cl/sobre_el_sii/nominapersonasjuridicas.html", "https://www.sii.cl/sobre_el_sii/estadisticas_de_empresas.html"]},
     "ar_afip": {"title": "Argentina: AFIP register of tax IDs (CUIT) with names",
                 "direct": ["https://www.afip.gob.ar/genericos/cInscripcion/archivos/apellidoNombreDenominacion.zip"], "pages": []},
     "py_ruc": {"title": "Paraguay: DNIT taxpayer register (RUC, with equivalences)",

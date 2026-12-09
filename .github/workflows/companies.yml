@@ -25,6 +25,7 @@ jobs:
           - { id: ar_afip, cmd: "python3 files_from_pages.py ar_afip" }
           - { id: py_ruc, cmd: "python3 files_from_pages.py py_ruc" }
           - { id: br_cnpj, cmd: "python3 br_cnpj.py" }
+          - { id: cl_sii, cmd: "python3 files_from_pages.py cl_sii" }
     steps:
       - uses: actions/checkout@v4
       - name: Collect ${{ matrix.source.id }}
