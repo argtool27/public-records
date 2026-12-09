@@ -1,6 +1,126 @@
 {
  "errors": [],
  "files": {
+  "https://www.dnit.gov.py/documents/20123/4146814/ruc0.zip/695f47bb-7f65-d691-1c65-2ede912c1fad?t=1796213655224": {
+   "last_checked": "2026-12-09T18:48:38+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_f2fa51678b_ruc0.zip",
+     "bytes": 4289008,
+     "fetched": "2026-12-09T18:48:38+00:00",
+     "sha256": "f2fa51678b89048d18f071bec6b3f601e6d5bb7b826c3b360e958ed7d462a110",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.dnit.gov.py/documents/20123/4146814/ruc1.zip/9362af8e-0ffb-b515-01e9-0c0744ecebb0?t=1796213656034": {
+   "last_checked": "2026-12-09T18:48:45+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_76e07f9bd3_ruc1.zip",
+     "bytes": 4296664,
+     "fetched": "2026-12-09T18:48:45+00:00",
+     "sha256": "76e07f9bd359789e533f625f0ac509cd9226e343cbe06d54b5f0a3351ba4549c",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.dnit.gov.py/documents/20123/4146814/ruc2.zip/55032410-fe55-9084-3f6e-b97e7c9febb7?t=1796213656827": {
+   "last_checked": "2026-12-09T18:48:52+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_a2ec0b6788_ruc2.zip",
+     "bytes": 4304951,
+     "fetched": "2026-12-09T18:48:52+00:00",
+     "sha256": "a2ec0b6788617b3074fcff59223c085514a3e8e606f6a7d3fbe067722b52befe",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.dnit.gov.py/documents/20123/4146814/ruc3.zip/1b05c426-901d-c860-fad3-1d9a65e7985b?t=1796213657645": {
+   "last_checked": "2026-12-09T18:49:00+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_978778ae08_ruc3.zip",
+     "bytes": 4297479,
+     "fetched": "2026-12-09T18:49:00+00:00",
+     "sha256": "978778ae08547cf3ce77bff6a74b791ddb3b4abc504929c4496193470c345bc3",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.dnit.gov.py/documents/20123/4146814/ruc4.zip/6753c1fb-2185-a51c-9111-ad8ae9525877?t=1796213658461": {
+   "last_checked": "2026-12-09T18:49:08+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_d6d873f2bd_ruc4.zip",
+     "bytes": 4296132,
+     "fetched": "2026-12-09T18:49:08+00:00",
+     "sha256": "d6d873f2bd2b839f51985218589b79001061e548b2b74fe67edd6720886dfeca",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.dnit.gov.py/documents/20123/4146814/ruc5.zip/50ea60b4-fe6d-814b-6160-0dc3b064913f?t=1796213659274": {
+   "last_checked": "2026-12-09T18:49:14+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_998b64247f_ruc5.zip",
+     "bytes": 4293309,
+     "fetched": "2026-12-09T18:49:14+00:00",
+     "sha256": "998b64247f1da57ee1f926c91888593a166058ac6a7799056b2be4dc8eedc488",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.dnit.gov.py/documents/20123/4146814/ruc6.zip/e7bed9b1-5158-86e5-91b4-d06cb771891b?t=1796213660136": {
+   "last_checked": "2026-12-09T18:49:21+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_18f518c013_ruc6.zip",
+     "bytes": 4291513,
+     "fetched": "2026-12-09T18:49:21+00:00",
+     "sha256": "18f518c013429a6dfd18df2fe89ebf8956b0b830ff44d4c296ec1d14c2987354",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.dnit.gov.py/documents/20123/4146814/ruc7.zip/e163589d-96d0-fd11-5d4e-d377af40f929?t=1796213660927": {
+   "last_checked": "2026-12-09T18:49:31+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_e15a08a4a3_ruc7.zip",
+     "bytes": 4287968,
+     "fetched": "2026-12-09T18:49:31+00:00",
+     "sha256": "e15a08a4a31720abbba7f15ac013152cff1eb9ba68f26d902fcca502bb423544",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.dnit.gov.py/documents/20123/4146814/ruc8.zip/862b524b-7e5a-35c9-cbe3-ff131fb312c8?t=1796213661721": {
+   "last_checked": "2026-12-09T18:49:38+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_a45d638a21_ruc8.zip",
+     "bytes": 4281809,
+     "fetched": "2026-12-09T18:49:38+00:00",
+     "sha256": "a45d638a2151ff2205fb04b83f830d3a070914e4ad2edee007f2012c2a656af6",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.dnit.gov.py/documents/20123/4146814/ruc9.zip/21fb0703-d595-9d5a-13b9-8e9d881abe74?t=1796213662526": {
+   "last_checked": "2026-12-09T18:49:46+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_50ae2e3501_ruc9.zip",
+     "bytes": 4293004,
+     "fetched": "2026-12-09T18:49:46+00:00",
+     "sha256": "50ae2e350100b135cd7a0741288c46c529d1c5ff177582fadb2e88feb2a579dc",
+     "stored": true
+    }
+   ]
+  },
   "https://www.set.gov.py/rest/contents/download/collaboration/sites/PARAGUAY-SET/documents/informes-periodicos/ruc/ruc0.zip": {
    "last_checked": "2026-12-09T18:26:20+00:00",
    "versions": [
@@ -122,18 +242,18 @@
    ]
   }
  },
- "last_run": "2026-12-09T18:27:51+00:00",
+ "last_run": "2026-12-09T18:49:46+00:00",
  "links_seen": [
-  "https://www.set.gov.py/rest/contents/download/collaboration/sites/PARAGUAY-SET/documents/informes-periodicos/ruc/ruc0.zip",
-  "https://www.set.gov.py/rest/contents/download/collaboration/sites/PARAGUAY-SET/documents/informes-periodicos/ruc/ruc1.zip",
-  "https://www.set.gov.py/rest/contents/download/collaboration/sites/PARAGUAY-SET/documents/informes-periodicos/ruc/ruc2.zip",
-  "https://www.set.gov.py/rest/contents/download/collaboration/sites/PARAGUAY-SET/documents/informes-periodicos/ruc/ruc3.zip",
-  "https://www.set.gov.py/rest/contents/download/collaboration/sites/PARAGUAY-SET/documents/informes-periodicos/ruc/ruc4.zip",
-  "https://www.set.gov.py/rest/contents/download/collaboration/sites/PARAGUAY-SET/documents/informes-periodicos/ruc/ruc5.zip",
-  "https://www.set.gov.py/rest/contents/download/collaboration/sites/PARAGUAY-SET/documents/informes-periodicos/ruc/ruc6.zip",
-  "https://www.set.gov.py/rest/contents/download/collaboration/sites/PARAGUAY-SET/documents/informes-periodicos/ruc/ruc7.zip",
-  "https://www.set.gov.py/rest/contents/download/collaboration/sites/PARAGUAY-SET/documents/informes-periodicos/ruc/ruc8.zip",
-  "https://www.set.gov.py/rest/contents/download/collaboration/sites/PARAGUAY-SET/documents/informes-periodicos/ruc/ruc9.zip"
+  "https://www.dnit.gov.py/documents/20123/4146814/ruc0.zip/695f47bb-7f65-d691-1c65-2ede912c1fad?t=1796213655224",
+  "https://www.dnit.gov.py/documents/20123/4146814/ruc1.zip/9362af8e-0ffb-b515-01e9-0c0744ecebb0?t=1796213656034",
+  "https://www.dnit.gov.py/documents/20123/4146814/ruc2.zip/55032410-fe55-9084-3f6e-b97e7c9febb7?t=1796213656827",
+  "https://www.dnit.gov.py/documents/20123/4146814/ruc3.zip/1b05c426-901d-c860-fad3-1d9a65e7985b?t=1796213657645",
+  "https://www.dnit.gov.py/documents/20123/4146814/ruc4.zip/6753c1fb-2185-a51c-9111-ad8ae9525877?t=1796213658461",
+  "https://www.dnit.gov.py/documents/20123/4146814/ruc5.zip/50ea60b4-fe6d-814b-6160-0dc3b064913f?t=1796213659274",
+  "https://www.dnit.gov.py/documents/20123/4146814/ruc6.zip/e7bed9b1-5158-86e5-91b4-d06cb771891b?t=1796213660136",
+  "https://www.dnit.gov.py/documents/20123/4146814/ruc7.zip/e163589d-96d0-fd11-5d4e-d377af40f929?t=1796213660927",
+  "https://www.dnit.gov.py/documents/20123/4146814/ruc8.zip/862b524b-7e5a-35c9-cbe3-ff131fb312c8?t=1796213661721",
+  "https://www.dnit.gov.py/documents/20123/4146814/ruc9.zip/21fb0703-d595-9d5a-13b9-8e9d881abe74?t=1796213662526"
  ],
  "source": "Paraguay: SET taxpayer register (RUC)"
 }
