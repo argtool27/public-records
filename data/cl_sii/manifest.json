@@ -1,0 +1,126 @@
+{
+ "errors": [],
+ "files": {
+  "https://www.sii.cl/estadisticas/nominas/PUB_EMPRESAS_PJ_2005_A_2009.zip": {
+   "last_checked": "2026-12-09T19:57:58+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_e7d419bad8_PUB_EMPRESAS_PJ_2005_A_2009.zip",
+     "bytes": 53418232,
+     "fetched": "2026-12-09T19:57:58+00:00",
+     "sha256": "e7d419bad88ca360bf8cacbd08655aae45fb2b3a2731eda003324c67e8959e4f",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.sii.cl/estadisticas/nominas/PUB_EMPRESAS_PJ_2010_A_2014.zip": {
+   "last_checked": "2026-12-09T19:57:41+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_d74e5fecf7_PUB_EMPRESAS_PJ_2010_A_2014.zip",
+     "bytes": 78803144,
+     "fetched": "2026-12-09T19:57:41+00:00",
+     "sha256": "d74e5fecf7036157ca4fc1cab36cdd29bb8919aa9e04de3571a8de264b7890c8",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.sii.cl/estadisticas/nominas/PUB_EMPRESAS_PJ_2015_A_2019.zip": {
+   "last_checked": "2026-12-09T19:57:19+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_864e310000_PUB_EMPRESAS_PJ_2015_A_2019.zip",
+     "bytes": 132336284,
+     "fetched": "2026-12-09T19:57:19+00:00",
+     "sha256": "864e310000c57fc39cc0d087a9d083b7467368fd0436496814f6a236c2276360",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.sii.cl/estadisticas/nominas/PUB_EMPRESAS_PJ_2020_A_2024.zip": {
+   "last_checked": "2026-12-09T19:56:53+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_8ff2fa79af_PUB_EMPRESAS_PJ_2020_A_2024.zip",
+     "bytes": 201486304,
+     "fetched": "2026-12-09T19:56:53+00:00",
+     "sha256": "8ff2fa79af6de35460ee56890254625d4e4a19c30fb8978de1b054411cd0d03a",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.sii.cl/estadisticas/nominas/PUB_EMPRESAS_PJ_2025.zip": {
+   "last_checked": "2026-12-09T19:56:10+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_4804948495_PUB_EMPRESAS_PJ_2025.zip",
+     "bytes": 48672743,
+     "fetched": "2026-12-09T19:56:10+00:00",
+     "sha256": "48049484952e69db10530337dffe9913b915204a9ab4a20b537f0cab667ed13f",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.sii.cl/estadisticas/nominas/PUB_NOMBRES_PJ.zip": {
+   "last_checked": "2026-12-09T19:55:53+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_e616113fc3_PUB_NOMBRES_PJ.zip",
+     "bytes": 53863968,
+     "fetched": "2026-12-09T19:55:53+00:00",
+     "sha256": "e616113fc3716fedd93883c89d363f02207c049e93a3ccf1a104cc34031818b6",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.sii.cl/estadisticas/nominas/PUB_NOM_ACTECOS.zip": {
+   "last_checked": "2026-12-09T19:55:18+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_6ead55ed10_PUB_NOM_ACTECOS.zip",
+     "bytes": 41340251,
+     "fetched": "2026-12-09T19:55:18+00:00",
+     "sha256": "6ead55ed109409a40498ea8cd9043350f2d0bd51f1fba3c45f5b9f0562b1584d",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.sii.cl/estadisticas/nominas/PUB_NOM_DIRECCIONES.zip": {
+   "last_checked": "2026-12-09T19:55:39+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_fe1a409e33_PUB_NOM_DIRECCIONES.zip",
+     "bytes": 99243264,
+     "fetched": "2026-12-09T19:55:39+00:00",
+     "sha256": "fe1a409e339f00d3380ac0e83c5be87f66862e366ae24983d3f3e0a52525409a",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.sii.cl/sobre_el_sii/empresas/EMPRESAS.zip": {
+   "last_checked": "2026-12-09T19:58:53+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-09_99e8193ee8_EMPRESAS.zip",
+     "bytes": 310389406,
+     "fetched": "2026-12-09T19:58:53+00:00",
+     "sha256": "99e8193ee8ae6966a0e7056fc0ecd008e64248719b1add429041e565eb749eb0",
+     "stored": true
+    }
+   ]
+  }
+ },
+ "last_run": "2026-12-09T19:58:53+00:00",
+ "links_seen": [
+  "https://www.sii.cl/estadisticas/nominas/PUB_NOM_ACTECOS.zip",
+  "https://www.sii.cl/estadisticas/nominas/PUB_NOM_DIRECCIONES.zip",
+  "https://www.sii.cl/estadisticas/nominas/PUB_NOMBRES_PJ.zip",
+  "https://www.sii.cl/estadisticas/nominas/PUB_EMPRESAS_PJ_2025.zip",
+  "https://www.sii.cl/estadisticas/nominas/PUB_EMPRESAS_PJ_2020_A_2024.zip",
+  "https://www.sii.cl/estadisticas/nominas/PUB_EMPRESAS_PJ_2015_A_2019.zip",
+  "https://www.sii.cl/estadisticas/nominas/PUB_EMPRESAS_PJ_2010_A_2014.zip",
+  "https://www.sii.cl/estadisticas/nominas/PUB_EMPRESAS_PJ_2005_A_2009.zip",
+  "https://www.sii.cl/sobre_el_sii/empresas/EMPRESAS.zip"
+ ],
+ "source": "Chile: SII lists of companies (legal entities: names, activities, addresses, size band, start dates)"
+}
