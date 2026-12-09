@@ -7,6 +7,8 @@ Writes zipped shards, one per country and two-character name prefix:
 and companies.json: counts and the list of shards with their checksums.
 """
 import csv
+import gzip
+import os
 import hashlib
 import io
 import json
@@ -20,6 +22,7 @@ import zipfile
 from common import DATA
 
 csv.field_size_limit(10**8)
+REPO = os.environ.get("GITHUB_REPOSITORY", "argtool27/public-records")
 
 
 def norm(s):
@@ -43,6 +46,103 @@ def latest_asset(tag, contains):
 def fetch(url, path):
     subprocess.run(["curl", "-sSfL", "--retry", "3", "-o", str(path), url], check=True)
     return path
+
+
+def release_assets(tag):
+    r = subprocess.run(["gh", "api", f"repos/{REPO}/releases/tags/{tag}", "--jq", "[.assets[]|{name,url:.browser_download_url}]"], capture_output=True, text=True)
+    return json.loads(r.stdout or "[]") if r.returncode == 0 else []
+
+
+IVA = {"AC": "VAT registered", "NI": "not VAT registered", "EX": "VAT exempt", "NA": "VAT not applicable", "XN": "VAT exempt", "AN": "VAT not applicable"}
+
+
+def argentina_afip(sh, tmp):
+    """AFIP's list of every tax ID (CUIT) with its name; legal entities are the CUITs starting 30, 33 and 34. Names are cut at 30 characters by AFIP."""
+    a = [x for x in release_assets("ar_afip-files") if "apellidoNombreDenominacion" in x["name"]]
+    if not a:
+        return 0
+    z = zipfile.ZipFile(fetch(sorted(a, key=lambda x: x["name"])[-1]["url"], tmp / "afip.zip"))
+    n = 0
+    with z.open(z.infolist()[0]) as fh:
+        for line in io.TextIOWrapper(fh, encoding="latin-1", errors="replace"):
+            if line[:2] not in ("30", "33", "34"):
+                continue
+            cuit, name, iva, emp = line[:11], line[11:41].strip(), line[43:45], line[48:49]
+            if not name:
+                continue
+            sh.company("Argentina", {"id": "AR" + cuit, "n": name, "t": f"{cuit[:2]}-{cuit[2:10]}-{cuit[10:]}", "s": IVA.get(iva, ""),
+                                     "k": "Employer" if emp == "S" else "", "a": "", "x": "https://seti.afip.gob.ar/padron-puc-constancia-internet/ConsultaConstanciaAction.do"})
+            n += 1
+    return n
+
+
+def chile(sh, tmp):
+    """Chile's Register of Companies and Partnerships (Law 20.659): one row per act (constitution, amendment, dissolution); kept as one record per RUT."""
+    by = {}
+    for a in sorted(release_assets("cl_res-files"), key=lambda x: x["name"]):
+        if not a["name"].lower().endswith(".csv"):
+            continue
+        b = fetch(a["url"], tmp / "cl.csv").read_bytes()
+        try:
+            t = b.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            t = b.decode("latin-1")
+        for row in csv.DictReader(io.StringIO(t), delimiter=";"):
+            rut = (row.get("RUT") or "").strip()
+            if not rut:
+                continue
+            d = row.get("Fecha de actuacion (1era firma)") or ""
+            iso = f"{d[6:10]}-{d[3:5]}-{d[0:2]}" if len(d) == 10 else d
+            act = (row.get("Tipo de actuacion") or "").strip().capitalize()
+            r = by.get(rut)
+            if not r:
+                r = by[rut] = {"id": "CL" + rut, "n": "", "t": rut, "s": "", "k": "", "a": "", "f": "", "acts": [], "x": "https://www.registrodeempresasysociedades.cl/"}
+            if iso >= r.get("_last", ""):
+                r["_last"] = iso
+                r["n"] = (row.get("Razon Social") or r["n"]).strip()
+                r["k"] = (row.get("Codigo de sociedad") or "").strip()
+                r["a"] = " ".join(x for x in [(row.get("Comuna Social") or "").strip().title(), "Region " + (row.get("Region Social") or "").strip()] if x.strip() != "Region")
+                r["s"] = f"Last act: {act} ({iso})"
+            if "CONSTITU" in act.upper() and (not r["f"] or iso < r["f"]):
+                r["f"] = iso
+            if len(r["acts"]) < 12:
+                r["acts"].append(f"{iso} {act}" + (f", capital {row.get('Capital')}" if row.get("Capital") else ""))
+    for r in by.values():
+        r.pop("_last", None)
+        r["h"] = "; ".join(sorted(r.pop("acts")))
+        sh.company("Chile", r)
+    return len(by)
+
+
+def colombia(sh, tmp):
+    """Colombia's chambers of commerce register (RUES): legal entities, from the parts of the latest complete read."""
+    man = DATA / "co_rues" / "manifest.json"
+    if not man.exists():
+        return 0
+    m = json.loads(man.read_text())
+    want = set(m.get("current") or [])
+    if not want:
+        return 0
+    seen, n = set(), 0
+    for a in release_assets("co_rues-files"):
+        if a["name"] not in want:
+            continue
+        with gzip.open(fetch(a["url"], tmp / "co.csv.gz"), "rt", encoding="utf-8") as fh:
+            for row in csv.DictReader(fh):
+                key = (row.get("numero_identificacion") or "") + "/" + (row.get("matricula") or "") + (row.get("camara_comercio") or "")
+                if key in seen or not row.get("razon_social"):
+                    continue
+                seen.add(key)
+                nit = row.get("numero_identificacion") or ""
+                dv = row.get("digito_verificacion") or ""
+                fm = row.get("fecha_matricula") or ""
+                sh.company("Colombia", {"id": "CO" + (nit or key), "n": row["razon_social"].strip(), "t": f"NIT {nit}" + (f"-{dv}" if dv else "") if nit else "",
+                                        "s": (row.get("estado_matricula") or "").capitalize() + (f", last renewed {row['ultimo_ano_renovado']}" if row.get("ultimo_ano_renovado") not in (None, "", "0") else ""),
+                                        "k": " · ".join(x for x in [(row.get("organizacion_juridica") or "").capitalize(), (row.get("tipo_sociedad") or "").capitalize()] if x),
+                                        "a": f"Chamber of commerce of {(row.get('camara_comercio') or '').title()}, registration {row.get('matricula') or ''}",
+                                        "f": f"{fm[:4]}-{fm[4:6]}-{fm[6:8]}" if len(fm) == 8 else fm, "x": "https://www.rues.org.co/"})
+                n += 1
+    return n
 
 
 class Shards:
@@ -170,6 +270,12 @@ def main():
         counts["Argentina companies"], counts["Argentina directors and officers"] = c, p
     except Exception as e:
         errors.append(f"argentina: {e!r}"[:300])
+    for label, fn in (("Argentina companies (AFIP tax register)", argentina_afip), ("Chile companies (Register of Companies and Partnerships)", chile),
+                      ("Colombia companies (chambers of commerce, RUES)", colombia)):
+        try:
+            counts[label] = fn(sh, tmp)
+        except Exception as e:
+            errors.append(f"{label}: {e!r}"[:300])
     shards = write(sh, out)
     man = {"counts": counts, "errors": errors, "shards": shards}
     (out / "companies.json").write_text(json.dumps(man, ensure_ascii=False))
