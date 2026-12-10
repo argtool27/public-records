@@ -31,6 +31,27 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: cd scripts && python3 build_app.py /tmp/app
+      - name: Remove release files no manifest uses (GitHub allows 1,000 per release)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -sSfL -o /tmp/cur.json https://github.com/argtool27/public-records/releases/download/app-data/manifest.json || exit 0
+          rid=$(gh api "repos/${{ github.repository }}/releases/tags/app-data" --jq .id)
+          gh api --paginate "repos/${{ github.repository }}/releases/$rid/assets?per_page=100" --jq '.[]|[.id,.name]|@tsv' > /tmp/assets.tsv
+          python3 - <<'PY' > /tmp/del.txt
+          import json
+          m = json.load(open("/tmp/cur.json"))
+          used = {p["zip"] for mo in m.get("months", []) for p in mo.get("parts", [])} | {"manifest.json", "docs.json", "always.json"}
+          if m.get("companies", {}).get("release") != "app-data-co":  # company files still here until the first build that moves them
+              used |= {s["zip"] for s in m.get("companies", {}).get("shards", [])}
+          used |= {u.replace(" ", ".") for u in used}
+          for line in open("/tmp/assets.tsv"):
+              i, n = line.rstrip("\n").split("\t")
+              if n not in used:
+                  print(i)
+          PY
+          wc -l < /tmp/del.txt
+          xargs -r -P 8 -I{} gh api -X DELETE "repos/${{ github.repository }}/releases/assets/{}" < /tmp/del.txt || true
       - name: Upload changed record files
         env:
           GH_TOKEN: ${{ github.token }}
