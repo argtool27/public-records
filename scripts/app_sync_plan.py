@@ -55,6 +55,19 @@ def plan(live_f, out):
     fetch("manifest.json", out / "manifest.full.json")
     new = split(json.loads((out / "manifest.full.json").read_text()))
     live = json.loads(pathlib.Path(live_f).read_text()) if live_f != "none" and os.path.exists(live_f) else {}
+    if PART == "companies" and live.get("companies"):
+        # a register that came out empty in this build (a source or GitHub failing for a moment) keeps its live files
+        key = lambda x: (x["country"], x["kind"])
+        newg = {key(x) for x in new["companies"].get("shards", [])}
+        keep = [x for x in live["companies"].get("shards", []) if key(x) not in newg]
+        if keep:
+            new["companies"]["shards"] = new["companies"].get("shards", []) + keep
+            print("kept live files for", sorted({f"{c}|{k}" for c, k in map(key, keep)}), file=sys.stderr)
+        lc, nc = live["companies"].get("counts", {}), new["companies"].setdefault("counts", {})
+        for k, v in lc.items():
+            if v and not nc.get(k):
+                nc[k] = v
+        (out / "manifest.full.json").write_text(json.dumps(new, ensure_ascii=False))
     if PART != "companies" and live.get("ix"):  # keep each dataset's live search index until the build brings a new one for it
         new["ix"] = {**live["ix"], **(new.get("ix") or {})}
         (out / "manifest.full.json").write_text(json.dumps(new, ensure_ascii=False))

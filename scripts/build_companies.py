@@ -16,6 +16,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import time
 import unicodedata
 import zipfile
 
@@ -49,8 +50,17 @@ def fetch(url, path):
 
 
 def release_assets(tag):
-    r = subprocess.run(["gh", "api", f"repos/{REPO}/releases/tags/{tag}", "--jq", "[.assets[]|{name,url:.browser_download_url}]"], capture_output=True, text=True)
-    return json.loads(r.stdout or "[]") if r.returncode == 0 else []
+    """The files of a release, or [] if it does not exist. Any other failure (rate limit, network) is retried, then raised,
+    so a register is reported as an error rather than silently coming out empty."""
+    for attempt in range(6):
+        r = subprocess.run(["gh", "api", "--paginate", f"repos/{REPO}/releases/tags/{tag}", "--jq", ".assets[]|{name,url:.browser_download_url}"], capture_output=True, text=True)
+        if r.returncode == 0:
+            return [json.loads(l) for l in r.stdout.splitlines() if l.strip()]
+        if "Not Found" in (r.stderr or "") or "404" in (r.stderr or ""):
+            return []
+        print("release_assets", tag, (r.stderr or "")[:200])
+        time.sleep(20 * (attempt + 1))
+    raise RuntimeError(f"could not list release {tag}: {(r.stderr or '')[:200]}")
 
 
 IVA = {"AC": "VAT registered", "NI": "not VAT registered", "EX": "VAT exempt", "NA": "VAT not applicable", "XN": "VAT exempt", "AN": "VAT not applicable"}
