@@ -36,6 +36,12 @@ SOURCES = {
                "pages": ["https://www.sii.cl/sobre_el_sii/nominapersonasjuridicas.html", "https://www.sii.cl/sobre_el_sii/estadisticas_de_empresas.html"]},
     "ar_afip": {"title": "Argentina: AFIP register of tax IDs (CUIT) with names",
                 "direct": ["https://www.afip.gob.ar/genericos/cInscripcion/archivos/apellidoNombreDenominacion.zip"], "pages": []},
+    "br_cvm": {"title": "Brazil: CVM open data on listed companies (register, reference forms with directors, board members and shareholders)",
+               "direct": ["https://dados.cvm.gov.br/dados/CIA_ABERTA/CAD/DADOS/cad_cia_aberta.csv"]
+                         + [f"https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/FRE/DADOS/fre_cia_aberta_{y}.zip" for y in (2025, 2026)]
+                         + [f"https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/FCA/DADOS/fca_cia_aberta_{y}.zip" for y in (2025, 2026)], "pages": []},
+    "br_tse": {"title": "Brazil: TSE candidates and their declared assets (2022 and 2024 elections)",
+               "direct": [f"https://cdn.tse.jus.br/estatistica/sead/odsele/{k}/{k}_{y}.zip" for k in ("bem_candidato", "consulta_cand") for y in (2022, 2024)], "pages": []},
     "py_ruc": {"title": "Paraguay: DNIT taxpayer register (RUC, with equivalences)",
                "pages": ["https://www.dnit.gov.py/web/portal-institucional/listado-de-ruc-con-sus-equivalencias"],
                "ext": r"/documents/[^\s\"']*ruc\d\.zip"},

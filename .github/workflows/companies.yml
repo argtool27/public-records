@@ -29,6 +29,8 @@ jobs:
           - { id: ec_supercias, cmd: "python3 files_from_pages.py ec_supercias" }
           - { id: uy_rupe, cmd: "python3 files_from_pages.py uy_rupe" }
           - { id: icij_offshore, cmd: "python3 files_from_pages.py icij_offshore" }
+          - { id: br_cvm, cmd: "python3 files_from_pages.py br_cvm" }
+          - { id: br_tse, cmd: "python3 files_from_pages.py br_tse" }
     steps:
       - uses: actions/checkout@v4
       - name: Collect ${{ matrix.source.id }}
