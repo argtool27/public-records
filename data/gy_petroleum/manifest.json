@@ -803,6 +803,17 @@
    "title": "VHE-Consultants-Stabroek_2018-2020-Report_0",
    "url": "https://petroleum.gov.gy/wp-content/uploads/2024/10/VHE-Consultants-Stabroek_2018-2020-Report_0.pdf"
   },
+  "4253": {
+   "asset": "2026-12-10_4253_Stabroek-Cost-Recovery-FINAL-Report-Deliverable-4-211125.pdf",
+   "bytes": 3391703,
+   "date": "2026-12-10T23:30:21",
+   "fetched": "2026-12-10T23:35:08+00:00",
+   "page": "https://petroleum.gov.gy/docs-and-pubs/consulting-services-for-cost-recovery-audit-and-validation-of-the-government-of-guyanas-profit-oil-share-for-the-period-2021-2023/stabroek-cost-recovery-final-report-deliverable-4-211125/",
+   "sha256": "5851bc0a724875f82936b213aa38f7faf436c6557cf9fb05dd25456f1449a0ab",
+   "stored": true,
+   "title": "Stabroek Cost Recovery FINAL Report Deliverable 4 211125",
+   "url": "https://petroleum.gov.gy/wp-content/uploads/2026/12/Stabroek-Cost-Recovery-FINAL-Report-Deliverable-4-211125.pdf"
+  },
   "429": {
    "asset": "2024-10-30_429_Whiptail-Petroleum-Production-Licence-11-April-2024-ExxonMobil-Guyana-Limited-CNOOC-Petroleum-Guyana-Limited-HESS-Guyana-Exploration-Limited.pdf",
    "bytes": 18213384,
@@ -2344,6 +2355,6 @@
    "url": "https://petroleum.gov.gy/wp-content/uploads/2024/11/GastoShore-slides-of-26-April-1.pdf"
   }
  },
- "last_run": "2026-12-10T22:09:55+00:00",
+ "last_run": "2026-12-10T23:35:45+00:00",
  "source": "Guyana: Ministry of Natural Resources, Petroleum Management (agreements, licences, reports)"
 }
