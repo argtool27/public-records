@@ -1,0 +1,282 @@
+{
+ "errors": [],
+ "files": {
+  "https://appscvsmovil.supercias.gob.ec/ranking/recursos/archivos/ranking_2010.xlsx": {
+   "last_checked": "2026-12-10T02:56:08+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_d374db92e4_ranking_2010.xlsx",
+     "bytes": 4809575,
+     "fetched": "2026-12-10T02:56:08+00:00",
+     "sha256": "d374db92e46cd032aeb3fea5ec519e263d90610293cb14aefb6257b80d03f825",
+     "stored": true
+    }
+   ]
+  },
+  "https://appscvsmovil.supercias.gob.ec/ranking/recursos/archivos/ranking_2011.xlsx": {
+   "last_checked": "2026-12-10T02:56:00+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_8436ece79d_ranking_2011.xlsx",
+     "bytes": 5140499,
+     "fetched": "2026-12-10T02:56:00+00:00",
+     "sha256": "8436ece79db09994de9169c1bab8c817f9d1e23e6fcc548ec6e5410e1cc1ebad",
+     "stored": true
+    }
+   ]
+  },
+  "https://appscvsmovil.supercias.gob.ec/ranking/recursos/archivos/ranking_2012.xlsx": {
+   "last_checked": "2026-12-10T02:55:39+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_aa4d536026_ranking_2012.xlsx",
+     "bytes": 5162868,
+     "fetched": "2026-12-10T02:55:39+00:00",
+     "sha256": "aa4d5360268555335dd19fd16e06f628d14a3582d5b6b0f89879e03d7cb1aeb6",
+     "stored": true
+    }
+   ]
+  },
+  "https://appscvsmovil.supercias.gob.ec/ranking/recursos/archivos/ranking_2013.xlsx": {
+   "last_checked": "2026-12-10T02:55:31+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_ec46572844_ranking_2013.xlsx",
+     "bytes": 5772617,
+     "fetched": "2026-12-10T02:55:31+00:00",
+     "sha256": "ec46572844350deea264896a618d4b8c9ac2545bcf308467fcf5c4fdfeb9fcd6",
+     "stored": true
+    }
+   ]
+  },
+  "https://appscvsmovil.supercias.gob.ec/ranking/recursos/archivos/ranking_2014.xlsx": {
+   "last_checked": "2026-12-10T02:55:21+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_905b8fbd17_ranking_2014.xlsx",
+     "bytes": 5954201,
+     "fetched": "2026-12-10T02:55:21+00:00",
+     "sha256": "905b8fbd178b1a9f135a6b1b736c1ea6eb6d4d3b116d49217a8a8e1cacfe9bfb",
+     "stored": true
+    }
+   ]
+  },
+  "https://appscvsmovil.supercias.gob.ec/ranking/recursos/archivos/ranking_2015.xlsx": {
+   "last_checked": "2026-12-10T02:55:08+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_1cad39219d_ranking_2015.xlsx",
+     "bytes": 7187620,
+     "fetched": "2026-12-10T02:55:08+00:00",
+     "sha256": "1cad39219d2d16e9724ab751b65ada84df81f94ee3747b5f32f7dc106fc4586a",
+     "stored": true
+    }
+   ]
+  },
+  "https://appscvsmovil.supercias.gob.ec/ranking/recursos/archivos/ranking_2016.xlsx": {
+   "last_checked": "2026-12-10T02:54:56+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_a40fa51c72_ranking_2016.xlsx",
+     "bytes": 7807880,
+     "fetched": "2026-12-10T02:54:56+00:00",
+     "sha256": "a40fa51c723ebc99a7a3fd7ea20ef7d600255c13ee94cea9b13c4cf389ed2e0f",
+     "stored": true
+    }
+   ]
+  },
+  "https://appscvsmovil.supercias.gob.ec/ranking/recursos/archivos/ranking_2017.xlsx": {
+   "last_checked": "2026-12-10T02:54:44+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_846f369365_ranking_2017.xlsx",
+     "bytes": 8513392,
+     "fetched": "2026-12-10T02:54:44+00:00",
+     "sha256": "846f3693658a769c6a31294730a406a072af1e2e7739a68658a7ecb559a844ee",
+     "stored": true
+    }
+   ]
+  },
+  "https://appscvsmovil.supercias.gob.ec/ranking/recursos/archivos/ranking_2018.xlsx": {
+   "last_checked": "2026-12-10T02:54:32+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_df8857d6dc_ranking_2018.xlsx",
+     "bytes": 9107761,
+     "fetched": "2026-12-10T02:54:32+00:00",
+     "sha256": "df8857d6dcb84ceeb998c7670709addf0435857d92ebc77f80e95ad755da3dae",
+     "stored": true
+    }
+   ]
+  },
+  "https://appscvsmovil.supercias.gob.ec/ranking/recursos/archivos/ranking_2019.xlsx": {
+   "last_checked": "2026-12-10T02:54:02+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_0bc2cbb27c_ranking_2019.xlsx",
+     "bytes": 11190042,
+     "fetched": "2026-12-10T02:54:02+00:00",
+     "sha256": "0bc2cbb27c7ff8699da22d673be2d483230b132e3df83b9e6ec8508d0b687a4d",
+     "stored": true
+    }
+   ]
+  },
+  "https://appscvsmovil.supercias.gob.ec/ranking/recursos/archivos/ranking_2020.xlsx": {
+   "last_checked": "2026-12-10T02:53:40+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_d23fb8aa96_ranking_2020.xlsx",
+     "bytes": 11793208,
+     "fetched": "2026-12-10T02:53:40+00:00",
+     "sha256": "d23fb8aa96b5dc9cdc72b42b567f57f3fd76f74bea98a0d72df529f6d8cb49d6",
+     "stored": true
+    }
+   ]
+  },
+  "https://appscvsmovil.supercias.gob.ec/ranking/recursos/archivos/ranking_2021.xlsx": {
+   "last_checked": "2026-12-10T02:53:09+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_7e28ddb5dd_ranking_2021.xlsx",
+     "bytes": 12954090,
+     "fetched": "2026-12-10T02:53:09+00:00",
+     "sha256": "7e28ddb5dd2f5b75e1f076fd51b59877348c6debf01b5a3517e18cc3afabf0bf",
+     "stored": true
+    }
+   ]
+  },
+  "https://appscvsmovil.supercias.gob.ec/ranking/recursos/archivos/ranking_2022.xlsx": {
+   "last_checked": "2026-12-10T02:52:58+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_34318e9793_ranking_2022.xlsx",
+     "bytes": 14314114,
+     "fetched": "2026-12-10T02:52:58+00:00",
+     "sha256": "34318e97933c2275346f93fd6b25dac4901256088e5efff91189d95eec8e221b",
+     "stored": true
+    }
+   ]
+  },
+  "https://appscvsmovil.supercias.gob.ec/ranking/recursos/archivos/ranking_2023.xlsx": {
+   "last_checked": "2026-12-10T02:52:41+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_de016882bd_ranking_2023.xlsx",
+     "bytes": 15802286,
+     "fetched": "2026-12-10T02:52:41+00:00",
+     "sha256": "de016882bdfb3ba538fc1e38853158628a49c4e9439d484448c692f7bf369f03",
+     "stored": true
+    }
+   ]
+  },
+  "https://appscvsmovil.supercias.gob.ec/ranking/recursos/archivos/ranking_2024.xlsx": {
+   "last_checked": "2026-12-10T02:52:28+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_60d5aa5f1a_ranking_2024.xlsx",
+     "bytes": 16676693,
+     "fetched": "2026-12-10T02:52:28+00:00",
+     "sha256": "60d5aa5f1a3853d0ec600876d88713b5fab3b8ddafd24ff75816403fc9c179e6",
+     "stored": true
+    }
+   ]
+  },
+  "https://appscvsmovil.supercias.gob.ec/ranking/recursos/archivos/ranking_2025.xlsx": {
+   "last_checked": "2026-12-10T02:52:00+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_0f01e577c7_ranking_2025.xlsx",
+     "bytes": 18087337,
+     "fetched": "2026-12-10T02:52:00+00:00",
+     "sha256": "0f01e577c720e98e2b21804a725ace5758093e731c0ab1723e9abc9f803b4059",
+     "stored": true
+    }
+   ]
+  },
+  "https://appscvsmovil.supercias.gob.ec/ranking/recursos/bi_ciiu.csv": {
+   "last_checked": "2026-12-10T02:49:11+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_4b42e75c59_bi_ciiu.csv",
+     "bytes": 402466,
+     "fetched": "2026-12-10T02:49:11+00:00",
+     "sha256": "4b42e75c59408901c260a12794f5a3b2cd2f178d666e8305b6628102f1ad75c3",
+     "stored": true
+    }
+   ]
+  },
+  "https://appscvsmovil.supercias.gob.ec/ranking/recursos/bi_compania.csv": {
+   "last_checked": "2026-12-10T02:48:43+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_c4f7239225_bi_compania.csv",
+     "bytes": 53398888,
+     "fetched": "2026-12-10T02:48:43+00:00",
+     "sha256": "c4f7239225d591eee5a528a449fae6cc96eff2799d3de830eb5c1c76ad177483",
+     "stored": true
+    }
+   ]
+  },
+  "https://appscvsmovil.supercias.gob.ec/ranking/recursos/bi_ranking.csv": {
+   "last_checked": "2026-12-10T02:50:26+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_396551d86c_bi_ranking.csv",
+     "bytes": 373356651,
+     "fetched": "2026-12-10T02:50:26+00:00",
+     "sha256": "396551d86cc2bbc7190445bbb5bcbdb58152872fd7a339cfdc37b1b8126d3827",
+     "stored": true
+    }
+   ]
+  },
+  "https://appscvsmovil.supercias.gob.ec/ranking/recursos/bi_segmento.csv": {
+   "last_checked": "2026-12-10T02:48:49+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_0caa8bb9a5_bi_segmento.csv",
+     "bytes": 112,
+     "fetched": "2026-12-10T02:48:49+00:00",
+     "sha256": "0caa8bb9a58dc08d83d0ac2c1a7822e25c282cee325f596652bba9981e560dc0",
+     "stored": true
+    }
+   ]
+  },
+  "https://appscvsmovil.supercias.gob.ec/ranking/recursos/indicadores_sector.csv": {
+   "last_checked": "2026-12-10T02:51:19+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_90a08bcd93_indicadores_sector.csv",
+     "bytes": 115846,
+     "fetched": "2026-12-10T02:51:19+00:00",
+     "sha256": "90a08bcd931593140d222b2a4c8c1105d374095dfee97d080c00102d9088c410",
+     "stored": true
+    }
+   ]
+  }
+ },
+ "last_run": "2026-12-10T02:56:08+00:00",
+ "links_seen": [
+  "https://appscvsmovil.supercias.gob.ec/ranking/recursos/bi_compania.csv",
+  "https://appscvsmovil.supercias.gob.ec/ranking/recursos/bi_segmento.csv",
+  "https://appscvsmovil.supercias.gob.ec/ranking/recursos/bi_ciiu.csv",
+  "https://appscvsmovil.supercias.gob.ec/ranking/recursos/bi_ranking.csv",
+  "https://appscvsmovil.supercias.gob.ec/ranking/recursos/indicadores_sector.csv",
+  "https://appscvsmovil.supercias.gob.ec/ranking/recursos/archivos/ranking_2025.xlsx",
+  "https://appscvsmovil.supercias.gob.ec/ranking/recursos/archivos/ranking_2024.xlsx",
+  "https://appscvsmovil.supercias.gob.ec/ranking/recursos/archivos/ranking_2023.xlsx",
+  "https://appscvsmovil.supercias.gob.ec/ranking/recursos/archivos/ranking_2022.xlsx",
+  "https://appscvsmovil.supercias.gob.ec/ranking/recursos/archivos/ranking_2021.xlsx",
+  "https://appscvsmovil.supercias.gob.ec/ranking/recursos/archivos/ranking_2020.xlsx",
+  "https://appscvsmovil.supercias.gob.ec/ranking/recursos/archivos/ranking_2019.xlsx",
+  "https://appscvsmovil.supercias.gob.ec/ranking/recursos/archivos/ranking_2018.xlsx",
+  "https://appscvsmovil.supercias.gob.ec/ranking/recursos/archivos/ranking_2017.xlsx",
+  "https://appscvsmovil.supercias.gob.ec/ranking/recursos/archivos/ranking_2016.xlsx",
+  "https://appscvsmovil.supercias.gob.ec/ranking/recursos/archivos/ranking_2015.xlsx",
+  "https://appscvsmovil.supercias.gob.ec/ranking/recursos/archivos/ranking_2014.xlsx",
+  "https://appscvsmovil.supercias.gob.ec/ranking/recursos/archivos/ranking_2013.xlsx",
+  "https://appscvsmovil.supercias.gob.ec/ranking/recursos/archivos/ranking_2012.xlsx",
+  "https://appscvsmovil.supercias.gob.ec/ranking/recursos/archivos/ranking_2011.xlsx",
+  "https://appscvsmovil.supercias.gob.ec/ranking/recursos/archivos/ranking_2010.xlsx"
+ ],
+ "source": "Ecuador: Superintendencia de Compañías company directory and rankings"
+}
