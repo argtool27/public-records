@@ -7,6 +7,10 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - name: API limit of the token in use
+        run: gh api rate_limit --jq '"core limit: " + (.resources.core.limit|tostring)'
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
       - run: python3 scripts/probe.py; python3 scripts/probe_br.py
         env:
           GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
