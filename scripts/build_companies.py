@@ -101,7 +101,7 @@ def chile(sh, tmp):
             act = (row.get("Tipo de actuacion") or "").strip().capitalize()
             r = by.get(rut)
             if not r:
-                r = by[rut] = {"id": "CL" + rut, "n": "", "t": rut, "s": "", "k": "", "a": "", "f": "", "acts": [], "x": "https://www.registrodeempresasysociedades.cl/"}
+                r = by[rut] = {"id": "CL" + rut, "n": "", "t": rut, "s": "", "k": "", "a": "", "f": "", "acts": [], "x": "https://www.registrodeempresasysociedades.cl/BuscarActuaciones2.aspx"}
             if iso >= r.get("_last", ""):
                 r["_last"] = iso
                 r["n"] = (row.get("Razon Social") or r["n"]).strip()
