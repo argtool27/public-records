@@ -347,6 +347,9 @@ def argentina(sh, tmp):
 IGJ_BY_CUIT = {}
 
 
+BUCKET = 60000  # records per file: about 1-3 MB zipped, so a lookup loads one or two small files
+
+
 def write(sh, out):
     """Group the two-letter name prefixes of each country into files of about BUCKET records, so there are dozens of files, not thousands."""
     shards = []
