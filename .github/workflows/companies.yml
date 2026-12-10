@@ -41,6 +41,7 @@ jobs:
           - { id: bs_judgments, cmd: "python3 files_from_pages.py bs_judgments" }
           - { id: do_dgcp_api, cmd: "python3 do_dgcp_api.py" }
           - { id: ecsc, cmd: "python3 ecsc.py" }
+          - { id: cl_cmf, cmd: "python3 cl_cmf.py" }
     steps:
       - uses: actions/checkout@v4
       - name: Collect ${{ matrix.source.id }}
