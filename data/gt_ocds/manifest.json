@@ -1,0 +1,35 @@
+{
+ "errors": [],
+ "files": {
+  "https://data.open-contracting.org/en/publication/142/download?name=2025.jsonl.gz#gt_guatecompras_2025.jsonl.gz": {
+   "last_checked": "2026-12-10T13:25:05+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_1ec766514f_gt_guatecompras_2025.jsonl.gz",
+     "bytes": 317595444,
+     "fetched": "2026-12-10T13:25:05+00:00",
+     "sha256": "1ec766514fba1fa44ed9baa8068555fff6252e158c333b440625c8f502bfda75",
+     "stored": true
+    }
+   ]
+  },
+  "https://data.open-contracting.org/en/publication/142/download?name=2026.jsonl.gz#gt_guatecompras_2026.jsonl.gz": {
+   "last_checked": "2026-12-10T13:23:40+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_bfb194127e_gt_guatecompras_2026.jsonl.gz",
+     "bytes": 399138790,
+     "fetched": "2026-12-10T13:23:40+00:00",
+     "sha256": "bfb194127ef5f0791505f6aef9ce4ee57f41eb78b4cab5a1bec21bd1dd874a40",
+     "stored": true
+    }
+   ]
+  }
+ },
+ "last_run": "2026-12-10T13:25:05+00:00",
+ "links_seen": [
+  "https://data.open-contracting.org/en/publication/142/download?name=2026.jsonl.gz#gt_guatecompras_2026.jsonl.gz",
+  "https://data.open-contracting.org/en/publication/142/download?name=2025.jsonl.gz#gt_guatecompras_2025.jsonl.gz"
+ ],
+ "source": "Guatemala: Guatecompras procurement data (Ministerio de Finanzas Públicas, OCDS), via the Open Contracting Partnership data registry"
+}
