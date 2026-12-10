@@ -11,10 +11,12 @@
   "2026-12-10T09:48:38+00:00 https://www.dgcp.gob.do/new_dgcp/documentos/da/Lista%20de%20Proveedores%20del%20Estado,%20DGCP,%202005%20-%202026.csv: HTTP Error 403: Forbidden",
   "2026-12-10T09:48:38+00:00 https://www.dgcp.gob.do/new_dgcp/documentos/da/Lista%20de%20Proveedores%20del%20Estado%20Inhabilitados,%20DGCP,%202010%20-%202026.csv: HTTP Error 403: Forbidden",
   "2026-12-10T12:20:43+00:00 https://www.dgcp.gob.do/new_dgcp/documentos/da/Lista%20de%20Proveedores%20del%20Estado,%20DGCP,%202005%20-%202026.csv: HTTP Error 403: Forbidden",
-  "2026-12-10T12:20:43+00:00 https://www.dgcp.gob.do/new_dgcp/documentos/da/Lista%20de%20Proveedores%20del%20Estado%20Inhabilitados,%20DGCP,%202010%20-%202026.csv: HTTP Error 403: Forbidden"
+  "2026-12-10T12:20:43+00:00 https://www.dgcp.gob.do/new_dgcp/documentos/da/Lista%20de%20Proveedores%20del%20Estado%20Inhabilitados,%20DGCP,%202010%20-%202026.csv: HTTP Error 403: Forbidden",
+  "2026-12-10T14:44:55+00:00 https://www.dgcp.gob.do/new_dgcp/documentos/da/Lista%20de%20Proveedores%20del%20Estado,%20DGCP,%202005%20-%202026.csv: HTTP Error 403: Forbidden",
+  "2026-12-10T14:44:55+00:00 https://www.dgcp.gob.do/new_dgcp/documentos/da/Lista%20de%20Proveedores%20del%20Estado%20Inhabilitados,%20DGCP,%202010%20-%202026.csv: HTTP Error 403: Forbidden"
  ],
  "files": {},
- "last_run": "2026-12-10T12:20:43+00:00",
+ "last_run": "2026-12-10T14:44:55+00:00",
  "links_seen": [
   "https://www.dgcp.gob.do/new_dgcp/documentos/da/Lista%20de%20Proveedores%20del%20Estado,%20DGCP,%202005%20-%202026.csv",
   "https://www.dgcp.gob.do/new_dgcp/documentos/da/Lista%20de%20Proveedores%20del%20Estado%20Inhabilitados,%20DGCP,%202010%20-%202026.csv"
