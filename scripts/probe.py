@@ -22,17 +22,12 @@ def show(name, url, pat=None, raw=0):
 
 
 
-# round 7: Peru and Chile people sources
-show("PE datosabiertos ckan", "https://www.datosabiertos.gob.pe/api/3/action/package_search?q=conformacion&rows=20", r'"title": ?"([^"]+)"')
-show("PE datosabiertos rnp", "https://www.datosabiertos.gob.pe/api/3/action/package_search?q=proveedores+RNP&rows=20", r'"title": ?"([^"]+)"')
-show("PE osce conosce", "https://bi.seace.gob.pe/pentaho/api/repos/:public:portal:datosabiertoscontrataciones.html/content", r'href="([^"]*(?:xlsx|csv|zip)[^"]*)"')
-show("PE osce datos", "https://www.gob.pe/institucion/osce/informes-publicaciones", raw=300)
-show("PE contrataciones abiertas", "https://contratacionesabiertas.osce.gob.pe/descargas", r'href="([^"]*)"')
-show("PE smv", "https://www.smv.gob.pe/", r'href="([^"]*(?:Directorio|directorio|Datos|datos)[^"]*)"')
-show("CL cmf", "https://www.cmfchile.cl/portal/principal/613/w3-channel.html", r'href="([^"]*(?:datos|Datos|directores|abiertos)[^"]*)"')
-show("CL cmf api", "https://api.cmfchile.cl/", raw=400)
-show("CL datos cmf", "https://datos.gob.cl/api/3/action/package_search?q=directores&rows=20", r'"title": ?"([^"]+)"')
-show("CL datos sociedades", "https://datos.gob.cl/api/3/action/package_search?q=socios&rows=20", r'"title": ?"([^"]+)"')
+# round 8: Chile InfoProbidad open data, CMF entity pages
+show("CL cplt csv", "http://datos.cplt.cl/catalogos/infoprobidad/csvdeclaraciones", raw=600)
+show("CL cplt catalog", "http://datos.cplt.cl/catalogos/infoprobidad", r'href="([^"]*)"')
+show("CL infoprobidad datos", "https://www.infoprobidad.cl/DatosAbiertos/DatosAbiertos", r'href="([^"]*(?:csv|json|zip|sparql|Descarga|descarga)[^"]*)"')
+show("CL cmf emisores", "https://www.cmfchile.cl/institucional/mercados/consulta.php?mercado=V&Estado=VI&entidad=RVEMI", r'href="([^"]*entidad\.php[^"]*)"')
+show("CL cmf entity directors", "https://www.cmfchile.cl/institucional/mercados/entidad.php?mercado=V&rut=90310000&grupo=&tipoentidad=RVEMI&row=AAAwy2ACTAAABy2AAC&vig=VI&control=svs&pestania=2", raw=3000)
 
 CK = "https://catalogodatos.gub.uy/api/3/action/package_search?rows=20&q="
 for q in ("rupe", "empresas", "sociedades", "personas juridicas", "contribuyentes", "beneficiarios"):
