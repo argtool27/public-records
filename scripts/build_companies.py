@@ -896,6 +896,40 @@ OSCE_ROLES = {"SOCIO_ACCIONISTA_TITULAR": "Partner / shareholder / owner", "REPR
               "ORGANO_ADMINISTRACION": "Board / management", "ORGANOS_ADMINISTRACION": "Board / management"}
 
 
+def _pkey(name):
+    return re.sub(r"[^a-z0-9]+", " ", unicodedata.normalize("NFKD", name or "").encode("ascii", "ignore").decode().lower()).strip()
+
+
+def dedupe_people(recs):
+    """Person records with the same name and the same company (tax ID, or company name when there is none) become one,
+    listing each distinct role once."""
+    out = {}
+    for r in recs:
+        k = (_pkey(r.get("n")), (r.get("t") or "").strip() or _pkey(r.get("co")))
+        e = out.get(k)
+        if e is None:
+            out[k] = dict(r)
+        elif r.get("r") and r["r"] not in e.get("r", "").split(" / "):
+            e["r"] = " / ".join(x for x in (e.get("r"), r["r"]) if x)
+    return list(out.values())
+
+
+def merge_people(rows):
+    """One row per person per company: the same name (ignoring case, accents and spacing) listed several times is merged,
+    keeping each distinct role once and the earliest start date."""
+    out = {}
+    for name, role, since in rows:
+        k = re.sub(r"[^a-z0-9]+", " ", unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().lower()).strip()
+        if not k:
+            continue
+        e = out.setdefault(k, [name, [], ""])
+        if role and role not in e[1]:
+            e[1].append(role)
+        if since and (not e[2] or since < e[2]):
+            e[2] = since
+    return [(n, " / ".join(r), d) for n, r, d in out.values()]
+
+
 def peru_osce_people(tmp):
     """Peru: OECE/OSCE Registro Nacional de Proveedores - people declared by state suppliers: partners, shareholders or
     owners, legal representatives and members of management bodies, by supplier RUC. ID numbers are not kept."""
@@ -942,7 +976,7 @@ def peru(sh, tmp):
             rec = {"id": "PE" + f[0], "n": f[1].strip(), "t": f[0], "s": " · ".join(x.capitalize() for x in [g(2), g(3)] if x),
                    "k": "", "a": addr + (f" (ubigeo {g(4)})" if g(4) else ""),
                    "x": "https://e-consultaruc.sunat.gob.pe/cl-ti-itmrconsruc/FrameCriterioBusquedaWeb.jsp", "src": "SUNAT taxpayer register (padrón reducido)"}
-            ps = list(dict.fromkeys(osce.get(f[0], [])))
+            ps = merge_people(osce.get(f[0], []))
             if ps:
                 rec["o"] = "; ".join(f"{pn} ({pr}{', since ' + d if d else ''})" for pn, pr, d in ps[:80])
                 rec["src"] += "; OECE state-supplier register (RNP)"
@@ -1024,6 +1058,8 @@ BUCKET = 60000  # records per file: about 1-3 MB zipped, so a lookup loads one o
 def write(sh, out):
     """Group the two-letter name prefixes of each country into files of about BUCKET records, so there are dozens of files, not thousands."""
     shards = []
+    for key, recs in sh.pe.items():  # one row per person per company, in every country
+        sh.pe[key] = dedupe_people(recs)
     for kind, data in (("co", sh.co), ("pe", sh.pe)):
         for country in sorted({c for c, _ in data}):
             pps = sorted(pp for c, pp in data if c == country)
