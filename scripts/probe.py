@@ -22,6 +22,31 @@ def show(name, url, pat=None, raw=0):
 
 
 
+# Caribbean courts and registers; Dominican Republic
+show("ECSC judgments", "https://www.eccourts.org/judgments/", r'href="([^"]*judgment[^"]*)"')
+show("ECSC judgments2", "https://www.eccourts.org/judgments-list/", r'href="([^"]*)"')
+show("ECSC wp api", "https://www.eccourts.org/wp-json/wp/v2/types", raw=1500)
+show("JM supreme judgments", "https://supremecourt.gov.jm/content/judgments", r'href="([^"]*(?:judgment|pdf)[^"]*)"')
+show("JM court of appeal", "https://www.courtofappeal.gov.jm/judgments", r'href="([^"]*(?:judgment|pdf)[^"]*)"')
+show("JM orc companies", "https://www.orcjamaica.com/", r'href="([^"]*(?:search|Search|company|Company)[^"]*)"')
+show("TT judiciary", "https://webopac.ttlawcourts.org/", raw=400)
+show("TT judgments", "https://www.ttlawcourts.org/index.php/judgments", raw=400)
+show("TT companies", "https://rgd.legalaffairs.gov.tt/", r'href="([^"]*(?:search|Search|compan)[^"]*)"')
+show("KY judicial", "https://judicial.ky/judgments/", r'href="([^"]*judgment[^"]*)"')
+show("BS courts", "https://www.courts.bs/", r'href="([^"]*judgment[^"]*)"')
+show("BB judiciary", "https://www.barbadoslawcourts.gov.bb/", r'href="([^"]*judgment[^"]*)"')
+show("DO dgii rnc zip", "https://dgii.gov.do/app/WebApps/Consultas/RNC/DGII_RNC.zip", raw=60)
+show("DO dgii deudas", "https://www.dgii.gov.do/herramientas/consultas/Deudas%20Firmes/Contribuyentes-responsables-Deuda-firmes.pdf", raw=60)
+show("DO dgcp datos", "https://datosabiertos.dgcp.gob.do/", r'href="([^"]*)"')
+show("DO dgcp api", "https://datosabiertos.dgcp.gob.do/api-dgcp/v1/proveedores?page=1&limit=2", raw=1500)
+show("DO datos.gob.do", "https://datos.gob.do/api/3/action/package_search?q=proveedores&rows=10", r'"name": ?"([^"]+)"')
+show("DO datos socios", "https://datos.gob.do/api/3/action/package_search?q=sociedades&rows=10", r'"name": ?"([^"]+)"')
+show("DO camara sd", "https://www.camarasantodomingo.do/", r'href="([^"]*(?:consulta|registro|mercantil)[^"]*)"')
+show("DO onapi", "https://www.onapi.gob.do/", raw=200)
+show("DO tc sentencias", "https://www.tribunalconstitucional.gob.do/consultas/secretar%C3%ADa/sentencias/", r'href="([^"]*sentencia[^"]*)"')
+show("DO poder judicial", "https://www.poderjudicial.gob.do/", r'href="([^"]*(?:sentencia|jurisprud|consulta)[^"]*)"')
+show("DO gaceta", "https://www.consultoria.gov.do/consulta/", raw=200)
+
 CK = "https://catalogodatos.gub.uy/api/3/action/package_search?rows=20&q="
 for q in ("rupe", "empresas", "sociedades", "personas juridicas", "contribuyentes", "beneficiarios"):
     show(f"UY ckan {q}", CK + q.replace(" ", "+"), r'"name": ?"([^"]+)"')
