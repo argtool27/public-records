@@ -671,6 +671,45 @@ def mexico(sh, tmp):
     return len(cos)
 
 
+CO_WORDS = re.compile(r"\b(S\.?\s?A\.?|S\.?\s?DE\s?R\.?\s?L\.?|LTDA|LIMITADA|SOCIEDAD|COMPA[NÑ]I?A|CIA|CORPORACI[OÓ]N|CORP|INC|LLC|GROUP|GRUPO|EMPRESA|INVERSIONES|ASOCIACI[OÓ]N|FUNDACI[OÓ]N|COOPERATIVA|CONSORCIO|INDUSTRIAS?|COMERCIAL|DISTRIBUIDORA|CONSTRUCTORA|SERVICIOS)\b", re.I)
+
+
+def ocds_suppliers(sh, country, release, cc, idlabel, cur, label, link):
+    """A country with no open company register: companies that supply the state, from its OCDS procurement data, with
+    address and contracts won. Only names that read as companies are kept, so people's tax numbers are not stored."""
+    info = {}
+    keyof = lambda i: re.sub(r"\D", "", re.sub(r"^[A-Z]{2}-[A-Z]+-", "", i or ""))
+    for a in sorted((x for x in release_assets(release) if x["name"].endswith(".jsonl.gz")), key=lambda x: x["name"]):
+        try:
+            for line in gzip.open(fetch(a["url"], tmp_ocds(country)), "rt", encoding="utf-8", errors="replace"):
+                try:
+                    d = json.loads(line)
+                except ValueError:
+                    continue
+                for p in d.get("parties") or []:
+                    if "supplier" not in (p.get("roles") or []) and "tenderer" not in (p.get("roles") or []):
+                        continue
+                    name = ((p.get("identifier") or {}).get("legalName") or p.get("name") or "").strip()
+                    k = keyof((p.get("identifier") or {}).get("id") or p.get("id"))
+                    if not k or not name or not CO_WORDS.search(name):
+                        continue
+                    ad = p.get("address") or {}
+                    e = info.setdefault(k, {"n": name, "a": ""})
+                    e["a"] = e["a"] or ", ".join(x for x in (ad.get("streetAddress"), ad.get("locality"), ad.get("region")) if x)
+        except Exception as ex:
+            print("ocds suppliers", country, a["name"], ex)
+    for k, e in info.items():
+        sh.company(country, {"id": cc + k, "n": e["n"], "t": f"{idlabel} {k}", "s": "State supplier", "k": "", "a": e["a"], "x": link,
+                             "src": f"{label} (procurement data, OCDS)"})
+    won = ocds_won(release, pathlib.Path("/tmp/cobuild"), keyof)
+    attach_contracts(sh, country, won, lambda r: r["id"][len(cc):], label, cur)
+    return len(info)
+
+
+def tmp_ocds(country):
+    return pathlib.Path("/tmp/cobuild") / f"ocds_{country[:2]}.jsonl.gz"
+
+
 def ecuador(sh, tmp):
     """Ecuador's Superintendencia de Compañías: every company in its directory (RUC, type, province), with the main figures
     from its filed accounts for each year in the ranking file (revenue, assets, equity, profit, tax, employees)."""
@@ -1413,7 +1452,9 @@ def write(sh, out):
     return shards
 
 
-DT_META = {"Mexico": {"sx": {"src": "SAT published taxpayer lists (Federal Tax Code Art. 69, 69-B and 69-B Bis)", "cols": ["List", "Details as published"]}},
+DT_META = {"Guatemala": {"ct": {"cur": "GTQ", "src": "Guatecompras procurement data (OCDS via the Open Contracting Partnership data registry), 2025 on"}},
+           "Honduras": {"ct": {"cur": "HNL", "src": "HonduCompras / ONCAE procurement data (OCDS via the Open Contracting Partnership data registry), 2023 on"}},
+           "Mexico": {"sx": {"src": "SAT published taxpayer lists (Federal Tax Code Art. 69, 69-B and 69-B Bis)", "cols": ["List", "Details as published"]}},
            "Argentina": {"bal": {"src": "IGJ: balance sheets filed (most recent 30)", "cols": ["Balance-sheet date", "Capital reported (ARS)", "Filed"]},
                          "asm": {"src": "IGJ: shareholders' and partners' meetings filed (most recent 30)", "cols": ["Meeting date", "Type", "Number", "Filed"]}},
            "Brazil": {"ct": {"cur": "BRL", "src": "Federal government purchases (SEGES, Compras.gov.br), OCDS via the Open Contracting Partnership data registry, 2024 on"}},
@@ -1475,7 +1516,9 @@ def main():
         counts["Brazil listed companies (CVM)"], counts["Brazil listed-company directors and shareholders (CVM)"] = c, p
     except Exception as e:
         errors.append(f"brazil_cvm: {e!r}"[:300])
-    for label, fn in (("Mexico companies on SAT taxpayer lists (Art. 69, 69-B)", mexico), ("Ecuador companies (Superintendencia de Compañías, with filed accounts)", ecuador), ("Uruguay state suppliers (RUPE)", uruguay),
+    for label, fn in (("Guatemala state suppliers (Guatecompras)", lambda sh, tmp: ocds_suppliers(sh, "Guatemala", "gt_ocds-files", "GT", "NIT", "GTQ", "Guatecompras, 2025 on", "https://www.guatecompras.gt/")),
+                      ("Honduras state suppliers (HonduCompras, ONCAE)", lambda sh, tmp: ocds_suppliers(sh, "Honduras", "hn_ocds-files", "HN", "RTN", "HNL", "HonduCompras (ONCAE), 2023 on", "https://h2.honducompras.gob.hn/")),
+                      ("Mexico companies on SAT taxpayer lists (Art. 69, 69-B)", mexico), ("Ecuador companies (Superintendencia de Compañías, with filed accounts)", ecuador), ("Uruguay state suppliers (RUPE)", uruguay),
                       ("Dominican Republic companies (DGII register, with state-supplier details)", dominican_republic)):
         try:
             counts[label] = fn(sh, tmp)
