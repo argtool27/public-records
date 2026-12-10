@@ -1,10 +1,11 @@
 {
  "errors": [
   "2026-12-10T04:15:44+00:00 https://datos.energia.gob.ar/dataset/produccion-de-petroleo-y-gas-por-pozo: https://datos.energia.gob.ar/dataset/produccion-de-petroleo-y-gas-por-pozo: <urlopen error timed out>",
-  "2026-12-10T05:37:21+00:00 https://datos.energia.gob.ar/dataset/produccion-de-petroleo-y-gas-por-pozo: https://datos.energia.gob.ar/dataset/produccion-de-petroleo-y-gas-por-pozo: <urlopen error timed out>"
+  "2026-12-10T05:37:21+00:00 https://datos.energia.gob.ar/dataset/produccion-de-petroleo-y-gas-por-pozo: https://datos.energia.gob.ar/dataset/produccion-de-petroleo-y-gas-por-pozo: <urlopen error timed out>",
+  "2026-12-10T07:34:15+00:00 https://datos.energia.gob.ar/dataset/produccion-de-petroleo-y-gas-por-pozo: https://datos.energia.gob.ar/dataset/produccion-de-petroleo-y-gas-por-pozo: <urlopen error timed out>"
  ],
  "files": {},
- "last_run": "2026-12-10T05:37:21+00:00",
+ "last_run": "2026-12-10T07:34:15+00:00",
  "links_seen": [],
  "source": "Argentina: Energy Secretariat oil and gas production by well and company (Chapter IV sworn returns)"
 }
