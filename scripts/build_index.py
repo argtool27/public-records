@@ -130,7 +130,7 @@ def build_key(key, sets, ixdir):
     shards = []
     for bi, ks in enumerate(buckets):
         enc = {}
-        for w in by_bucket.get(bi, []):
+        for w in sorted(by_bucket.get(bi, [])):  # sorted: the same input gives the same file
             prev, parts = 0, []
             for x in post[w]:
                 parts.append(b36(x - prev))
