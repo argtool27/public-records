@@ -48,8 +48,6 @@ judgments, gazette edicts and official bulletins instead).
   sanctions; Constitutional Court judgments.
 - Panama, Uruguay, Honduras, Nicaragua, Venezuela: gazette edicts, published judgments, procurement sanctions.
 - Guyana and Suriname: court judgments (Suriname collecting), gazette notices, regulator enforcement notices.
-- International (non-US): UN Security Council, EU, UK sanctions lists; World Bank and Inter-American Development Bank
-  debarment lists.
 
 ## App
 - Full company page: every field from every source, people linked, related records, Summarise.
