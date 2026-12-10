@@ -43,6 +43,7 @@ jobs:
           - { id: ecsc, cmd: "python3 ecsc.py" }
           - { id: cl_cmf, cmd: "python3 cl_cmf.py" }
           - { id: pe_osce, cmd: "python3 files_from_pages.py pe_osce" }
+          - { id: ar_energia, cmd: "python3 files_from_pages.py ar_energia" }
     steps:
       - uses: actions/checkout@v4
       - name: Collect ${{ matrix.source.id }}
