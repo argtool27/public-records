@@ -22,10 +22,16 @@ def show(name, url, pat=None, raw=0):
 
 
 
-show("PE osce datos", "https://www.datosabiertos.gob.pe/api/3/action/package_search?q=osce%20proveedores&rows=15", r'"url": "([^"]+)"')
-show("PE osce conformacion", "https://www.datosabiertos.gob.pe/api/3/action/package_search?q=conformacion%20juridica&rows=10", r'"url": "([^"]+)"')
-show("PE osce portal", "https://bi.seace.gob.pe/pentaho/api/repos/:public:portal:datosabiertoscontratacion.html/content?userid=public&password=key", r'href="([^"]*(?:zip|csv|xlsx)[^"]*)"')
-show("PE osce opendata", "https://www.gob.pe/institucion/osce/colecciones/1191-datos-abiertos", r'href="([^"]*)"')
-show("ICIJ", "https://offshoreleaks.icij.org/pages/database", r'href="([^"]*(?:zip|csv|download)[^"]*)"')
-show("ICIJ zip", "https://offshoreleaks-data.icij.org/offshoreleaks/csv/full-oldb.LATEST.zip", raw=4)
-show("MX denue2", "https://www.inegi.org.mx/app/descarga/?ti=6", raw=1500)
+show("PY dnit home", "https://www.dnit.gov.py/", r'href="([^"]*(?:ruc|RUC|consulta|Consulta)[^"]*)"')
+show("PY dnit servicios", "https://www.dnit.gov.py/web/portal-institucional/servicios", r'href="([^"]*(?:ruc|consulta)[^"]*)"')
+show("VE armando wp", "https://armando.info/wp-json/wp/v2/posts?per_page=2", raw=600)
+show("VE armando sitemap", "https://armando.info/sitemap.xml", r'<loc>([^<]+)</loc>')
+show("VE armando robots", "https://armando.info/robots.txt", raw=800)
+show("VE armando home", "https://armando.info/", r'href="(https://armando.info/[^"]+)"')
+show("BR mpf lavajato", "https://www.mpf.mp.br/grandes-casos/lava-jato", r'href="([^"]*)"')
+show("BR stf master", "https://portal.stf.jus.br/noticias/listarNoticias.asp?pesquisa=master", raw=300)
+show("BZ registry", "https://www.belizecompaniesregistry.gov.bz/", r'href="([^"]*)"')
+show("BZ gazette", "https://www.belizelaw.org/web/e_gazette/", r'href="([^"]*)"')
+show("SV comprasal", "https://www.comprasal.gob.sv/", raw=300)
+show("SV datos", "https://www.transparencia.gob.sv/", raw=300)
+show("SV cnr", "https://www.e.cnr.gob.sv/", raw=300)

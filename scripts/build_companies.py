@@ -159,7 +159,7 @@ def chile_sii(by, tmp):
         e = by.get(key)
         if not e:
             e = by[key] = {"id": "CL" + key, "n": (r.get("RAZON_SOCIAL") or "").strip(), "t": key, "s": "", "k": "", "a": "", "f": "", "h": "",
-                           "x": "https://zeus.sii.cl/cvc/stc/stc.html"}
+                           "x": "https://www.registrodeempresasysociedades.cl/BuscarActuaciones2.aspx"}
         e["k"] = sub.get(r.get("COD_SUBTIPO", ""), e["k"])
         if r.get("FECHA_TG_VIG"):
             e["s"] = f"Ceased activities {r['FECHA_TG_VIG']}"
