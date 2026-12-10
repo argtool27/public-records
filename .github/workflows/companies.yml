@@ -4,9 +4,14 @@ on:
   schedule:
     - cron: "47 * * * *"
   workflow_dispatch:
+    inputs:
+      only:
+        description: "Comma-separated source ids to collect (empty = all)"
+        required: false
+        default: ""
 
 concurrency:
-  group: collect-companies
+  group: collect-companies-${{ github.event_name }}
   cancel-in-progress: false
 
 permissions:
@@ -33,9 +38,11 @@ jobs:
           - { id: br_tse, cmd: "python3 files_from_pages.py br_tse" }
           - { id: do_rnc, cmd: "python3 files_from_pages.py do_rnc" }
           - { id: do_dgcp, cmd: "python3 files_from_pages.py do_dgcp" }
+          - { id: bs_judgments, cmd: "python3 files_from_pages.py bs_judgments" }
     steps:
       - uses: actions/checkout@v4
       - name: Collect ${{ matrix.source.id }}
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.only == '' || contains(format(',{0},', inputs.only), format(',{0},', matrix.source.id)) }}
         continue-on-error: true
         timeout-minutes: 50
         env:
