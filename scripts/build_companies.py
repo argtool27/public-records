@@ -1070,6 +1070,16 @@ IGJ_BY_CUIT = {}
 BUCKET = 60000  # records per file: about 1-3 MB zipped, so a lookup loads one or two small files
 
 
+def columnar(recs):
+    """Store a file's records column by column (about 22% smaller once zipped): fields with the same value in every record
+    are written once in "c"; "v" holds one list per other field, with "" where a record has no value. The app turns this
+    back into records."""
+    keys = sorted({k for r in recs for k in r})
+    const = {k: recs[0].get(k) for k in keys if recs and all(r.get(k) == recs[0].get(k) for r in recs)}
+    cols = [k for k in keys if k not in const]
+    return {"_col": 1, "n": len(recs), "c": const, "v": {k: [r.get(k, "") for r in recs] for k in cols}}
+
+
 def write(sh, out):
     """Group the two-letter name prefixes of each country into files of about BUCKET records, so there are dozens of files, not thousands."""
     shards = []
@@ -1090,7 +1100,7 @@ def write(sh, out):
                 allrecs = [r for pp in g for r in data[(country, pp)]]
                 parts = [allrecs[i:i + BUCKET] for i in range(0, len(allrecs), BUCKET)] or [[]]
                 for pi, recs in enumerate(parts):  # one very common prefix (e.g. "co" for comercial) can exceed a file's size limit
-                    raw = json.dumps(recs, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+                    raw = json.dumps(columnar(recs), ensure_ascii=False, separators=(",", ":")).encode("utf-8")
                     name = f"{kind}__{country.replace(' ', '_')}__{g[0]}-{g[-1]}" + (f"_{pi + 1}" if len(parts) > 1 else "") + ".zip"
                     p = out / "z" / name
                     p.parent.mkdir(parents=True, exist_ok=True)
