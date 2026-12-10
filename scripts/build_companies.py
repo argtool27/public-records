@@ -473,6 +473,47 @@ def brazil_cvm(sh, tmp):
     return nc, npp
 
 
+def chile_cmf(sh, tmp):
+    """Chile: CMF register of securities issuers, banks and insurers: directors and executives, and largest shareholders,
+    from the public entity pages (collected by cl_cmf.py)."""
+    path = DATA / "cl_cmf" / "entities.jsonl.gz"
+    if not path.exists():
+        return 0, 0
+    nc = npp = 0
+    with gzip.open(path, "rt", encoding="utf-8") as fh:
+        for line in fh:
+            r = json.loads(line)
+            ppl, hold = [], []
+            for tab, tbls in (r.get("tabs") or {}).items():
+                for tb in tbls:
+                    head = [h.lower() for h in tb[0]]
+                    for row in tb[1:]:
+                        if len(row) != len(head):
+                            continue
+                        d = dict(zip(head, row))
+                        name = next((v for k, v in d.items() if "nombre" in k or "accionista" in k), "")
+                        if not name or len(name) < 4:
+                            continue
+                        if tab == "7":
+                            pct = next((v for k, v in d.items() if "%" in k or "particip" in k or "porcentaje" in k), "")
+                            hold.append((name, pct))
+                        else:
+                            role = next((v for k, v in d.items() if "cargo" in k), "")
+                            since = next((v for k, v in d.items() if "fecha" in k), "")
+                            ppl.append((name, role, since))
+            ppl = list(dict.fromkeys(ppl)); hold = list(dict.fromkeys(hold))
+            o = "; ".join([f"{n} ({role or 'director/executive'}{', since ' + d if d else ''})" for n, role, d in ppl[:60]] +
+                          [f"{n} (shareholder{', ' + p + '%' if p and '%' not in p else (', ' + p if p else '')})" for n, p in hold[:30]])
+            sh.company("Chile", {"id": "CLCMF" + r["rut"], "n": r["name"], "t": f"RUT {r['rut']}", "s": "Registered with the CMF", "k": "", "a": "",
+                                 "x": r.get("url") or "https://www.cmfchile.cl/", "src": "CMF (financial market regulator) entity register", "o": o})
+            nc += 1
+            for n, role, d in ppl:
+                sh.person("Chile", {"n": n, "r": (role or "Director/executive") + (f", since {d}" if d else ""), "co": r["name"], "t": f"RUT {r['rut']}", "x": r.get("url") or ""}); npp += 1
+            for n, pct in hold:
+                sh.person("Chile", {"n": n, "r": "Shareholder" + (f", {pct}" if pct else ""), "co": r["name"], "t": f"RUT {r['rut']}", "x": r.get("url") or ""}); npp += 1
+    return nc, npp
+
+
 def brazil(sh, tmp):
     """Brazil's CNPJ register (Receita Federal). Kept for search: corporations (S.A.) and companies with declared capital of
     R$ 1 million or more, with their partners and shareholders. The full register stays in the archive."""
@@ -699,6 +740,11 @@ def main():
         counts["Brazil companies (CNPJ: S.A. and capital of R$ 1 million or more)"], counts["Brazil partners and shareholders (CNPJ)"] = c, p
     except Exception as e:
         errors.append(f"brazil: {e!r}"[:300])
+    try:
+        c, p = chile_cmf(sh, tmp)
+        counts["Chile regulated companies (CMF)"], counts["Chile directors, executives and shareholders (CMF)"] = c, p
+    except Exception as e:
+        errors.append(f"chile_cmf: {e!r}"[:300])
     try:
         c, p = brazil_cvm(sh, tmp)
         counts["Brazil listed companies (CVM)"], counts["Brazil listed-company directors and shareholders (CVM)"] = c, p
