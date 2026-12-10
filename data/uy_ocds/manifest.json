@@ -1,0 +1,61 @@
+{
+ "errors": [],
+ "files": {
+  "https://data.open-contracting.org/en/publication/43/download?name=2023.jsonl.gz#uy_arce_2023.jsonl.gz": {
+   "last_checked": "2026-12-10T12:42:28+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_888d244ad7_uy_arce_2023.jsonl.gz",
+     "bytes": 23946029,
+     "fetched": "2026-12-10T12:42:28+00:00",
+     "sha256": "888d244ad799eb7b60402ea62132d4d787ce60d805013f3a06623dbf9ae54e7e",
+     "stored": true
+    }
+   ]
+  },
+  "https://data.open-contracting.org/en/publication/43/download?name=2024.jsonl.gz#uy_arce_2024.jsonl.gz": {
+   "last_checked": "2026-12-10T12:42:18+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_ea2c775ae3_uy_arce_2024.jsonl.gz",
+     "bytes": 26081619,
+     "fetched": "2026-12-10T12:42:18+00:00",
+     "sha256": "ea2c775ae3fad869ed028ba83891fcd9cb91ea48356041d72eb1eb24b23793d9",
+     "stored": true
+    }
+   ]
+  },
+  "https://data.open-contracting.org/en/publication/43/download?name=2025.jsonl.gz#uy_arce_2025.jsonl.gz": {
+   "last_checked": "2026-12-10T12:42:08+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_7230acd38f_uy_arce_2025.jsonl.gz",
+     "bytes": 24498835,
+     "fetched": "2026-12-10T12:42:08+00:00",
+     "sha256": "7230acd38f49d9c6e4184af3123a23536fa5ed8f0a9326600c32c2099a2cdc0b",
+     "stored": true
+    }
+   ]
+  },
+  "https://data.open-contracting.org/en/publication/43/download?name=2026.jsonl.gz#uy_arce_2026.jsonl.gz": {
+   "last_checked": "2026-12-10T12:41:59+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_089d7ed4bb_uy_arce_2026.jsonl.gz",
+     "bytes": 19435310,
+     "fetched": "2026-12-10T12:41:59+00:00",
+     "sha256": "089d7ed4bb3f8fac85d7197ea2375d133855e310da5827f833bacebbf0445fc5",
+     "stored": true
+    }
+   ]
+  }
+ },
+ "last_run": "2026-12-10T12:42:28+00:00",
+ "links_seen": [
+  "https://data.open-contracting.org/en/publication/43/download?name=2026.jsonl.gz#uy_arce_2026.jsonl.gz",
+  "https://data.open-contracting.org/en/publication/43/download?name=2025.jsonl.gz#uy_arce_2025.jsonl.gz",
+  "https://data.open-contracting.org/en/publication/43/download?name=2024.jsonl.gz#uy_arce_2024.jsonl.gz",
+  "https://data.open-contracting.org/en/publication/43/download?name=2023.jsonl.gz#uy_arce_2023.jsonl.gz"
+ ],
+ "source": "Uruguay: ARCE state purchases (OCDS), via the Open Contracting Partnership data registry (suppliers and awards)"
+}
