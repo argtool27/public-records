@@ -1,0 +1,48 @@
+{
+ "errors": [],
+ "files": {
+  "https://data.open-contracting.org/en/publication/157/download?name=2024.jsonl.gz#br_compras_2024.jsonl.gz": {
+   "last_checked": "2026-12-10T12:48:02+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_5ea0808602_br_compras_2024.jsonl.gz",
+     "bytes": 315680092,
+     "fetched": "2026-12-10T12:48:02+00:00",
+     "sha256": "5ea0808602568d43e036ee1c32da2d78cdcb7f3f16c10aabe49194c56d17846f",
+     "stored": true
+    }
+   ]
+  },
+  "https://data.open-contracting.org/en/publication/157/download?name=2025.jsonl.gz#br_compras_2025.jsonl.gz": {
+   "last_checked": "2026-12-10T12:46:36+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_a0cf9eb5cd_br_compras_2025.jsonl.gz",
+     "bytes": 334083034,
+     "fetched": "2026-12-10T12:46:36+00:00",
+     "sha256": "a0cf9eb5cd57ca87ac39bea765b63000e61caa481b87a1e6ce7edad6aea9aca5",
+     "stored": true
+    }
+   ]
+  },
+  "https://data.open-contracting.org/en/publication/157/download?name=2026.jsonl.gz#br_compras_2026.jsonl.gz": {
+   "last_checked": "2026-12-10T12:43:23+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_260828792f_br_compras_2026.jsonl.gz",
+     "bytes": 147092953,
+     "fetched": "2026-12-10T12:43:23+00:00",
+     "sha256": "260828792f773a584e32f6473afc38aa135bdef36ff69bca7cb6dafb89a0fa03",
+     "stored": true
+    }
+   ]
+  }
+ },
+ "last_run": "2026-12-10T12:48:02+00:00",
+ "links_seen": [
+  "https://data.open-contracting.org/en/publication/157/download?name=2026.jsonl.gz#br_compras_2026.jsonl.gz",
+  "https://data.open-contracting.org/en/publication/157/download?name=2025.jsonl.gz#br_compras_2025.jsonl.gz",
+  "https://data.open-contracting.org/en/publication/157/download?name=2024.jsonl.gz#br_compras_2024.jsonl.gz"
+ ],
+ "source": "Brazil: federal government purchases (SEGES Compras.gov.br, OCDS), via the Open Contracting Partnership data registry (suppliers and awards)"
+}
