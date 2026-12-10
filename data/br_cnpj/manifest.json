@@ -1,5 +1,5 @@
 {
- "last_run": "2026-12-10T02:48:04+00:00",
+ "last_run": "2026-12-10T04:13:41+00:00",
  "latest": "2026-11",
  "months": {
   "2026-11": {
@@ -88,6 +88,55 @@
      "fetched": "2026-12-10T02:48:04+00:00",
      "sha256": "544ceb92abce6ad187de3192c88479da7a78bae8f1a85160eeb498ab538298f3",
      "stored": false
+    },
+    "Estabelecimentos1.zip": {
+     "asset": "2026-11_Estabelecimentos1.zip",
+     "bytes": 342021474,
+     "fetched": "2026-12-10T03:32:43+00:00",
+     "sha256": "0b19804336a20f3231aa19a6b07b36792ed41fc504625798552550943d8f0ce6",
+     "stored": true
+    },
+    "Estabelecimentos2.zip": {
+     "asset": "2026-11_Estabelecimentos2.zip",
+     "bytes": 336210956,
+     "fetched": "2026-12-10T03:39:33+00:00",
+     "sha256": "c146a393309aed6dd078f27b6778eb56802a87596353c153b75972e943234202",
+     "stored": true
+    },
+    "Estabelecimentos3.zip": {
+     "asset": "2026-11_Estabelecimentos3.zip",
+     "bytes": 369176602,
+     "fetched": "2026-12-10T03:46:53+00:00",
+     "sha256": "99dad89b0337ea848750742110338a55dc784b25a246fcc27402780a0c12dadb",
+     "stored": true
+    },
+    "Estabelecimentos4.zip": {
+     "asset": "2026-11_Estabelecimentos4.zip",
+     "bytes": 340015213,
+     "fetched": "2026-12-10T03:53:39+00:00",
+     "sha256": "73c69c32b0f3c555a9c8a545db00b41ee48bc42178a0a2b6193d6119d538a015",
+     "stored": true
+    },
+    "Estabelecimentos5.zip": {
+     "asset": "2026-11_Estabelecimentos5.zip",
+     "bytes": 337828592,
+     "fetched": "2026-12-10T04:00:11+00:00",
+     "sha256": "99ac1c8823c124d86a1da9e3826f65b99ca522a12be5edd805082981b76a740b",
+     "stored": true
+    },
+    "Estabelecimentos6.zip": {
+     "asset": "2026-11_Estabelecimentos6.zip",
+     "bytes": 368035905,
+     "fetched": "2026-12-10T04:07:12+00:00",
+     "sha256": "f7de6c94ccfffb62dc9f285ce055387a12e45dde38a05bd0012365a631e4db95",
+     "stored": true
+    },
+    "Estabelecimentos7.zip": {
+     "asset": "2026-11_Estabelecimentos7.zip",
+     "bytes": 337438307,
+     "fetched": "2026-12-10T04:13:41+00:00",
+     "sha256": "648d20137cef693231b66698b308e52d89b1da2f23395d93cd0b3962ab21cc19",
+     "stored": true
     },
     "Motivos.zip": {
      "asset": "2026-11_Motivos.zip",
