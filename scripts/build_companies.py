@@ -219,6 +219,55 @@ def chile_sii(by, tmp):
     return len(ruts)
 
 
+def co_contracts(tmp, nits):
+    """Colombia: SECOP II contracts (2023 on) won by each company, by NIT: number and value by year, the most recent
+    contracts, and the legal representatives the contracts name."""
+    man = DATA / "co_secop2_contracts" / "manifest.json"
+    if not man.exists():
+        return {}
+    assets = {}
+    for y in range(2023, 2031):
+        try:
+            assets.update({a["name"]: a["url"] for a in release_assets(f"co_secop2_contracts-{y}")})
+        except Exception:
+            pass
+    won = {}
+    for month, m in sorted(json.loads(man.read_text()).get("months", {}).items()):
+        url = assets.get(m.get("asset", ""))
+        if not url:
+            continue
+        try:
+            fh = gzip.open(fetch(url, tmp / "cosecop.csv.gz"), "rt", encoding="utf-8", errors="replace")
+            for r in csv.DictReader(fh):
+                if (r.get("tipodocproveedor") or "").strip().upper() != "NIT":
+                    continue
+                nit = re.sub(r"\D", "", r.get("documento_proveedor") or "")
+                if nit not in nits:
+                    nit = nit[:-1] if nit[:-1] in nits else ""  # sometimes written with the check digit
+                if not nit:
+                    continue
+                try:
+                    val = float(r.get("valor_del_contrato") or 0)
+                except ValueError:
+                    val = 0
+                d = (r.get("fecha_de_firma") or "")[:10]
+                w = won.setdefault(nit, {"y": {}, "last": [], "reps": {}})
+                y = w["y"].setdefault(d[:4] or "?", [0, 0])
+                y[0] += 1; y[1] += val
+                u = re.search(r"noticeUID=([A-Z0-9.]+)", r.get("urlproceso") or "")  # the app rebuilds the SECOP link from it
+                w["last"].append([d, (r.get("nombre_entidad") or "").strip(), round(val), (r.get("objeto_del_contrato") or r.get("descripcion_del_proceso") or "").strip()[:120], u.group(1) if u else ""])
+                if len(w["last"]) > 40:
+                    w["last"].sort(reverse=True); del w["last"][12:]
+                rl = (r.get("nombre_representante_legal") or "").strip()
+                if rl and rl.lower() not in ("no definido", "sin descripcion", "no aplica") and len(rl) > 4:
+                    w["reps"][rl] = max(w["reps"].get(rl, ""), d)
+        except Exception as ex:
+            print("co_secop", month, ex)
+    for w in won.values():
+        w["last"].sort(reverse=True); del w["last"][12:]
+    return won
+
+
 def colombia(sh, tmp):
     """Colombia's chambers of commerce register (RUES): legal entities, from the parts of the latest complete read."""
     man = DATA / "co_rues" / "manifest.json"
@@ -260,6 +309,29 @@ def colombia(sh, tmp):
                 if rl:
                     sh.person("Colombia", {"n": rl, "r": "Legal representative", "co": rec["n"], "t": rec["t"], "x": rec["x"]})
                 n += 1
+    try:
+        nits = {r["id"][2:] for (c, _), recs in sh.co.items() if c == "Colombia" for r in recs if r["id"][2:].isdigit()}
+        won = co_contracts(tmp, nits)
+    except Exception as ex:
+        print("co_contracts", ex); won = {}
+    for (c, _), recs in sh.co.items():
+        if c != "Colombia":
+            continue
+        for rec in recs:
+            w = won.get(rec["id"][2:])
+            if not w:
+                continue
+            tot = sum(v[0] for v in w["y"].values()); amt = sum(v[1] for v in w["y"].values())
+            rec["h"] = " · ".join(x for x in (rec.get("h"), f"Public contracts (SECOP II, 2023 on): {tot:,} worth COP {amt:,.0f}") if x)
+            sh.detail("Colombia", rec["id"], {"ct": {"sum": [[y, v[0], round(v[1])] for y, v in sorted(w["y"].items(), reverse=True)], "last": w["last"]}})
+            have = {_pkey(p.split(" (")[0]) for p in (rec.get("o") or "").split("; ") if p}
+            for rl, d in sorted(w["reps"].items(), key=lambda x: x[1], reverse=True)[:10]:
+                if _pkey(rl) in have:
+                    continue
+                have.add(_pkey(rl))
+                role = f"Legal representative (named in SECOP II contracts, latest {d})" if d else "Legal representative (named in SECOP II contracts)"
+                rec["o"] = "; ".join(x for x in (rec.get("o"), f"{rl} ({role})") if x)
+                sh.person("Colombia", {"n": rl, "r": role, "co": rec["n"], "t": rec["t"], "x": rec["x"]})
     return n
 
 
@@ -1130,7 +1202,8 @@ def write(sh, out):
     return shards
 
 
-DT_META = {"Ecuador": {"fin": {"cur": "USD", "src": "Annual accounts filed with the Superintendencia de Compañías (ranking data)", "cols": EC_COLS},
+DT_META = {"Colombia": {"ct": {"cur": "COP", "src": "SECOP II public contracts (Colombia Compra Eficiente, via datos.gov.co), 2023 on", "link": "https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID={}&isFromPublicArea=True"}},
+           "Ecuador": {"fin": {"cur": "USD", "src": "Annual accounts filed with the Superintendencia de Compañías (ranking data)", "cols": EC_COLS},
                        "ct": {"cur": "USD", "src": "SERCOP public procurement data (OCDS), via the Open Contracting Partnership data registry, 2023 on",
                               "link": "https://www.compraspublicas.gob.ec/ProcesoContratacion/compras/"}}}
 DT_RAW = 3_000_000  # raw bytes of detail per file (about 0.5-1 MB zipped)
