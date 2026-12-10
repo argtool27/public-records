@@ -1040,6 +1040,30 @@ def peru_osce_people(tmp):
     return people
 
 
+def peru_sanctions(tmp):
+    """Peru: OECE/OSCE sanctions of state suppliers by RUC: debarments (inhabilitación) and fines from the Contracting
+    Tribunal, court-ordered debarments, and contract penalties imposed by buying bodies."""
+    out = {}
+    def rows(fname):
+        a = _latest("pe_osce-files", re.escape(fname) + r"$")
+        if not a:
+            return []
+        with open(fetch(a["url"], tmp / ("pe_" + fname)), encoding="latin-1", errors="replace", newline="") as fh:
+            return list(csv.DictReader(fh, delimiter="|"))
+    dmy = lambda v: (lambda m: f"{m[3]}-{m[2]}-{m[1]}" if m else (v or "")[:10])(re.match(r"(\d{2})/(\d{2})/(\d{4})", v or ""))
+    for r in rows("sancionadas.csv"):
+        out.setdefault((r.get("RUC") or "").strip(), []).append([dmy(r.get("Desde")), dmy(r.get("Hasta")) or "—", "Debarred by the Contracting Tribunal (" + (r.get("Periodo_Inhabilitacion") or "").strip().lower() + ")", (r.get("Resolucion") or "").strip(), ""])
+    for r in rows("sancionados_multa.csv"):
+        out.setdefault((r.get("RUC") or "").strip(), []).append([dmy(r.get("Desde")), dmy(r.get("Hasta")), "Suspended and fined by the Contracting Tribunal (" + (r.get("Periodo_Suspension") or "").strip().lower() + ")", (r.get("Resolucion") or "").strip(), (r.get("Monto") or "").strip()])
+    for r in rows("inhabilitaciones_judiciales.csv"):
+        out.setdefault((r.get("RUC/DNI") or "").strip(), []).append([dmy(r.get("FechaInicioInhabilitacion")), dmy(r.get("FechaFinInhabilitacion")), "Debarred by court order: " + (r.get("OrganoJurisdiccional") or "").strip(), (r.get("NumeroResolucion") or "").strip(), ""])
+    for r in rows("penalidades.csv"):
+        out.setdefault((r.get("RUC CONTRATISTA") or "").strip(), []).append([dmy(r.get("FECHA PENALIDAD")), "", "Contract penalty: " + " · ".join(x for x in ((r.get("TIPO PENALIDAD") or "").strip(), (r.get("ENTIDAD CONTRATANTE") or "").strip(), (r.get("DESCRIPCION/MOTIVO") or "").strip()[:120]) if x), "Contract " + (r.get("ID CONTRATO") or "").strip(), (r.get("MONTO") or "").strip().replace(",", ".")])
+    for v in out.values():
+        v.sort(reverse=True)
+    return out
+
+
 def peru(sh, tmp):
     a = latest_asset("pe_sunat_ruc-files", "padron_reducido_ruc")
     if not a:
@@ -1048,6 +1072,10 @@ def peru(sh, tmp):
         osce = peru_osce_people(tmp)
     except Exception as e:
         print("osce", e); osce = {}
+    try:
+        sanc = peru_sanctions(tmp)
+    except Exception as e:
+        print("pe sanctions", e); sanc = {}
     z = zipfile.ZipFile(fetch(a["url"], tmp / "pe.zip"))
     name = [n for n in z.namelist() if n.lower().endswith(".txt")][0]
     n = 0
@@ -1066,6 +1094,10 @@ def peru(sh, tmp):
             rec = {"id": "PE" + f[0], "n": f[1].strip(), "t": f[0], "s": " · ".join(x.capitalize() for x in [g(2), g(3)] if x),
                    "k": "", "a": addr + (f" (ubigeo {g(4)})" if g(4) else ""),
                    "x": "https://e-consultaruc.sunat.gob.pe/cl-ti-itmrconsruc/FrameCriterioBusquedaWeb.jsp", "src": "SUNAT taxpayer register (padrón reducido)"}
+            sx = sanc.get(f[0])
+            if sx:
+                rec["h"] = f"State-supplier sanctions and penalties (OECE): {len(sx)}, latest {sx[0][0]}: {sx[0][2]}"
+                sh.detail("Peru", rec["id"], {"sx": sx[:40]})
             ps = merge_people(osce.get(f[0], []))
             if ps:
                 rec["o"] = "; ".join(f"{pn} ({pr}{', since ' + d if d else ''})" for pn, pr, d in ps[:80])
@@ -1205,7 +1237,8 @@ def write(sh, out):
     return shards
 
 
-DT_META = {"Colombia": {"ct": {"cur": "COP", "src": "SECOP II public contracts (Colombia Compra Eficiente, via datos.gov.co), 2023 on", "link": "https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID={}&isFromPublicArea=True"}},
+DT_META = {"Peru": {"sx": {"cur": "PEN", "src": "OECE (formerly OSCE) Registro Nacional de Proveedores: sanctioned, fined and court-debarred suppliers, and contract penalties", "cols": ["From", "To", "Sanction or penalty", "Resolution or contract", "Amount (PEN)"]}},
+           "Colombia": {"ct": {"cur": "COP", "src": "SECOP II public contracts (Colombia Compra Eficiente, via datos.gov.co), 2023 on", "link": "https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID={}&isFromPublicArea=True"}},
            "Ecuador": {"fin": {"cur": "USD", "src": "Annual accounts filed with the Superintendencia de Compañías (ranking data)", "cols": EC_COLS},
                        "ct": {"cur": "USD", "src": "SERCOP public procurement data (OCDS), via the Open Contracting Partnership data registry, 2023 on",
                               "link": "https://www.compraspublicas.gob.ec/ProcesoContratacion/compras/"}}}
