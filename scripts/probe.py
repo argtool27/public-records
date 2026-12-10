@@ -1,6 +1,11 @@
 """Manual probe: fetch a few public pages and print status, headers and the start of the body, to see how a source works."""
 import re
+import socket
 import urllib.request
+
+_orig = socket.getaddrinfo
+socket.getaddrinfo = lambda *a, **k: [x for x in _orig(*a, **k) if x[0] == socket.AF_INET] or _orig(*a, **k)  # IPv4 only
+print('dns', [x[4][0] for x in _orig('psm.economia.gob.mx', 443)])
 
 URLS = ["https://psm.economia.gob.mx/PSM/", "https://psm.economia.gob.mx/PSM/consultaPublicaciones.do",
         "https://psm.economia.gob.mx/PSM/resources/Manual_Usuario_PSM.pdf"]
