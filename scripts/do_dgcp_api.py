@@ -14,7 +14,9 @@ from common import Stop, get, load, now, save, store_release
 SID, TITLE = "do_dgcp_api", "Dominican Republic: DGCP open data (state suppliers and contracts)"
 BASE = "https://datosabiertos.dgcp.gob.do/api-dgcp/v1/"
 ENDPOINTS = ("proveedores", "contratos")
-LIMIT = 1000
+LIMIT = 100  # the API answers HTTP 500 to pages of 1,000
+DROP = {"telefono_comercial", "celular_comercial", "correo_comercial", "telefono_contacto", "celular_contacto", "correo_contacto"}  # phone numbers and emails are not kept
+import time
 
 
 def collect(ep, man):
@@ -28,23 +30,34 @@ def collect(ep, man):
     part = pathlib.Path(f"/tmp/{SID}_{ep}_{now()[:10]}_p{page}.jsonl.gz")
     n = 0
     with gzip.open(part, "wt", encoding="utf-8") as fh:
+      try:
         while True:
-            try:
-                d = json.loads(get(f"{BASE}{ep}?page={page}&limit={LIMIT}", timeout=180))
-            except Stop:
-                break
+            lim = st.setdefault("limit", LIMIT)  # pages are numbered for one page size: keep it until the read is complete
+            d = None
+            for attempt in range(3):
+                try:
+                    d = json.loads(get(f"{BASE}{ep}?page={page}&limit={lim}", timeout=180))
+                    break
+                except Stop:
+                    raise
+                except Exception as e:
+                    print(f"{ep} page {page}: {e}"); time.sleep(15 * (attempt + 1))
+            if d is None:
+                break  # keep the place; the next run carries on from this page
             rows = ((d or {}).get("payload") or {}).get("content") or []
             for r in rows:
-                fh.write(json.dumps(r, ensure_ascii=False) + "\n")
+                fh.write(json.dumps({k: v for k, v in r.items() if k not in DROP}, ensure_ascii=False) + "\n")
             n += len(rows); page += 1
-            if len(rows) < LIMIT:
+            if len(rows) < lim:
                 st["done"] = True
                 break
+      except Stop:
+        pass
     if n:
         store_release(f"{SID}-files", TITLE, part)
         st.setdefault("parts", []).append({"asset": part.name, "rows": n, "fetched": now()})
     if st.pop("done", False):
-        st["last_complete"] = now(); st["page"] = None
+        st["last_complete"] = now(); st["page"] = None; st.pop("limit", None)
         st["current"] = [p["asset"] for p in st["parts"] if p["fetched"] >= st.get("started", "")]
     else:
         st["page"] = page

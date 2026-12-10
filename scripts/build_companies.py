@@ -682,6 +682,35 @@ def dominican_republic(sh, tmp):
                         rpe[r["numero_documento"].strip().replace("-", "")] = r
         except Exception as e:
             print("rpe", e)
+    # contracts awarded (DGCP open data), by supplier RPE number
+    rpe_rnc = {str(r.get("rpe")): k for k, r in rpe.items() if r.get("rpe")}
+    won = {}
+    for x in sorted((a2 for a2 in release_assets("do_dgcp_api-files") if "contratos" in a2["name"]), key=lambda z: z["name"]):
+        try:
+            with gzip.open(fetch(x["url"], tmp / "do_ct.jsonl.gz"), "rt", encoding="utf-8") as fh:
+                for line in fh:
+                    c = json.loads(line)
+                    rnc = rpe_rnc.get(str(c.get("rpe") or ""))
+                    if not rnc:
+                        continue
+                    try:
+                        val = float(c.get("valor_contratado") or 0)
+                    except (TypeError, ValueError):
+                        val = 0
+                    d = (c.get("fecha_adjudicacion") or c.get("fecha_creacion_contrato") or "")[:10]
+                    w = won.setdefault(rnc, {"y": {}, "last": [], "seen": set()})
+                    if c.get("codigo_contrato") in w["seen"]:
+                        continue
+                    w["seen"].add(c.get("codigo_contrato"))
+                    y = w["y"].setdefault(d[:4] or "?", [0, 0]); y[0] += 1; y[1] += val
+                    u = c.get("url_contrato") or ""
+                    w["last"].append([d, (c.get("unidad_compra") or "").strip(), round(val), (c.get("descripcion") or "").strip()[:120] + (f" ({c.get('divisa')})" if c.get("divisa") not in (None, "", "DOP") else ""), u if u.startswith("https://") else ""])
+                    if len(w["last"]) > 40:
+                        w["last"].sort(reverse=True); del w["last"][12:]
+        except Exception as e:
+            print("do contratos", e)
+    for w in won.values():
+        w["last"].sort(reverse=True); del w["last"][12:]; w.pop("seen")
     z = zipfile.ZipFile(fetch(a["url"], tmp / "do_rnc.zip"))
     n = 0
     for info in z.infolist():
@@ -708,6 +737,11 @@ def dominican_republic(sh, tmp):
                                                       f"Founded {(r.get('fecha_creacion_empresa') or '')[:10]}" if r.get("fecha_creacion_empresa") else "",
                                                       f"Supplies: {r.get('provee')}" if r.get("provee") else ""] if x)
                     rec["src"] += "; DGCP state-supplier register (RPE)"
+                w = won.get(rnc)
+                if w:
+                    tot = sum(v[0] for v in w["y"].values()); amt = sum(v[1] for v in w["y"].values())
+                    rec["h"] = " · ".join(x for x in (rec["h"], f"Public contracts (DGCP): {tot:,} worth DOP {amt:,.0f}") if x)
+                    sh.detail("Dominican Republic", rec["id"], {"ct": {"sum": [[y, v[0], round(v[1])] for y, v in sorted(w["y"].items(), reverse=True)], "last": w["last"]}})
                 sh.company("Dominican Republic", rec)
                 n += 1
     return n
@@ -1237,7 +1271,8 @@ def write(sh, out):
     return shards
 
 
-DT_META = {"Peru": {"sx": {"cur": "PEN", "src": "OECE (formerly OSCE) Registro Nacional de Proveedores: sanctioned, fined and court-debarred suppliers, and contract penalties", "cols": ["From", "To", "Sanction or penalty", "Resolution or contract", "Amount (PEN)"]}},
+DT_META = {"Dominican Republic": {"ct": {"cur": "DOP", "src": "DGCP open data (Dirección General de Contrataciones Públicas): contracts awarded"}},
+           "Peru": {"sx": {"cur": "PEN", "src": "OECE (formerly OSCE) Registro Nacional de Proveedores: sanctioned, fined and court-debarred suppliers, and contract penalties", "cols": ["From", "To", "Sanction or penalty", "Resolution or contract", "Amount (PEN)"]}},
            "Colombia": {"ct": {"cur": "COP", "src": "SECOP II public contracts (Colombia Compra Eficiente, via datos.gov.co), 2023 on", "link": "https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID={}&isFromPublicArea=True"}},
            "Ecuador": {"fin": {"cur": "USD", "src": "Annual accounts filed with the Superintendencia de Compañías (ranking data)", "cols": EC_COLS},
                        "ct": {"cur": "USD", "src": "SERCOP public procurement data (OCDS), via the Open Contracting Partnership data registry, 2023 on",
