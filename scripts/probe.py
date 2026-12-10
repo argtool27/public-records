@@ -22,35 +22,13 @@ def show(name, url, pat=None, raw=0):
 
 
 
-# Caribbean courts and registers; Dominican Republic (round 2)
-import json as _j
-def js_api(name, page, base):
-    try:
-        with urllib.request.urlopen(urllib.request.Request(page, headers={"User-Agent": UA}), timeout=25) as r:
-            t = r.read().decode("utf-8", "replace")
-        for src in list(dict.fromkeys(re.findall(r'src=["\']?([^"\' >]+\.js)', t)))[:12]:
-            u = src if src.startswith("http") else base + ("" if src.startswith("/") else "/") + src
-            show(name + " js " + src[-40:], u, r'["\'`](/?api/[^"\'`]{2,80}|https?://[a-z0-9.-]*api[^"\'`]{0,80})["\'`]')
-    except Exception as e:
-        print(f"ERR {name}: {e}")
-js_api("ECSC", "https://www.eccourts.org/judgments/", "https://www.eccourts.org")
-show("JM judgments page", "https://supremecourt.gov.jm/content/judgments", r'href="([^"]*(?:judgment|Judgment|pdf|/content/[a-z0-9-]*v[a-z0-9-]*)[^"]*)"', raw=0)
-show("JM judgments search", "https://supremecourt.gov.jm/judgments", r'href="([^"]*)"')
-show("DO datos contratos", "https://datos.gob.do/api/3/action/package_search?q=dgcp+contratos&rows=10", r'"url": ?"([^"]+\\.csv)"')
-show("DO dgcp api root", "https://datosabiertos.dgcp.gob.do/api-dgcp/v1/", raw=1500)
-show("DO dgcp swagger", "https://datosabiertos.dgcp.gob.do/api-dgcp/v1/docs", raw=800)
-show("DO dgcp swagger json", "https://datosabiertos.dgcp.gob.do/api-dgcp/v1/docs-json", r'"(/[a-z0-9/_{}-]+)"')
-js_api("DO dgcp", "https://datosabiertos.dgcp.gob.do/", "https://datosabiertos.dgcp.gob.do")
-show("DO rm consultas", "https://app.registromercantil.do/consultas", raw=1200)
-show("DO dgii deudas page", "https://dgii.gov.do/herramientas/consultas/Paginas/Deudas-Firmes.aspx", r'href="([^"]*(?:pdf|xls|Deuda)[^"]*)"')
-show("DO dgii consultas", "https://dgii.gov.do/herramientas/consultas/Paginas/default.aspx", r'href="([^"]*(?:Deuda|deuda|RNC|Listado)[^"]*)"')
-show("DO datos proveedores", "https://datos.gob.do/api/3/action/package_show?id=proveedores-del-estado", r'"url": ?"([^"]+)"')
-show("DO datos inhabilitados", "https://datos.gob.do/api/3/action/package_show?id=proveedores-del-estado-inhabilitados", r'"url": ?"([^"]+)"')
-show("JM judgments list", "https://supremecourt.gov.jm/content/judgments", r'href="(/content/[^"]+)"')
-show("BS wp api", "https://courts.bs/wp-json/wp/v2/types", raw=600)
-show("BS judgments", "https://courts.bs/judgments/", r'href="([^"]*\.pdf)"')
-show("KY judicial", "https://judicial.ky/", raw=1200)
-show("TT webopac search", "https://webopac.ttlawcourts.org/LibraryJud/Judgments/coa/", raw=600)
+# round 4: ECSC API, DGCP API endpoints
+for u in ("https://api.eccourts.org/judgments/search", "https://api.eccourts.org/judgments/search?page=1", "https://api.eccourts.org/v1/search?s=bvi",
+          "https://api.eccourts.org/v1/judgments", "https://api.eccourts.org/v1/judgments?page=1&per_page=2", "https://api.eccourts.org/judgments?page=1"):
+    show("ECSC api " + u[25:], u, raw=1200)
+show("DO dgcp js endpoints", "https://datosabiertos.dgcp.gob.do/assets/index-CKs3MOBf.js", r'["\'`](/?api-dgcp/v1/[a-zA-Z0-9_/-]{2,60}|/v1/[a-zA-Z0-9_/-]{2,60})')
+for ep in ("proveedores/1/socios", "socios?page=1&limit=2", "proveedores-socios?page=1&limit=2", "contratos?page=1&limit=2", "procesos?page=1&limit=2"):
+    show("DO dgcp " + ep, "https://datosabiertos.dgcp.gob.do/api-dgcp/v1/" + ep, raw=900)
 
 CK = "https://catalogodatos.gub.uy/api/3/action/package_search?rows=20&q="
 for q in ("rupe", "empresas", "sociedades", "personas juridicas", "contribuyentes", "beneficiarios"):
