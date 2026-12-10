@@ -698,6 +698,37 @@ def mexico(sh, tmp):
 CO_WORDS = re.compile(r"\b(S\.?\s?A\.?|S\.?\s?DE\s?R\.?\s?L\.?|LTDA|LIMITADA|SOCIEDAD|COMPA[NÑ]I?A|CIA|CORPORACI[OÓ]N|CORP|INC|LLC|GROUP|GRUPO|EMPRESA|INVERSIONES|ASOCIACI[OÓ]N|FUNDACI[OÓ]N|COOPERATIVA|CONSORCIO|INDUSTRIAS?|COMERCIAL|DISTRIBUIDORA|CONSTRUCTORA|SERVICIOS)\b", re.I)
 
 
+def cicig_mentions(sh):
+    """Guatemala: state-supplier companies whose name appears in CICIG case pages and press releases (2007-2019), with
+    the pages that name them. Matched on the company name without its legal form, so check each page."""
+    path = DATA / "gt_cicig" / "posts.jsonl.gz"
+    if not path.exists():
+        return 0
+    posts = []
+    for line in gzip.open(path, "rt", encoding="utf-8"):
+        r = json.loads(line)
+        posts.append((r.get("date", ""), r.get("title", ""), r.get("link", ""), " " + norm_text(r.get("title", "") + " " + r.get("text", "")) + " "))
+    legal = re.compile(r"\b(sociedad anonima|s a|sa|s de r l|limitada|ltda|compania|cia|y compania|empresa individual|de c v)\b")
+    n = 0
+    for (c, _), recs in sh.co.items():
+        if c != "Guatemala":
+            continue
+        for rec in recs:
+            key = re.sub(r"\s+", " ", legal.sub(" ", norm_text(rec["n"]))).strip()
+            if len(key) < 8 or len(key.split()) < 2:
+                continue
+            hits = [[d, t, u] for d, t, u, txt in posts if f" {key} " in txt]
+            if hits:
+                rec["h"] = " · ".join(x for x in (rec.get("h"), f"Named in {len(hits)} CICIG case page(s) or press release(s)") if x)
+                sh.detail("Guatemala", rec["id"], {"news": sorted(hits, reverse=True)[:30]})
+                n += 1
+    return n
+
+
+def norm_text(t):
+    return re.sub(r"[^a-z0-9]+", " ", unicodedata.normalize("NFKD", t or "").encode("ascii", "ignore").decode().lower())
+
+
 def ocds_suppliers(sh, country, release, cc, idlabel, cur, label, link):
     """A country with no open company register: companies that supply the state, from its OCDS procurement data, with
     address and contracts won. Only names that read as companies are kept, so people's tax numbers are not stored."""
@@ -727,6 +758,8 @@ def ocds_suppliers(sh, country, release, cc, idlabel, cur, label, link):
                              "src": f"{label} (procurement data, OCDS)"})
     won = ocds_won(release, pathlib.Path("/tmp/cobuild"), keyof)
     attach_contracts(sh, country, won, lambda r: r["id"][len(cc):], label, cur)
+    if country == "Guatemala":
+        print("CICIG mentions:", cicig_mentions(sh))
     return len(info)
 
 
@@ -1476,7 +1509,8 @@ def write(sh, out):
     return shards
 
 
-DT_META = {"Guatemala": {"ct": {"cur": "GTQ", "src": "Guatecompras procurement data (OCDS via the Open Contracting Partnership data registry), 2025 on"}},
+DT_META = {"Guatemala": {"news": {"src": "CICIG case pages and press releases that name the company (matched by name: check each page)", "cols": ["Date", "Page", "Link"]},
+                         "ct": {"cur": "GTQ", "src": "Guatecompras procurement data (OCDS via the Open Contracting Partnership data registry), 2025 on"}},
            "Honduras": {"ct": {"cur": "HNL", "src": "HonduCompras / ONCAE procurement data (OCDS via the Open Contracting Partnership data registry), 2023 on"}},
            "Mexico": {"sx": {"src": "SAT published taxpayer lists (Federal Tax Code Art. 69, 69-B and 69-B Bis)", "cols": ["List", "Details as published"]}},
            "Argentina": {"bal": {"src": "IGJ: balance sheets filed (most recent 30)", "cols": ["Balance-sheet date", "Capital reported (ARS)", "Filed"]},
