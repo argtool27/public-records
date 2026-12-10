@@ -1,0 +1,61 @@
+{
+ "errors": [],
+ "files": {
+  "https://data.open-contracting.org/en/publication/22/download?name=2023.jsonl.gz#do_dgcp_2023.jsonl.gz": {
+   "last_checked": "2026-12-10T12:42:34+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_2ee539ef89_do_dgcp_2023.jsonl.gz",
+     "bytes": 49052411,
+     "fetched": "2026-12-10T12:42:34+00:00",
+     "sha256": "2ee539ef898189f7a2d47b48b51b92b4e926c5d469ab301ba80f6e80c23adfb5",
+     "stored": true
+    }
+   ]
+  },
+  "https://data.open-contracting.org/en/publication/22/download?name=2024.jsonl.gz#do_dgcp_2024.jsonl.gz": {
+   "last_checked": "2026-12-10T12:42:16+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_7a31660a94_do_dgcp_2024.jsonl.gz",
+     "bytes": 45585896,
+     "fetched": "2026-12-10T12:42:16+00:00",
+     "sha256": "7a31660a94c7664b2937c9b9de232064545f95f5e8dca4f18dd383facd6084fb",
+     "stored": true
+    }
+   ]
+  },
+  "https://data.open-contracting.org/en/publication/22/download?name=2025.jsonl.gz#do_dgcp_2025.jsonl.gz": {
+   "last_checked": "2026-12-10T12:42:06+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_3fa2a450b7_do_dgcp_2025.jsonl.gz",
+     "bytes": 47903696,
+     "fetched": "2026-12-10T12:42:06+00:00",
+     "sha256": "3fa2a450b7d2835cdbcc4a93fdc50034e08b329e4ad2040cab8c1cbe894e62e5",
+     "stored": true
+    }
+   ]
+  },
+  "https://data.open-contracting.org/en/publication/22/download?name=2026.jsonl.gz#do_dgcp_2026.jsonl.gz": {
+   "last_checked": "2026-12-10T12:41:58+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_ddb9423adb_do_dgcp_2026.jsonl.gz",
+     "bytes": 35511210,
+     "fetched": "2026-12-10T12:41:58+00:00",
+     "sha256": "ddb9423adbffd4c4880ea26241176775d04abe0534050bcd249f4faab6d835e0",
+     "stored": true
+    }
+   ]
+  }
+ },
+ "last_run": "2026-12-10T12:42:34+00:00",
+ "links_seen": [
+  "https://data.open-contracting.org/en/publication/22/download?name=2026.jsonl.gz#do_dgcp_2026.jsonl.gz",
+  "https://data.open-contracting.org/en/publication/22/download?name=2025.jsonl.gz#do_dgcp_2025.jsonl.gz",
+  "https://data.open-contracting.org/en/publication/22/download?name=2024.jsonl.gz#do_dgcp_2024.jsonl.gz",
+  "https://data.open-contracting.org/en/publication/22/download?name=2023.jsonl.gz#do_dgcp_2023.jsonl.gz"
+ ],
+ "source": "Dominican Republic: DGCP procurement data (OCDS), via the Open Contracting Partnership data registry (suppliers and awards)"
+}
