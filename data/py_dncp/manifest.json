@@ -7,18 +7,18 @@
    "stored": true
   },
   "2026-12-09": {
-   "asset": "py_dncp_2026-12_2026-12-10T13.jsonl.gz",
-   "fetched": "2026-12-10T13:33:13+00:00",
+   "asset": "py_dncp_2026-12_2026-12-10T15.jsonl.gz",
+   "fetched": "2026-12-10T15:26:35+00:00",
    "records": 20100,
    "stored": true
   },
   "2026-12-10": {
-   "asset": "py_dncp_2026-12_2026-12-10T13.jsonl.gz",
-   "fetched": "2026-12-10T13:16:16+00:00",
+   "asset": "py_dncp_2026-12_2026-12-10T15.jsonl.gz",
+   "fetched": "2026-12-10T15:10:09+00:00",
    "records": 20100,
    "stored": true
   }
  },
- "last_run": "2026-12-10T13:45:45+00:00",
+ "last_run": "2026-12-10T15:38:51+00:00",
  "source": "Paraguay: DNCP public procurement (OCDS)"
 }
