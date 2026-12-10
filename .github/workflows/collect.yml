@@ -2,7 +2,7 @@ name: Collect public records
 
 on:
   schedule:
-    - cron: "17,47 * * * *"
+    - cron: "2,17,32,47 * * * *"
   workflow_dispatch:
 
 concurrency:
