@@ -60,7 +60,7 @@ class Out:
             if not always:
                 return
         self.n += 1
-        prefix = {"cl_lobby": "CL", "br_agendas": "BA", "br_camara": "BC", "co_secop": "CO", "mx_dof": "MX", "gy_petro": "GY"}.get(key, key[:2].upper())
+        prefix = {"cl_lobby": "CL", "br_agendas": "BA", "br_camara": "BC", "co_secop": "CO", "mx_dof": "MX", "gy_petro": "GY", "ve_armando": "VA"}.get(key, key[:2].upper())
         h = hashlib.sha1("|".join([key, doc.get("date", ""), doc.get("title", ""), doc.get("url", ""), (text or "")[:300]]).encode("utf-8")).hexdigest()
         doc["id"] = f"{prefix}{int(h[:12], 16) % 10**11}"  # stable across builds, so citations and files never get mixed up
         while doc["id"] in self.ids:
@@ -280,13 +280,31 @@ def co_secop(o, tmp):
                                    "archive": f"{REPO}/releases", "lead": (r.get("descripcion_del_proceso") or r.get("objeto_del_contrato") or "")[:220]}, text)
 
 
+def ve_armando(o):
+    """Armando.info (Venezuela): an index of its investigations and its profiles of people, searchable by person,
+    company and subject; the articles themselves are on the publisher's site."""
+    path = DATA / "ve_armando" / "posts.jsonl.gz"
+    if not path.exists():
+        return
+    with gzip.open(path, "rt", encoding="utf-8") as fh:
+        for line in fh:
+            r = json.loads(line)
+            t = r.get("terms") or {}
+            names = sorted({x for k, v in t.items() for x in v if k not in ("category",)})
+            subj = ", ".join(t.get("category", []))
+            text = "\n".join(x for x in [r["title"], r.get("excerpt", ""), ("Named and tagged: " + "; ".join(names)) if names else "", ("Sections: " + subj) if subj else ""] if x)
+            doc = {"src": "Venezuela: Armando.info investigations", "org": "Venezuela", "kind": "Investigation" if r["kind"] == "article" else "Profile of a person or company",
+                   "date": r.get("date", ""), "title": r["title"], "url": r.get("url"), "lead": r.get("excerpt", "")[:400]}
+            o.add("ve_armando", doc, text, always=(r["kind"] != "article" or not r.get("date")))
+
+
 def main():
     out = pathlib.Path(sys.argv[1])
     tmp = pathlib.Path("/tmp/buildsrc")
     tmp.mkdir(parents=True, exist_ok=True)
     o = Out()
     errors = []
-    for fn in [lambda: mx_dof(o), lambda: cl_infolobby(o, tmp), lambda: br_eagendas(o, tmp), lambda: br_congress(o), lambda: gy_petroleum(o, tmp), lambda: co_secop(o, tmp)]:
+    for fn in [lambda: mx_dof(o), lambda: cl_infolobby(o, tmp), lambda: br_eagendas(o, tmp), lambda: br_congress(o), lambda: gy_petroleum(o, tmp), lambda: co_secop(o, tmp), lambda: ve_armando(o)]:
         try:
             fn()
         except Exception as e:

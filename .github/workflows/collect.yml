@@ -32,6 +32,7 @@ jobs:
           - { id: gy_forestry, cmd: "python3 wp_documents.py gy_forestry" }
           - { id: gy_ggmc, cmd: "python3 wp_documents.py gy_ggmc" }
           - { id: sr_rechtspraak, cmd: "python3 wp_documents.py sr_rechtspraak" }
+          - { id: ve_armando, cmd: "python3 wp_journalism.py ve_armando" }
           - { id: br_congress, cmd: "python3 br_congress.py" }
     steps:
       - uses: actions/checkout@v4

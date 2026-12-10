@@ -285,7 +285,7 @@ def paraguay(sh, tmp):
                             continue
                         ruc, name, dv = f[0].strip(), f[1].strip(), f[2].strip()
                         sh.company("Paraguay", {"id": "PY" + ruc, "n": name, "t": f"RUC {ruc}-{dv}", "s": (f[4].strip().capitalize() if len(f) > 4 else ""),
-                                                "k": "", "a": "", "x": "https://www.dnit.gov.py/web/portal-institucional/consulta-ruc"})
+                                                "k": "", "a": "", "x": "https://www.dnit.gov.py/web/portal-institucional/listado-de-ruc-con-sus-equivalencias"})
                         n += 1
             break
     return n
