@@ -1,0 +1,61 @@
+{
+ "errors": [],
+ "files": {
+  "https://data.open-contracting.org/en/publication/110/download?name=2023.jsonl.gz#ec_sercop_2023.jsonl.gz": {
+   "last_checked": "2026-12-10T10:45:45+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_56c659b4a3_ec_sercop_2023.jsonl.gz",
+     "bytes": 68840293,
+     "fetched": "2026-12-10T10:45:45+00:00",
+     "sha256": "56c659b4a3e2f0ca9eeb761b4934f971a5a373ec6e376b44e42bb4a53b3e320a",
+     "stored": true
+    }
+   ]
+  },
+  "https://data.open-contracting.org/en/publication/110/download?name=2024.jsonl.gz#ec_sercop_2024.jsonl.gz": {
+   "last_checked": "2026-12-10T10:45:04+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_771fb341f6_ec_sercop_2024.jsonl.gz",
+     "bytes": 95520528,
+     "fetched": "2026-12-10T10:45:04+00:00",
+     "sha256": "771fb341f6d1b7b63ff29f02cf336407ec3fa9c9158ba776725a92b71e522faf",
+     "stored": true
+    }
+   ]
+  },
+  "https://data.open-contracting.org/en/publication/110/download?name=2025.jsonl.gz#ec_sercop_2025.jsonl.gz": {
+   "last_checked": "2026-12-10T10:44:10+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_05104580f3_ec_sercop_2025.jsonl.gz",
+     "bytes": 85636300,
+     "fetched": "2026-12-10T10:44:10+00:00",
+     "sha256": "05104580f33184d8d1d1a63a1f4d99874efebae72f71061b5480bfe27b389c2e",
+     "stored": true
+    }
+   ]
+  },
+  "https://data.open-contracting.org/en/publication/110/download?name=2026.jsonl.gz#ec_sercop_2026.jsonl.gz": {
+   "last_checked": "2026-12-10T10:43:25+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_160d9481e8_ec_sercop_2026.jsonl.gz",
+     "bytes": 140797854,
+     "fetched": "2026-12-10T10:43:25+00:00",
+     "sha256": "160d9481e81e54c14b8d5dd640158e199e55c8e635294982088b8019c5996040",
+     "stored": true
+    }
+   ]
+  }
+ },
+ "last_run": "2026-12-10T10:45:45+00:00",
+ "links_seen": [
+  "https://data.open-contracting.org/en/publication/110/download?name=2026.jsonl.gz#ec_sercop_2026.jsonl.gz",
+  "https://data.open-contracting.org/en/publication/110/download?name=2025.jsonl.gz#ec_sercop_2025.jsonl.gz",
+  "https://data.open-contracting.org/en/publication/110/download?name=2024.jsonl.gz#ec_sercop_2024.jsonl.gz",
+  "https://data.open-contracting.org/en/publication/110/download?name=2023.jsonl.gz#ec_sercop_2023.jsonl.gz"
+ ],
+ "source": "Ecuador: SERCOP procurement data (OCDS), via the Open Contracting Partnership data registry (suppliers, their contact persons and representatives, awards)"
+}
