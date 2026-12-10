@@ -567,6 +567,15 @@ def ocds_won(release, tmp, keyof):
                     except (TypeError, ValueError):
                         amt = 0
                     cur = v.get("currency") or ""
+                    if not amt:  # some publishers give only item prices
+                        for it in aw.get("items") or []:
+                            uv = ((it.get("unit") or {}).get("value") or {})
+                            try:
+                                amt += float(uv.get("amount") or 0) * float(it.get("quantity") or 1)
+                            except (TypeError, ValueError):
+                                pass
+                            cur = cur or uv.get("currency") or ""
+                    doc = next((x.get("url") for x in aw.get("documents") or [] if (x.get("url") or "").startswith(("http://", "https://"))), "")
                     date = (aw.get("date") or d.get("date") or "")[:10]
                     for sp in aw.get("suppliers") or []:
                         k = keyof(ids.get(sp.get("id")) or sp.get("id") or "")
@@ -580,7 +589,7 @@ def ocds_won(release, tmp, keyof):
                         y = w["y"].setdefault(date[:4] or "?", [0, 0])
                         y[0] += 1; y[1] += amt
                         w["cur"][cur] = w["cur"].get(cur, 0) + 1
-                        w["last"].append([date, buyer, round(amt), (aw.get("title") or what)[:120] + (f" ({cur})" if cur else ""), d.get("ocid") or ""])
+                        w["last"].append([date, buyer, round(amt), (aw.get("title") or what or ", ".join(filter(None, ((it.get("description") or "") for it in (aw.get("items") or [])[:3]))))[:120] + (f" ({cur})" if cur else ""), doc.replace("http://", "https://", 1) if doc else (d.get("ocid") or "")])
                         if len(w["last"]) > 40:
                             w["last"].sort(reverse=True); del w["last"][12:]
         except Exception as ex:
