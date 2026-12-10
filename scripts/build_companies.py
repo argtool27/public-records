@@ -697,6 +697,71 @@ def mexico(sh, tmp):
     return len(cos)
 
 
+MX_FORMS = re.compile(r"\b(S\.?\s?A\.?\s?P\.?\s?I\.?|S\.?\s?A\.?\s?B\.?|S\.?\s?A\.?\s?S\.?|S\.?\s?A\.?|S\.?\s?DE\s?R\.?\s?L\.?|S\.?\s?EN\s?C\.?|S\.?\s?C\.?|A\.?\s?C\.?|I\.?\s?A\.?\s?P\.?|SOCIEDAD|COOPERATIVA|DE\s+C\.?\s?V\.?)(?=\W|$)", re.I)
+
+
+def mexico_denue(sh, tmp):
+    """Mexico: INEGI's DENUE directory of economic units, grouped into one record per legal name (razon social) that has a
+    company legal form (S.A., S. de R.L., S.C., A.C., cooperative...). Each record lists its trade names, activity, size,
+    states and up to 25 establishments. Phone numbers and emails are left out. DENUE gives no RFC, owners or directors."""
+    a = _latest("mx_denue-files", r"denue_00_csv\.zip$")
+    if not a:
+        return 0
+    import zipfile, io
+    z = zipfile.ZipFile(fetch(a["url"], tmp / "mx_denue.zip"))
+    cos = {}
+    for info in z.infolist():
+        if not info.filename.lower().endswith(".csv") or "diccionario" in info.filename.lower():
+            continue
+        raw = z.open(info)
+        head = raw.read(4096); raw.close()
+        enc = "utf-8" if head.startswith(b"\xef\xbb\xbf") else "latin-1"
+        try:
+            head.decode("utf-8"); enc = "utf-8-sig"
+        except UnicodeDecodeError:
+            enc = "latin-1"
+        f = io.TextIOWrapper(z.open(info), encoding=enc, errors="replace", newline="")
+        for r in csv.DictReader(f):
+            r = {(k or "").strip().lower(): (v or "").strip() for k, v in r.items() if k}
+            rs = r.get("raz_social", "")
+            if len(rs) < 4 or not MX_FORMS.search(rs):
+                continue
+            key = re.sub(r"[^A-Z0-9]+", " ", rs.upper()).strip()
+            e = cos.get(key)
+            if e is None:
+                e = cos[key] = {"n": rs, "est": [], "names": {}, "acts": {}, "states": {}, "size": {}, "since": "", "cnt": 0}
+            e["cnt"] += 1
+            nm = r.get("nom_estab", "")
+            if nm and nm.upper() != rs.upper():
+                e["names"][nm] = e["names"].get(nm, 0) + 1
+            act = r.get("nombre_act", "")
+            if act:
+                e["acts"][act] = e["acts"].get(act, 0) + 1
+            st = r.get("entidad", "")
+            if st:
+                e["states"][st] = e["states"].get(st, 0) + 1
+            sz = r.get("per_ocu", "")
+            if sz:
+                e["size"][sz] = e["size"].get(sz, 0) + 1
+            fa = r.get("fecha_alta", "")
+            if fa and (not e["since"] or fa < e["since"]):
+                e["since"] = fa
+            if len(e["est"]) < 25:
+                e["est"].append([nm or rs, r.get("municipio", ""), st, sz, act])
+    top = lambda d, n: [k for k, _ in sorted(d.items(), key=lambda kv: -kv[1])[:n]]
+    for key, e in cos.items():
+        rid = "MXD" + hashlib.sha1(key.encode()).hexdigest()[:12]
+        acts, states = top(e["acts"], 3), top(e["states"], 6)
+        sh.company("Mexico", {"id": rid, "n": e["n"], "t": "", "s": f"{e['cnt']} establishment{'s' if e['cnt'] != 1 else ''} in DENUE",
+                              "k": (acts[0] if acts else "")[:120], "a": ", ".join(states)[:160],
+                              "x": "https://www.inegi.org.mx/app/mapa/denue/", "src": "INEGI DENUE directory of economic units"})
+        kv = [["Trade names", "; ".join(top(e["names"], 8))[:400]], ["Activities", "; ".join(acts)[:400]],
+              ["Staff size (largest establishment band)", ", ".join(top(e["size"], 3))], ["States", ", ".join(states)],
+              ["Establishments listed", str(e["cnt"])], ["First listed in DENUE", e["since"]]]
+        sh.detail("Mexico", rid, {"kv": [x for x in kv if x[1]], "est": e["est"]})
+    return len(cos)
+
+
 CO_WORDS = re.compile(r"\b(S\.?\s?A\.?|S\.?\s?DE\s?R\.?\s?L\.?|LTDA|LIMITADA|SOCIEDAD|COMPA[NÑ]I?A|CIA|CORPORACI[OÓ]N|CORP|INC|LLC|GROUP|GRUPO|EMPRESA|INVERSIONES|ASOCIACI[OÓ]N|FUNDACI[OÓ]N|COOPERATIVA|CONSORCIO|INDUSTRIAS?|COMERCIAL|DISTRIBUIDORA|CONSTRUCTORA|SERVICIOS)\b", re.I)
 
 
@@ -1514,7 +1579,7 @@ def write(sh, out):
 DT_META = {"Guatemala": {"news": {"src": "CICIG case pages and press releases that name the company (matched by name: check each page)", "cols": ["Date", "Page", "Link"]},
                          "ct": {"cur": "GTQ", "src": "Guatecompras procurement data (OCDS via the Open Contracting Partnership data registry), 2025 on"}},
            "Honduras": {"ct": {"cur": "HNL", "src": "HonduCompras / ONCAE procurement data (OCDS via the Open Contracting Partnership data registry), 2023 on"}},
-           "Mexico": {"sx": {"src": "SAT published taxpayer lists (Federal Tax Code Art. 69, 69-B and 69-B Bis)", "cols": ["List", "Details as published"]}},
+           "Mexico": {"sx": {"src": "SAT published taxpayer lists (Federal Tax Code Art. 69, 69-B and 69-B Bis)", "cols": ["List", "Details as published"]}, "est": {"src": "INEGI DENUE", "cols": ["Establishment", "Municipality", "State", "Staff", "Activity"]}},
            "Argentina": {"bal": {"src": "IGJ: balance sheets filed (most recent 30)", "cols": ["Balance-sheet date", "Capital reported (ARS)", "Filed"]},
                          "asm": {"src": "IGJ: shareholders' and partners' meetings filed (most recent 30)", "cols": ["Meeting date", "Type", "Number", "Filed"]}},
            "Brazil": {"ct": {"cur": "BRL", "src": "Federal government purchases (SEGES, Compras.gov.br), OCDS via the Open Contracting Partnership data registry, 2024 on"}},
@@ -1578,7 +1643,7 @@ def main():
         errors.append(f"brazil_cvm: {e!r}"[:300])
     for label, fn in (("Guatemala state suppliers (Guatecompras)", lambda sh, tmp: ocds_suppliers(sh, "Guatemala", "gt_ocds-files", "GT", "NIT", "GTQ", "Guatecompras, 2025 on", "https://www.guatecompras.gt/")),
                       ("Honduras state suppliers (HonduCompras, ONCAE)", lambda sh, tmp: ocds_suppliers(sh, "Honduras", "hn_ocds-files", "HN", "RTN", "HNL", "HonduCompras (ONCAE), 2023 on", "https://h2.honducompras.gob.hn/")),
-                      ("Mexico companies on SAT taxpayer lists (Art. 69, 69-B)", mexico), ("Ecuador companies (Superintendencia de Compañías, with filed accounts)", ecuador), ("Uruguay state suppliers (RUPE)", uruguay),
+                      ("Mexico companies on SAT taxpayer lists (Art. 69, 69-B)", mexico), ("Mexico companies and organisations in INEGI DENUE (with legal form)", mexico_denue), ("Ecuador companies (Superintendencia de Compañías, with filed accounts)", ecuador), ("Uruguay state suppliers (RUPE)", uruguay),
                       ("Dominican Republic companies (DGII register, with state-supplier details)", dominican_republic)):
         try:
             counts[label] = fn(sh, tmp)
