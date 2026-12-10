@@ -63,3 +63,11 @@ judgments, gazette edicts and official bulletins instead).
 
 ## Other
 - Boletín Oficial archive: fix plan for the throttled collection.
+
+## Back of the queue: leak-based collections (a separate area of the app, clearly apart from the country pages)
+- "Offshore leaks (ICIJ)": the ICIJ Offshore Leaks database (Panama, Pandora, Paradise Papers, Bahamas Leaks, Offshore
+  Leaks), filtered to Latin American companies, people and intermediaries first; linked to the company and person
+  search with a clear "leak-sourced" label. Data is already being collected (icij_offshore).
+- "Reporting on leaks": published journalism built on hacked or leaked material (e.g. Guacamaya leaks coverage in
+  Mexico, Chile, Peru, Colombia), linked to the companies and people named. Reporting only: never the raw stolen dumps.
+
