@@ -32,6 +32,7 @@ jobs:
           - { id: br_cvm, cmd: "python3 files_from_pages.py br_cvm" }
           - { id: br_tse, cmd: "python3 files_from_pages.py br_tse" }
           - { id: do_rnc, cmd: "python3 files_from_pages.py do_rnc" }
+          - { id: do_dgcp, cmd: "python3 files_from_pages.py do_dgcp" }
     steps:
       - uses: actions/checkout@v4
       - name: Collect ${{ matrix.source.id }}

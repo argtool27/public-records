@@ -28,12 +28,15 @@ def js_api(name, page, base):
     try:
         with urllib.request.urlopen(urllib.request.Request(page, headers={"User-Agent": UA}), timeout=25) as r:
             t = r.read().decode("utf-8", "replace")
-        for src in dict.fromkeys(re.findall(r'src=["\']?([^"\' >]+\.js)', t))[:12]:
+        for src in list(dict.fromkeys(re.findall(r'src=["\']?([^"\' >]+\.js)', t)))[:12]:
             u = src if src.startswith("http") else base + ("" if src.startswith("/") else "/") + src
             show(name + " js " + src[-40:], u, r'["\'`](/?api/[^"\'`]{2,80}|https?://[a-z0-9.-]*api[^"\'`]{0,80})["\'`]')
     except Exception as e:
         print(f"ERR {name}: {e}")
 js_api("ECSC", "https://www.eccourts.org/judgments/", "https://www.eccourts.org")
+show("JM judgments page", "https://supremecourt.gov.jm/content/judgments", r'href="([^"]*(?:judgment|Judgment|pdf|/content/[a-z0-9-]*v[a-z0-9-]*)[^"]*)"', raw=0)
+show("JM judgments search", "https://supremecourt.gov.jm/judgments", r'href="([^"]*)"')
+show("DO datos contratos", "https://datos.gob.do/api/3/action/package_search?q=dgcp+contratos&rows=10", r'"url": ?"([^"]+\\.csv)"')
 show("DO dgcp api root", "https://datosabiertos.dgcp.gob.do/api-dgcp/v1/", raw=1500)
 show("DO dgcp swagger", "https://datosabiertos.dgcp.gob.do/api-dgcp/v1/docs", raw=800)
 show("DO dgcp swagger json", "https://datosabiertos.dgcp.gob.do/api-dgcp/v1/docs-json", r'"(/[a-z0-9/_{}-]+)"')
