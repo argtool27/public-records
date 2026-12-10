@@ -514,6 +514,37 @@ def chile_cmf(sh, tmp):
     return nc, npp
 
 
+def chile_probidad(sh, tmp):
+    """Chile: shares and company rights declared by public officials (InfoProbidad), as person entries searchable by the
+    official's name, naming the company (and its RUT), the stake, since when, and the official's post."""
+    path = DATA / "cl_probidad" / "holdings.jsonl.gz"
+    if not path.exists():
+        return 0
+    n, seen = 0, set()
+    with gzip.open(path, "rt", encoding="utf-8") as fh:
+        for line in fh:
+            r = json.loads(line)
+            if not r.get("name"):
+                continue
+            key = (r["name"], r.get("rut"), r.get("share"))
+            if key in seen:
+                continue
+            seen.add(key)
+            share = r.get("share") or ""
+            try:
+                share = f"{float(share):g}"
+            except ValueError:
+                pass
+            role = "Declared shareholding" + (f" ({share} shares/%)" if share else "") + (" – controller" if r.get("controller") else "")
+            role += f"; public official: {r.get('post', '').strip().capitalize()}{', ' + r['inst'].strip().title() if r.get('inst') else ''}" if r.get("post") or r.get("inst") else ""
+            role += f"; since {r['since']}" if r.get("since") else ""
+            role += f"; declared {r['declared']}" if r.get("declared") else ""
+            sh.person("Chile", {"n": r["name"], "r": role, "co": r.get("company") or (f"Company RUT {r['rut']}" if r.get("rut") else "Company (not named)"),
+                                "t": f"RUT {r['rut']}" if r.get("rut") else "", "x": "https://www.infoprobidad.cl/"})
+            n += 1
+    return n
+
+
 def brazil(sh, tmp):
     """Brazil's CNPJ register (Receita Federal). Kept for search: corporations (S.A.) and companies with declared capital of
     R$ 1 million or more, with their partners and shareholders. The full register stays in the archive."""
@@ -776,6 +807,10 @@ def main():
         counts["Brazil companies (CNPJ: S.A. and capital of R$ 1 million or more)"], counts["Brazil partners and shareholders (CNPJ)"] = c, p
     except Exception as e:
         errors.append(f"brazil: {e!r}"[:300])
+    try:
+        counts["Chile officials' declared shareholdings (InfoProbidad)"] = chile_probidad(sh, tmp)
+    except Exception as e:
+        errors.append(f"chile_probidad: {e!r}"[:300])
     try:
         c, p = chile_cmf(sh, tmp)
         counts["Chile regulated companies (CMF)"], counts["Chile directors, executives and shareholders (CMF)"] = c, p
