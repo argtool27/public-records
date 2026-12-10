@@ -22,6 +22,9 @@ def show(name, url, pat=None, raw=0):
 
 
 
+# round 10: ECSC judgment detail (PDF link)
+show("ECSC detail", "https://api.eccourts.org/v1/judgments/the-king-v-ransom-frederick", r'(https?://[^"\\s]+\.pdf)', raw=1500)
+show("ECSC detail2", "https://api.eccourts.org/v1/judgments/86110", raw=800)
 # round 9: InfoProbidad holdings
 import urllib.parse as _up
 for c in ("csvacciones", "csvderechosacciones", "csvaccionesderechos", "csvsociedades", "csvparticipaciones", "csvbienes", "csvvalores"):
