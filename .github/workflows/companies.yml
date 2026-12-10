@@ -50,6 +50,7 @@ jobs:
           - { id: uy_ocds, cmd: "python3 files_from_pages.py uy_ocds" }
           - { id: do_ocds, cmd: "python3 files_from_pages.py do_ocds" }
           - { id: br_ocds, cmd: "python3 files_from_pages.py br_ocds" }
+          - { id: mx_sat, cmd: "python3 files_from_pages.py mx_sat" }
           - { id: cl_probidad, cmd: "python3 cl_probidad.py" }
     steps:
       - uses: actions/checkout@v4
