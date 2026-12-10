@@ -871,6 +871,17 @@ def brazil(sh, tmp):
     return nc, npp
 
 
+# IGJ files carry accented capitals from an old DOS code page read as Latin-1: MAR¡A, CALDER¢N, RA£L, PI%EIRO, CARCAÏO
+IGJ_FIX = {"¡": "Í", "¢": "Ó", "£": "Ú", "¤": "Ñ", "¥": "Ñ", "µ": "Á", "Ï": "Ñ", "%": "Ñ", "‚": "É", "Ð": "Ñ"}
+_IGJ_RE = re.compile("(?<=[A-ZÁÉÍÓÚÑ])[" + re.escape("".join(IGJ_FIX)) + "](?=[A-ZÁÉÍÓÚÑ ,]|$)")
+
+
+def fix_igj(rec, fields):
+    for f in fields:
+        if rec.get(f):
+            rec[f] = _IGJ_RE.sub(lambda m: IGJ_FIX[m.group()], rec[f])
+
+
 class Shards:
     def __init__(self):
         self.co, self.pe, self.dt = {}, {}, {}
@@ -886,9 +897,13 @@ class Shards:
                 cur[k] = v
 
     def company(self, country, rec):
+        if country == "Argentina":
+            fix_igj(rec, ("n", "o"))
         self.co.setdefault((country, prefix(rec["n"])), []).append(rec)
 
     def person(self, country, rec):
+        if country == "Argentina":
+            fix_igj(rec, ("n", "co"))
         self.pe.setdefault((country, prefix(rec["n"])), []).append(rec)
 
 
