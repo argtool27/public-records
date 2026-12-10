@@ -1231,7 +1231,7 @@ def argentina(sh, tmp):
         ent[r["numero_correlativo"]] = {"id": "ARIGJ" + r["numero_correlativo"], "n": (r.get("razon_social") or "").strip(),
             "t": f"{cuit[:2]}-{cuit[2:10]}-{cuit[10:]}" if len(cuit) == 11 else cuit, "k": (r.get("descripcion_tipo_societario") or "").strip().capitalize(),
             "s": ("Removed from the register" + (f": {r['detalle_baja'].strip().lower()}" if r.get("detalle_baja") else "")) if r.get("dada_de_baja") else "Registered",
-            "a": "", "x": "https://www.argentina.gob.ar/justicia/igj", "src": "IGJ (Inspección General de Justicia)", "_off": [], "_bal": "", "_asm": [0, ""]}
+            "a": "", "x": "https://www.argentina.gob.ar/justicia/igj", "src": "IGJ (Inspección General de Justicia)", "_off": [], "_bal": "", "_asm": [0, ""], "_bl": [], "_al": []}
     for r in rows("domicilios"):
         e = ent.get(r["numero_correlativo"])
         if e:
@@ -1240,12 +1240,15 @@ def argentina(sh, tmp):
     for r in rows("balances"):
         e = ent.get(r["numero_correlativo"])
         fb = r.get("fecha_balance") or ""
+        if e:
+            e["_bl"].append([fb, (r.get("capital_informado") or "").strip(), (r.get("fecha_presentacion") or "").strip()])
         if e and fb > e["_bal"][:8]:
             e["_bal"] = f"{fb} capital {r.get('capital_informado', '')} (filed {r.get('fecha_presentacion', '')})"
     for r in rows("asambleas"):
         e = ent.get(r["numero_correlativo"])
         if e:
             e["_asm"][0] += 1
+            e["_al"].append([(r.get("fecha_realizacion") or "").strip(), (r.get("descripcion_tipo_asamblea") or "").strip(), (r.get("numero_asamblea") or "").strip(), (r.get("fecha_presentacion") or "").strip()])
             d = r.get("fecha_realizacion") or r.get("fecha_presentacion") or ""
             if d > e["_asm"][1]:
                 e["_asm"][1] = d
@@ -1265,6 +1268,14 @@ def argentina(sh, tmp):
     fmt = lambda d: f"{d[:4]}-{d[4:6]}-{d[6:8]}" if len(d) >= 8 and d[:8].isdigit() else d
     for e in ent.values():
         off, bal, asm = e.pop("_off"), e.pop("_bal"), e.pop("_asm"); e.pop("_seen", None)
+        bl, al = sorted(e.pop("_bl"), reverse=True)[:30], sorted(e.pop("_al"), reverse=True)[:30]
+        d = {}
+        if bl:
+            d["bal"] = [[fmt(b), c, fmt(f)] for b, c, f in bl]
+        if al:
+            d["asm"] = [[fmt(a), t, n, fmt(f)] for a, t, n, f in al]
+        if d:
+            sh.detail("Argentina", e["id"], d)
         e["o"] = "; ".join(off)
         e["h"] = "; ".join(x for x in [f"Latest balance sheet: {fmt(bal[:8])}{bal[8:]}" if bal else "", f"{asm[0]} assemblies filed, latest {fmt(asm[1])}" if asm[0] else ""] if x)
         IGJ_BY_CUIT[e["t"].replace("-", "")] = e
@@ -1338,7 +1349,9 @@ def write(sh, out):
     return shards
 
 
-DT_META = {"Brazil": {"ct": {"cur": "BRL", "src": "Federal government purchases (SEGES, Compras.gov.br), OCDS via the Open Contracting Partnership data registry, 2024 on"}},
+DT_META = {"Argentina": {"bal": {"src": "IGJ: balance sheets filed (most recent 30)", "cols": ["Balance-sheet date", "Capital reported (ARS)", "Filed"]},
+                         "asm": {"src": "IGJ: shareholders' and partners' meetings filed (most recent 30)", "cols": ["Meeting date", "Type", "Number", "Filed"]}},
+           "Brazil": {"ct": {"cur": "BRL", "src": "Federal government purchases (SEGES, Compras.gov.br), OCDS via the Open Contracting Partnership data registry, 2024 on"}},
            "Chile": {"ct": {"cur": "CLP", "src": "ChileCompra (Mercado Público) procurement data, OCDS via the Open Contracting Partnership data registry, 2025 on"}},
            "Uruguay": {"ct": {"cur": "UYU", "src": "ARCE state purchases, OCDS via the Open Contracting Partnership data registry, 2023 on; amounts in the currency of each award"}},
            "Dominican Republic": {"ct": {"cur": "DOP", "src": "DGCP open data (Dirección General de Contrataciones Públicas): contracts awarded"}},
