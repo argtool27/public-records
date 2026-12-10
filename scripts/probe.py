@@ -32,6 +32,7 @@ show("CL sparql accion props", "https://datos.cplt.cl/sparql?format=json&query="
 Q5 = "SELECT ?s ?p WHERE { ?s ?p <http://datos.cplt.cl/datos/infoprobidad/accionDerecho_003af77c831740a182529812bcdc68d0> } LIMIT 10"
 show("CL sparql accion in", "https://datos.cplt.cl/sparql?format=json&query=" + _up2.quote(Q5), raw=2000)
 
+raise SystemExit(0)  # older rounds below are kept for reference only
 # round 14: Paraguay DNCP supplier register (partners, representatives)
 for u in ("https://www.contrataciones.gov.py/datos/api/v3/doc/parties?ruc=80000519", "https://www.contrataciones.gov.py/datos/api/v3/doc/proveedores/80000519",
           "https://www.contrataciones.gov.py/datos/api/v3/doc/suppliers/80000519", "https://www.contrataciones.gov.py/proveedores/80000519.html",
