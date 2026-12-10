@@ -607,6 +607,51 @@ def attach_contracts(sh, country, won, keyof_rec, label, cur):
     return n
 
 
+MX_LISTS = [("Cancelados.csv", "Tax debt cancelled (written off) by the SAT"), ("Exigibles.csv", "Tax debt due and enforceable"),
+            ("Firmes.csv", "Tax debt final (firm)"), ("No_localizados.csv", "Not located at its tax address"),
+            ("Sentencias.csv", "Convicted of a tax crime"), ("CSDsinefectos.csv", "Digital invoicing seal (CSD) revoked"),
+            ("Listado_completo_69-B.csv", "Art. 69-B: invoices for simulated operations (invoice mill)"),
+            ("Listado_69_B_Bis_Completo.csv", "Art. 69-B Bis: improper transfer of tax losses")]
+
+
+def mexico(sh, tmp):
+    """Mexico: companies on the SAT's published taxpayer lists (Art. 69, 69-B and 69-B Bis of the Federal Tax Code), one record
+    per company RFC (12 characters) listing every list it is on, with the status, dates and amounts given. People's RFCs
+    (13 characters, a personal ID) are left out."""
+    cos = {}
+    for fname, label in MX_LISTS:
+        a = _latest("mx_sat-files", re.escape(fname) + r"$")
+        if not a:
+            continue
+        raw = open(fetch(a["url"], tmp / ("mx_" + fname)), "rb").read()
+        try:
+            text = raw.decode("utf-8")
+        except UnicodeDecodeError:
+            text = raw.decode("latin-1")
+        lines = text.splitlines()
+        hi = next((i for i, l in enumerate(lines[:20]) if re.search(r"\bRFC\b", l, re.I)), None)
+        if hi is None:
+            continue
+        for r in csv.DictReader(lines[hi:]):
+            r = {(k or "").strip().upper(): (v or "").strip() for k, v in r.items() if k}
+            rfc = next((v for k, v in r.items() if k == "RFC"), "").upper().replace(" ", "")
+            if len(rfc) != 12:
+                continue  # companies only: 13-character RFCs belong to people
+            name = next((v for k, v in r.items() if "RAZ" in k or "NOMBRE" in k), "")
+            facts = [f"{k.capitalize()}: {v}" for k, v in r.items() if v and k not in ("RFC", "NO", "NO.", "#") and "RAZ" not in k and "NOMBRE" not in k][:8]
+            e = cos.setdefault(rfc, {"n": name, "lists": []})
+            e["n"] = e["n"] or name
+            e["lists"].append([label, " · ".join(facts)[:400]])
+    for rfc, e in cos.items():
+        labels = list(dict.fromkeys(x[0] for x in e["lists"]))
+        rid = "MX" + rfc
+        sh.company("Mexico", {"id": rid, "n": e["n"] or rfc, "t": f"RFC {rfc}", "s": "; ".join(labels)[:200], "k": "", "a": "",
+                              "x": "https://www.sat.gob.mx/minisitio/DatosAbiertos/contribuyentes_publicados.html",
+                              "src": "SAT published taxpayer lists (Federal Tax Code Art. 69, 69-B, 69-B Bis)"})
+        sh.detail("Mexico", rid, {"sx": [[l, f] for l, f in e["lists"]][:40]})
+    return len(cos)
+
+
 def ecuador(sh, tmp):
     """Ecuador's Superintendencia de Compañías: every company in its directory (RUC, type, province), with the main figures
     from its filed accounts for each year in the ranking file (revenue, assets, equity, profit, tax, employees)."""
@@ -1349,7 +1394,8 @@ def write(sh, out):
     return shards
 
 
-DT_META = {"Argentina": {"bal": {"src": "IGJ: balance sheets filed (most recent 30)", "cols": ["Balance-sheet date", "Capital reported (ARS)", "Filed"]},
+DT_META = {"Mexico": {"sx": {"src": "SAT published taxpayer lists (Federal Tax Code Art. 69, 69-B and 69-B Bis)", "cols": ["List", "Details as published"]}},
+           "Argentina": {"bal": {"src": "IGJ: balance sheets filed (most recent 30)", "cols": ["Balance-sheet date", "Capital reported (ARS)", "Filed"]},
                          "asm": {"src": "IGJ: shareholders' and partners' meetings filed (most recent 30)", "cols": ["Meeting date", "Type", "Number", "Filed"]}},
            "Brazil": {"ct": {"cur": "BRL", "src": "Federal government purchases (SEGES, Compras.gov.br), OCDS via the Open Contracting Partnership data registry, 2024 on"}},
            "Chile": {"ct": {"cur": "CLP", "src": "ChileCompra (Mercado Público) procurement data, OCDS via the Open Contracting Partnership data registry, 2025 on"}},
@@ -1410,7 +1456,7 @@ def main():
         counts["Brazil listed companies (CVM)"], counts["Brazil listed-company directors and shareholders (CVM)"] = c, p
     except Exception as e:
         errors.append(f"brazil_cvm: {e!r}"[:300])
-    for label, fn in (("Ecuador companies (Superintendencia de Compañías, with filed accounts)", ecuador), ("Uruguay state suppliers (RUPE)", uruguay),
+    for label, fn in (("Mexico companies on SAT taxpayer lists (Art. 69, 69-B)", mexico), ("Ecuador companies (Superintendencia de Compañías, with filed accounts)", ecuador), ("Uruguay state suppliers (RUPE)", uruguay),
                       ("Dominican Republic companies (DGII register, with state-supplier details)", dominican_republic)):
         try:
             counts[label] = fn(sh, tmp)
