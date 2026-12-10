@@ -25,6 +25,13 @@ def show(name, url, pat=None, raw=0):
 import urllib.parse as _up
 Q3 = "SELECT ?s ?p ?o WHERE { ?s a <http://datos.cplt.cl/ontologias/infoprobidad/AccionDerecho> . ?s ?p ?o } LIMIT 40"
 show("CL sparql accion", "https://datos.cplt.cl/sparql?format=json&query=" + _up.quote(Q3), raw=6000)
+# round 14: Paraguay DNCP supplier register (partners, representatives)
+for u in ("https://www.contrataciones.gov.py/datos/api/v3/doc/parties?ruc=80000519", "https://www.contrataciones.gov.py/datos/api/v3/doc/proveedores/80000519",
+          "https://www.contrataciones.gov.py/datos/api/v3/doc/suppliers/80000519", "https://www.contrataciones.gov.py/proveedores/80000519.html",
+          "https://www.contrataciones.gov.py/buscador/proveedores.html?q=80000519", "https://www.contrataciones.gov.py/datos/data/proveedores",
+          "https://www.contrataciones.gov.py/datos/api/v3/doc/", "https://datos.dncp.gov.py/"):
+    show("PY dncp " + u[33:90], u, raw=900)
+
 # round 13: energy, mining, trade (retry and detail)
 import urllib.request as _ur
 def show2(name, url, pat=None, raw=0, timeout=60):
