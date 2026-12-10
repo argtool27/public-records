@@ -114,9 +114,109 @@ def chile(sh, tmp):
                 r["acts"].append(f"{iso} {act}" + (f", capital {row.get('Capital')}" if row.get("Capital") else ""))
     for r in by.values():
         r.pop("_last", None)
-        r["h"] = "; ".join(sorted(r.pop("acts")))
+        r["h"] = "Acts in the Register of Companies and Partnerships: " + "; ".join(sorted(r.pop("acts")))
+    n_sii = chile_sii(by, tmp)
+    for r in by.values():
         sh.company("Chile", r)
     return len(by)
+
+
+SII_BAND = {"1": "no sales or no information"} | {str(i): "micro" for i in (2, 3, 4)} | {str(i): "small" for i in (5, 6, 7)} | {str(i): "medium" for i in (8, 9)} | {str(i): "large" for i in (10, 11, 12, 13)}
+
+
+def chile_sii(by, tmp):
+    """Chile's tax office (SII) lists of legal entities: every company with its type, start and end of activities, sales
+    band, number of employees, equity band, all registered activities, fiscal address and branches. Joined on the RUT;
+    companies not in the Register of Companies and Partnerships are added."""
+    assets = {}
+    for a in release_assets("cl_sii-files"):
+        key = re.sub(r"^\d{4}-\d{2}-\d{2}_[0-9a-f]+_", "", a["name"])
+        if key not in assets or a["name"] > assets[key]["name"]:
+            assets[key] = a
+    if "PUB_NOMBRES_PJ.zip" not in assets:
+        return 0
+    def lines(key, member=None):
+        z = zipfile.ZipFile(fetch(assets[key]["url"], tmp / ("sii_" + key)))
+        name = member or next(n for n in z.namelist() if not n.startswith("CODIGO"))
+        with z.open(name) as fh:
+            rd = io.TextIOWrapper(fh, encoding="utf-8", errors="replace", newline="")
+            head = rd.readline().rstrip("\r\n").split("\t")
+            for line in rd:
+                yield dict(zip(head, line.rstrip("\r\n").split("\t")))
+    ruts = {}
+    z = zipfile.ZipFile(fetch(assets["PUB_NOMBRES_PJ.zip"]["url"], tmp / "sii_nombres.zip"))
+    sub = {}
+    with z.open("CODIGO_TIPO_SUBTIPO_.txt") as fh:
+        for line in io.TextIOWrapper(fh, encoding="utf-8", errors="replace"):
+            f = line.rstrip("\r\n").split("\t")
+            if len(f) >= 3 and f[0].isdigit():
+                sub[f[0]] = f"{f[1].capitalize()} ({f[2].lower()})"
+    for r in lines("PUB_NOMBRES_PJ.zip", "PUB_NOMBRES_PJ.txt"):
+        rut, dv = r.get("RUT", ""), r.get("DV", "")
+        if not rut or "PRUEBA" in (r.get("RAZON_SOCIAL") or ""):
+            continue
+        key = f"{rut}-{dv}"
+        e = by.get(key)
+        if not e:
+            e = by[key] = {"id": "CL" + key, "n": (r.get("RAZON_SOCIAL") or "").strip(), "t": key, "s": "", "k": "", "a": "", "f": "", "h": "",
+                           "x": "https://zeus.sii.cl/cvc/stc/stc.html"}
+        e["k"] = sub.get(r.get("COD_SUBTIPO", ""), e["k"])
+        if r.get("FECHA_TG_VIG"):
+            e["s"] = f"Ceased activities {r['FECHA_TG_VIG']}"
+        e["src"] = "SII (Chilean tax office) lists of legal entities" + ("; Register of Companies and Partnerships" if e.get("h") else "")
+        ruts[rut] = key
+    # latest year: size, employees, equity band, main activity, location
+    years = sorted(k for k in assets if re.match(r"PUB_EMPRESAS_PJ_\d{4}\.zip$", k))
+    if years:
+        for r in lines(years[-1]):
+            key = ruts.get(r.get("RUT", ""))
+            if not key:
+                continue
+            e = by[key]
+            band = SII_BAND.get(r.get("Tramo según ventas", ""), "")
+            extra = [f"{r.get('Año comercial', '')}: sales band {r.get('Tramo según ventas', '')} ({band})" if band else "",
+                     f"{r['Número de trabajadores dependie']} employees" if r.get("Número de trabajadores dependie") else "",
+                     f"equity band {r['Tramo capital propio positivo']}" if r.get("Tramo capital propio positivo") else "",
+                     f"negative equity band {r['Tramo capital propio negativo']}" if r.get("Tramo capital propio negativo") else "",
+                     f"tax regime {r['OTROS_REGIMENES']}" if r.get("OTROS_REGIMENES") else ""]
+            e["s"] = " · ".join(x for x in [e["s"], *extra] if x)
+            if not e.get("f") and r.get("Fecha primera inscripción de ac"):
+                e["f"] = r["Fecha primera inscripción de ac"]
+            loc = ", ".join(x.title() for x in [r.get("Comuna", ""), r.get("Región", "")] if x)
+            if loc and not e["a"]:
+                e["a"] = loc
+            e["_sector"] = " / ".join(x.capitalize() for x in [r.get("Rubro económico", ""), r.get("Subrubro económico", "")] if x)
+    if "PUB_NOM_ACTECOS.zip" in assets:
+        for r in lines("PUB_NOM_ACTECOS.zip"):
+            key = ruts.get(r.get("RUT", ""))
+            if key:
+                e = by[key]
+                a = e.setdefault("_act", [])
+                if len(a) < 15:
+                    a.append(f"{(r.get('DESC. ACTIVIDAD ECONOMICA') or '').capitalize()} ({r.get('CODIGO ACTIVIDAD', '')}, since {r.get('FECHA', '')})")
+    if "PUB_NOM_DIRECCIONES.zip" in assets:
+        for member in ("PUB_NOM_DOMICILIO.txt", "PUB_NOM_SUCURSAL.txt"):
+            for r in lines("PUB_NOM_DIRECCIONES.zip", member):
+                key = ruts.get(r.get("RUT", ""))
+                if not key or r.get("VIGENCIA") != "S":
+                    continue
+                e = by[key]
+                ad = ", ".join(x.strip().title() for x in [" ".join(x for x in [r.get("CALLE", ""), r.get("NUMERO", ""), r.get("BLOQUE", ""), r.get("DEPARTAMENTO", "")] if x),
+                                                            r.get("VILLA_POBLACION", ""), r.get("CIUDAD", ""), r.get("COMUNA", ""), r.get("REGION", "")] if x and x.strip())
+                if member.endswith("DOMICILIO.txt"):
+                    e["a"] = f"Fiscal address: {ad}"
+                else:
+                    b = e.setdefault("_br", [])
+                    if len(b) < 10:
+                        b.append(ad)
+    for key in ruts.values():
+        e = by[key]
+        parts = [e.get("h", ""), f"Sector: {e.pop('_sector')}" if e.get("_sector") else "",
+                 "Registered activities: " + "; ".join(e.pop("_act")) if e.get("_act") else "",
+                 "Branches: " + "; ".join(e.pop("_br")) if e.get("_br") else ""]
+        e.pop("_sector", None); e.pop("_act", None); e.pop("_br", None)
+        e["h"] = " · ".join(x for x in parts if x)
+    return len(ruts)
 
 
 def colombia(sh, tmp):
@@ -404,7 +504,7 @@ def main():
         counts["Argentina companies (IGJ register)"], counts["Argentina officers and partners (IGJ)"] = c, p
     except Exception as e:
         errors.append(f"argentina: {e!r}"[:300])
-    for label, fn in (("Argentina companies (AFIP tax register)", argentina_afip), ("Chile companies (Register of Companies and Partnerships)", chile),
+    for label, fn in (("Argentina companies (AFIP tax register)", argentina_afip), ("Chile companies (SII and Register of Companies and Partnerships)", chile),
                       ("Colombia companies (chambers of commerce, RUES)", colombia), ("Paraguay companies (DNIT taxpayer register)", paraguay)):
         try:
             counts[label] = fn(sh, tmp)
