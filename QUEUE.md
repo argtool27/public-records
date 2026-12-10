@@ -87,6 +87,15 @@ In order. Every item is official public data that links to a company or a person
     El Peruano, Colombia Diario Oficial, Chile Diario Oficial including company extracts, Ecuador Registro Oficial).
 11. Nonprofit and foundation registers; public-sector payrolls where published by name.
 
+## Energy, mining, metals, commodities, trade and shipping (every country; 'Energy, mining and trade' on each country page)
+1. Mining rights and holders: Brazil ANM SIGMINE, Peru INGEMMET, Chile Sernageomin, Colombia ANM titles, Ecuador ARCOM, Mexico concessions.
+2. Royalties and production by company: Brazil CFEM, Peru MINEM, Colombia ANM royalties, Chile Cochilco.
+3. Oil and gas production by operator/field/well: Argentina Energy Secretariat (by well), Brazil ANP, Colombia ANH, Mexico CNH;
+   contracts and rounds: ANP, ANH, Perupetro, CNH, Staatsolie; Brazil fuel import/distribution authorisations; ANEEL and CNE generation.
+4. EITI company payments: Colombia, Peru, Argentina, Ecuador, Guyana, Suriname, Trinidad and Tobago, Dominican Republic.
+5. Customs declarations naming companies: Ecuador SENAE, Peru SUNAT exporters, Paraguay, Chile (check); Brazil exporting-company lists.
+6. Ports and shipping: Brazil ANTAQ, Chile DIRECTEMAR, Peru APN, Panama Canal statistics; vessel registers.
+
 ## Caribbean (in the Mexico, Central America and Caribbean app)
 - Dominican Republic: DGII full RNC list (bulk download), DGII list of debtors with final debts, DGCP procurement
   suppliers and contracts, Tribunal Constitucional and Supreme Court judgments.

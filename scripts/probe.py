@@ -25,6 +25,22 @@ def show(name, url, pat=None, raw=0):
 import urllib.parse as _up
 Q3 = "SELECT ?s ?p ?o WHERE { ?s a <http://datos.cplt.cl/ontologias/infoprobidad/AccionDerecho> . ?s ?p ?o } LIMIT 40"
 show("CL sparql accion", "https://datos.cplt.cl/sparql?format=json&query=" + _up.quote(Q3), raw=6000)
+# round 12: energy, mining, trade
+show("BR anm sigmine", "https://app.anm.gov.br/dadosabertos/SIGMINE/PROCESSOS_MINERARIOS/", r'href="([^"]+\.(?:zip|csv))"')
+show("BR anm cfem", "https://app.anm.gov.br/dadosabertos/ARRECADACAO/", r'href="([^"]+\.(?:zip|csv))"')
+show("BR anp dados", "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos", r'href="([^"]*(?:producao|contrato|poco|distribui)[^"]*)"')
+show("AR energia produccion", "http://datos.energia.gob.ar/dataset/produccion-de-petroleo-y-gas-por-pozo", r'href="([^"]+\.(?:csv|zip))"')
+show("AR datos energia ckan", "http://datos.energia.gob.ar/api/3/action/package_search?q=produccion+pozo&rows=10", r'"url": ?"([^"]+\.csv)"')
+show("CO anm titulos", "https://www.datos.gov.co/api/catalog/v1?limit=10&q=titulos+mineros", r'"name":"([^"]+)","id":"([^"]+)"')
+show("CO anh", "https://www.datos.gov.co/api/catalog/v1?limit=10&q=ANH+produccion", r'"name":"([^"]+)","id":"([^"]+)"')
+show("PE ingemmet", "https://www.ingemmet.gob.pe/", r'href="([^"]*(?:catastro|datos|descarga)[^"]*)"')
+show("EC senae", "https://www.aduana.gob.ec/", r'href="([^"]*(?:datos|estad|abiertos)[^"]*)"')
+show("EC datos abiertos", "https://www.datosabiertos.gob.ec/api/3/action/package_search?q=exportaciones&rows=10", r'"url": ?"([^"]+)"')
+show("CL aduana datos", "https://datos.gob.cl/api/3/action/package_search?q=aduana+exportaciones&rows=10", r'"url": ?"([^"]+\.(?:csv|zip|xlsx))"')
+show("PY aduana", "https://www.aduana.gov.py/", r'href="([^"]*(?:datos|abiertos|estad)[^"]*)"')
+show("BR antaq", "https://web3.antaq.gov.br/ea/sense/download.html", r'href="([^"]+\.(?:zip|txt))"')
+show("EITI api", "https://eiti.org/api/v2.0/summary_data?page=1", raw=400)
+
 # round 10: ECSC judgment detail (PDF link)
 show("ECSC detail", "https://api.eccourts.org/v1/judgments/the-king-v-ransom-frederick", r'(https?://[^"\\s]+\.pdf)', raw=1500)
 show("ECSC detail2", "https://api.eccourts.org/v1/judgments/86110", raw=800)
