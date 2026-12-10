@@ -28,6 +28,7 @@ jobs:
           - { id: cl_sii, cmd: "python3 files_from_pages.py cl_sii" }
           - { id: ec_supercias, cmd: "python3 files_from_pages.py ec_supercias" }
           - { id: uy_rupe, cmd: "python3 files_from_pages.py uy_rupe" }
+          - { id: icij_offshore, cmd: "python3 files_from_pages.py icij_offshore" }
     steps:
       - uses: actions/checkout@v4
       - name: Collect ${{ matrix.source.id }}

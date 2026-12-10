@@ -26,6 +26,8 @@ SOURCES = {
     "ec_supercias": {"title": "Ecuador: Superintendencia de Compañías company directory and rankings",
                      "direct": [f"https://appscvsmovil.supercias.gob.ec/ranking/recursos/{n}" for n in ("bi_compania.csv", "bi_ranking.csv", "bi_ciiu.csv", "bi_segmento.csv", "indicadores_sector.csv")],
                      "pages": ["https://appscvsmovil.supercias.gob.ec/ranking/reporte.html"]},
+    "icij_offshore": {"title": "ICIJ Offshore Leaks database (Panama, Pandora, Paradise Papers and others; published by ICIJ under ODbL)",
+                      "direct": ["https://offshoreleaks-data.icij.org/offshoreleaks/csv/full-oldb.LATEST.zip"], "pages": []},
     "uy_rupe": {"title": "Uruguay: RUPE register of state suppliers (monthly extracts)",
                 "pages": ["https://catalogodatos.gub.uy/dataset/26f9e1b9-1bef-4900-8815-3003c7d62367"], "ext": r"rupe-[a-z]+-\d{4}\.csv$"},
     "cl_res": {"title": "Chile: Register of Companies and Partnerships (constitutions under Law 20.659)",
