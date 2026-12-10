@@ -263,8 +263,97 @@ def colombia(sh, tmp):
     return n
 
 
+PY_DNCP = "https://www.contrataciones.gov.py/buscador/proveedores.html"
+
+
+def paraguay_dncp(tmp):
+    """Paraguay: suppliers in DNCP procurement data (OCDS, via the Open Contracting Partnership registry): legal type, address,
+    sectors, the contact names each supplier gave (for companies usually owners, directors or representatives) and awards.
+    Emails and phone numbers are not kept."""
+    sup = {}
+    for a in sorted((x for x in release_assets("py_ocds-files") if x["name"].endswith(".jsonl.gz")), key=lambda x: x["name"]):
+        try:
+            fh = gzip.open(fetch(a["url"], tmp / "py_ocds.jsonl.gz"), "rt", encoding="utf-8", errors="replace")
+            for line in fh:
+                try:
+                    d = json.loads(line)
+                except ValueError:
+                    continue
+                won = {}
+                for aw in d.get("awards") or []:
+                    if (aw.get("status") or "active") not in ("active", "pending"):
+                        continue
+                    v = (aw.get("value") or {}).get("amount") or 0
+                    for s_ in aw.get("suppliers") or []:
+                        won.setdefault(s_.get("id"), []).append(v)
+                for pt in d.get("parties") or []:
+                    roles = set(pt.get("roles") or [])
+                    if not roles & {"supplier", "tenderer", "payee", "notifiedSupplier", "candidate", "subcontractor"}:
+                        continue
+                    ide = pt.get("identifier") or {}
+                    if ide.get("scheme") != "PY-RUC" or not ide.get("id"):
+                        continue
+                    ruc = ide["id"].split("-")[0].strip()
+                    e = sup.setdefault(ruc, {"n": "", "dv": "", "type": "", "addr": "", "loc": "", "cats": set(), "contacts": set(), "awards": 0, "amount": 0.0, "tenders": set()})
+                    e["n"] = (ide.get("legalName") or pt.get("name") or e["n"]).strip()
+                    e["dv"] = ide["id"].split("-")[1] if "-" in ide["id"] else e["dv"]
+                    det = pt.get("details") or {}
+                    e["type"] = det.get("legalEntityTypeDetail") or e["type"]
+                    for c in det.get("categories") or []:
+                        if len(e["cats"]) < 8 and c.get("name"):
+                            e["cats"].add(c["name"].strip())
+                    ad = pt.get("address") or {}
+                    loc = ", ".join(x for x in [(ad.get("locality") or "").strip().title(), (ad.get("region") or "").strip()] if x)
+                    if loc:
+                        e["loc"] = loc
+                        e["addr"] = ", ".join(x for x in [(ad.get("streetAddress") or "").strip(), loc] if x)
+                    cn = ((pt.get("contactPoint") or {}).get("name") or "").strip()
+                    if cn and len(e["contacts"]) < 40:
+                        for nm in re.split(r"\s*-\s+|\s+-\s*|\s*,\s+|;|/|\s+[yY]\s+(?=[A-ZÁÉÍÓÚÑ]{2,}\s)", cn):
+                            nm = re.sub(r"^(SR\.?|SRA\.?|LIC\.?|ING\.?|ABOG\.?|DR\.?|DRA\.?|ARQ\.?)\s+", "", nm.strip(" .,"), flags=re.I).strip()
+                            nm = re.sub(r"\s+", " ", nm)
+                            if len(nm) > 5 and len(nm.split()) >= 2 and not re.search(r"\d|@", nm):
+                                e["contacts"].add(nm.upper())
+                    if d.get("ocid"):
+                        if len(e["tenders"]) < 100000:
+                            e["tenders"].add(d["ocid"])
+                    for v in won.get(pt.get("id"), []):
+                        e["awards"] += 1
+                        try:
+                            e["amount"] += float(v)
+                        except (TypeError, ValueError):
+                            pass
+        except Exception as ex:
+            print("py_ocds", a["name"], ex)
+    return sup
+
+
+def _py_hint(e):
+    bits = []
+    if e["type"]:
+        bits.append(f"DNCP supplier type: {e['type']}")
+    if e["awards"]:
+        bits.append(f"{e['awards']} contract awards in DNCP data (2025–26)" + (", about Gs. " + f"{e['amount']:,.0f}".replace(",", ".") if e["amount"] else ""))
+    elif e["tenders"]:
+        bits.append(f"Took part in {len(e['tenders'])} DNCP procurement processes (2025–26)")
+    if e["cats"]:
+        bits.append("Sectors: " + "; ".join(sorted(e["cats"])))
+    return " · ".join(bits)
+
+
 def paraguay(sh, tmp):
-    """Paraguay's taxpayer register (RUC), published in ten files by the last digit; legal entities have RUCs starting 80."""
+    """Paraguay's taxpayer register (RUC), published in ten files by the last digit; legal entities have RUCs starting 80.
+    Merged with DNCP procurement suppliers: contact names (people searchable), awards; individual suppliers are added too."""
+    try:
+        dncp = paraguay_dncp(tmp)
+    except Exception as ex:
+        print("dncp", ex); dncp = {}
+    seen = set()
+    def add_people(ruc, e, cname):
+        for nm in sorted(e["contacts"]):
+            if nm != cname.upper():
+                sh.person("Paraguay", {"n": nm, "r": "Contact person named in the DNCP supplier register (often an owner, director or representative)",
+                                       "co": cname, "t": f"RUC {ruc}-{e['dv']}" if e["dv"] else f"RUC {ruc}", "x": PY_DNCP})
     latest = {}
     for a in sorted(release_assets("py_ruc-files"), key=lambda x: x["name"]):
         m = re.search(r"ruc(\d)\.zip$", a["name"])
@@ -284,10 +373,31 @@ def paraguay(sh, tmp):
                         if len(f) < 3 or not f[0].startswith("80") or len(f[0].strip()) != 8:  # legal entities: 8-digit RUCs from 80000000; shorter ones are individuals' ID numbers
                             continue
                         ruc, name, dv = f[0].strip(), f[1].strip(), f[2].strip()
-                        sh.company("Paraguay", {"id": "PY" + ruc, "n": name, "t": f"RUC {ruc}-{dv}", "s": (f[4].strip().capitalize() if len(f) > 4 else ""),
-                                                "k": "", "a": "", "x": "https://www.dnit.gov.py/web/portal-institucional/listado-de-ruc-con-sus-equivalencias"})
+                        rec = {"id": "PY" + ruc, "n": name, "t": f"RUC {ruc}-{dv}", "s": (f[4].strip().capitalize() if len(f) > 4 else ""),
+                               "k": "", "a": "", "x": "https://www.dnit.gov.py/web/portal-institucional/listado-de-ruc-con-sus-equivalencias", "e": "Company or organisation"}
+                        e = dncp.get(ruc)
+                        if e and ruc not in seen:
+                            rec["a"] = e["addr"]; rec["h"] = _py_hint(e); rec["k"] = e["type"]
+                            if e["contacts"]:
+                                rec["o"] = "; ".join(f"{c} (contact person, DNCP)" for c in sorted(e["contacts"]))
+                            rec["src"] = "DNIT taxpayer register; DNCP procurement suppliers (OCDS)"
+                            add_people(ruc, e, name)
+                        seen.add(ruc)
+                        sh.company("Paraguay", rec)
                         n += 1
             break
+    for ruc, e in dncp.items():  # suppliers not in the RUC extract: sole traders (individuals) and any companies missing from it
+        if ruc in seen or not e["n"]:
+            continue
+        indiv = ruc[:2] != "80" or "física" in e["type"].lower() or "fisica" in e["type"].lower()
+        rec = {"id": "PY" + ruc, "n": e["n"], "t": f"RUC {ruc}-{e['dv']}" if e["dv"] else f"RUC {ruc}", "s": "State supplier (DNCP)", "k": e["type"],
+               "a": e["loc"] if indiv else e["addr"], "x": PY_DNCP, "h": _py_hint(e), "src": "DNCP procurement suppliers (OCDS)",
+               "e": "Individual (sole trader)" if indiv else "Company or organisation"}
+        if not indiv and e["contacts"]:
+            rec["o"] = "; ".join(f"{c} (contact person, DNCP)" for c in sorted(e["contacts"]))
+            add_people(ruc, e, e["n"])
+        sh.company("Paraguay", rec)
+        n += 1
     return n
 
 
@@ -797,7 +907,7 @@ def main():
     except Exception as e:
         errors.append(f"argentina: {e!r}"[:300])
     for label, fn in (("Argentina companies (AFIP tax register)", argentina_afip), ("Chile companies (SII and Register of Companies and Partnerships)", chile),
-                      ("Colombia companies (chambers of commerce, RUES)", colombia), ("Paraguay companies (DNIT taxpayer register)", paraguay)):
+                      ("Colombia companies (chambers of commerce, RUES)", colombia), ("Paraguay companies (DNIT taxpayer register and DNCP state suppliers)", paraguay)):
         try:
             counts[label] = fn(sh, tmp)
         except Exception as e:
