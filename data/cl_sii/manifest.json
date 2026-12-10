@@ -2,7 +2,7 @@
  "errors": [],
  "files": {
   "https://www.sii.cl/estadisticas/nominas/PUB_EMPRESAS_PJ_2005_A_2009.zip": {
-   "last_checked": "2026-12-09T19:57:58+00:00",
+   "last_checked": "2026-12-10T16:28:16+00:00",
    "versions": [
     {
      "asset": "2026-12-09_e7d419bad8_PUB_EMPRESAS_PJ_2005_A_2009.zip",
@@ -14,7 +14,7 @@
    ]
   },
   "https://www.sii.cl/estadisticas/nominas/PUB_EMPRESAS_PJ_2010_A_2014.zip": {
-   "last_checked": "2026-12-09T19:57:41+00:00",
+   "last_checked": "2026-12-10T16:27:53+00:00",
    "versions": [
     {
      "asset": "2026-12-09_d74e5fecf7_PUB_EMPRESAS_PJ_2010_A_2014.zip",
@@ -26,7 +26,7 @@
    ]
   },
   "https://www.sii.cl/estadisticas/nominas/PUB_EMPRESAS_PJ_2015_A_2019.zip": {
-   "last_checked": "2026-12-09T19:57:19+00:00",
+   "last_checked": "2026-12-10T16:27:29+00:00",
    "versions": [
     {
      "asset": "2026-12-09_864e310000_PUB_EMPRESAS_PJ_2015_A_2019.zip",
@@ -38,7 +38,7 @@
    ]
   },
   "https://www.sii.cl/estadisticas/nominas/PUB_EMPRESAS_PJ_2020_A_2024.zip": {
-   "last_checked": "2026-12-09T19:56:53+00:00",
+   "last_checked": "2026-12-10T16:25:53+00:00",
    "versions": [
     {
      "asset": "2026-12-09_8ff2fa79af_PUB_EMPRESAS_PJ_2020_A_2024.zip",
@@ -50,7 +50,7 @@
    ]
   },
   "https://www.sii.cl/estadisticas/nominas/PUB_EMPRESAS_PJ_2025.zip": {
-   "last_checked": "2026-12-09T19:56:10+00:00",
+   "last_checked": "2026-12-10T16:25:14+00:00",
    "versions": [
     {
      "asset": "2026-12-09_4804948495_PUB_EMPRESAS_PJ_2025.zip",
@@ -62,7 +62,7 @@
    ]
   },
   "https://www.sii.cl/estadisticas/nominas/PUB_NOMBRES_PJ.zip": {
-   "last_checked": "2026-12-09T19:55:53+00:00",
+   "last_checked": "2026-12-10T16:24:53+00:00",
    "versions": [
     {
      "asset": "2026-12-09_e616113fc3_PUB_NOMBRES_PJ.zip",
@@ -74,7 +74,7 @@
    ]
   },
   "https://www.sii.cl/estadisticas/nominas/PUB_NOM_ACTECOS.zip": {
-   "last_checked": "2026-12-09T19:55:18+00:00",
+   "last_checked": "2026-12-10T16:24:03+00:00",
    "versions": [
     {
      "asset": "2026-12-09_6ead55ed10_PUB_NOM_ACTECOS.zip",
@@ -86,7 +86,7 @@
    ]
   },
   "https://www.sii.cl/estadisticas/nominas/PUB_NOM_DIRECCIONES.zip": {
-   "last_checked": "2026-12-09T19:55:39+00:00",
+   "last_checked": "2026-12-10T16:24:30+00:00",
    "versions": [
     {
      "asset": "2026-12-09_fe1a409e33_PUB_NOM_DIRECCIONES.zip",
@@ -98,7 +98,7 @@
    ]
   },
   "https://www.sii.cl/sobre_el_sii/empresas/EMPRESAS.zip": {
-   "last_checked": "2026-12-09T19:58:53+00:00",
+   "last_checked": "2026-12-10T16:29:27+00:00",
    "versions": [
     {
      "asset": "2026-12-09_99e8193ee8_EMPRESAS.zip",
@@ -110,7 +110,7 @@
    ]
   }
  },
- "last_run": "2026-12-10T14:44:16+00:00",
+ "last_run": "2026-12-10T16:29:27+00:00",
  "links_seen": [
   "https://www.sii.cl/estadisticas/nominas/PUB_NOM_ACTECOS.zip",
   "https://www.sii.cl/estadisticas/nominas/PUB_NOM_DIRECCIONES.zip",
