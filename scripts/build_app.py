@@ -316,9 +316,10 @@ def cb_ecsc(o):
             terr = next((t for t in terms if any(t.lower().startswith(x.lower()[:8]) for x in TERRITORIES)), "")
             court = next((t for t in terms if "Court" in t or "Judgments" in t), "")
             text = "\n".join(x for x in [r["title"], r.get("excerpt", ""), ("Territory: " + terr) if terr else "", ("Court: " + court) if court else "",
-                                         ("Tags: " + ", ".join(terms)) if terms else ""] if x)
+                                         ("Tags: " + ", ".join(terms)) if terms else "", ("Judgment PDF: " + " ".join(r["pdfs"])) if r.get("pdfs") else "",
+                                         r.get("text", "")] if x)
             doc = {"src": "Caribbean: Eastern Caribbean Supreme Court judgments", "org": terr or "Eastern Caribbean", "kind": court or "Judgment",
-                   "date": r.get("date", ""), "title": r["title"], "url": r.get("url"), "lead": (r.get("excerpt") or "")[:400]}
+                   "date": r.get("date", ""), "title": r["title"], "url": (r.get("pdfs") or [None])[0] or r.get("url"), "lead": (r.get("excerpt") or "")[:400]}
             o.add("cb_ecsc", doc, text)
 
 

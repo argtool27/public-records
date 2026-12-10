@@ -12,7 +12,11 @@ from common import DATA, Stop, get, load, now, save, store_release
 
 SID, TITLE = "ecsc", "Eastern Caribbean Supreme Court judgments (incl. BVI Commercial Court)"
 API = "https://api.eccourts.org/v1/judgments/list?page={}"
-LINK = "https://www.eccourts.org/judgment/{}"
+LINK = "https://judgments.eccourts.org/{}/"
+DETAIL = "https://api.eccourts.org/v1/judgments/{}"
+import html as _h
+import re
+import time
 
 
 def slim(r):
@@ -54,7 +58,32 @@ def main():
     with gzip.open(path, "wt", encoding="utf-8") as fh:
         for r in sorted(have.values(), key=lambda x: x["date"], reverse=True):
             fh.write(json.dumps(r, ensure_ascii=False) + "\n")
-    man.update({"judgments": len(have), "updated": now()})
+    # details: the judgment's full text (first part kept for search) and any PDF attached to it, a batch per run
+    budget = 0
+    for r in sorted(have.values(), key=lambda x: x["date"], reverse=True):
+        if r.get("detail") or budget >= 600:
+            continue
+        try:
+            d = json.loads(get(DETAIL.format(r["slug"]), timeout=60) or "{}")
+        except Stop:
+            break
+        except Exception as e:
+            r["detail"] = "error"; continue
+        body = (d.get("content") or {}).get("rendered", "")
+        pdfs = list(dict.fromkeys(re.findall(r'https?://[^"\'\s<>]+\.pdf', json.dumps(d))))
+        text = _h.unescape(re.sub(r"<[^>]+>", " ", body))
+        r["text"] = re.sub(r"\s+", " ", text).strip()[:6000]
+        r["pdfs"] = pdfs[:5]
+        if d.get("link"):
+            r["url"] = d["link"]
+        r["detail"] = now()[:10]
+        budget += 1
+        time.sleep(0.3)
+    man.update({"judgments": len(have), "with_text": sum(1 for x in have.values() if x.get("text")), "updated": now()})
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with gzip.open(path, "wt", encoding="utf-8") as fh:
+        for r in sorted(have.values(), key=lambda x: x["date"], reverse=True):
+            fh.write(json.dumps(r, ensure_ascii=False) + "\n")
     save(f"{SID}/manifest.json", man)
     print(f"ecsc: {len(have)} judgments ({new} new), next back page {man.get('back_page')}")
 
