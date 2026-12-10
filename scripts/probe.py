@@ -22,12 +22,14 @@ def show(name, url, pat=None, raw=0):
 
 
 
-# round 8: Chile InfoProbidad open data, CMF entity pages
-show("CL cplt csv", "http://datos.cplt.cl/catalogos/infoprobidad/csvdeclaraciones", raw=600)
-show("CL cplt catalog", "http://datos.cplt.cl/catalogos/infoprobidad", r'href="([^"]*)"')
-show("CL infoprobidad datos", "https://www.infoprobidad.cl/DatosAbiertos/DatosAbiertos", r'href="([^"]*(?:csv|json|zip|sparql|Descarga|descarga)[^"]*)"')
-show("CL cmf emisores", "https://www.cmfchile.cl/institucional/mercados/consulta.php?mercado=V&Estado=VI&entidad=RVEMI", r'href="([^"]*entidad\.php[^"]*)"')
-show("CL cmf entity directors", "https://www.cmfchile.cl/institucional/mercados/entidad.php?mercado=V&rut=90310000&grupo=&tipoentidad=RVEMI&row=AAAwy2ACTAAABy2AAC&vig=VI&control=svs&pestania=2", raw=3000)
+# round 9: InfoProbidad holdings
+import urllib.parse as _up
+for c in ("csvacciones", "csvderechosacciones", "csvaccionesderechos", "csvsociedades", "csvparticipaciones", "csvbienes", "csvvalores"):
+    show("CL cplt " + c, "http://datos.cplt.cl/catalogos/infoprobidad/" + c, raw=500)
+Q = "SELECT DISTINCT ?c (COUNT(?s) AS ?n) WHERE {?s a ?c} GROUP BY ?c ORDER BY DESC(?n) LIMIT 60"
+show("CL sparql classes", "https://datos.cplt.cl/sparql?format=json&query=" + _up.quote(Q), r'"value": ?"([^"]+)"')
+Q2 = "SELECT DISTINCT ?p WHERE {?s ?p ?o . FILTER(CONTAINS(LCASE(STR(?p)), 'accion') || CONTAINS(LCASE(STR(?p)), 'sociedad') || CONTAINS(LCASE(STR(?p)), 'derecho'))} LIMIT 80"
+show("CL sparql props", "https://datos.cplt.cl/sparql?format=json&query=" + _up.quote(Q2), r'"value": ?"([^"]+)"')
 
 CK = "https://catalogodatos.gub.uy/api/3/action/package_search?rows=20&q="
 for q in ("rupe", "empresas", "sociedades", "personas juridicas", "contribuyentes", "beneficiarios"):
