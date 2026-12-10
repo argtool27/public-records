@@ -25,7 +25,14 @@ person to companies), searchable in the app and summarisable.
 8. Ecuador: Supercias directory, shareholders and rankings where reachable.
 9. Panama: company formations and changes from the Gaceta Oficial; PanamaCompra.
 10. Guyana and Suriname: gazette company notices, regulator licence holders, EITI beneficial owners, court rulings.
-11. Cross-source name matching: one company or person shown once, with every record that names them.
+11. Costa Rica: SICOP procurement suppliers; Hacienda taxpayer status by ID for companies already known; La Gaceta and
+    Boletín Judicial notices (formations, appointments, edicts).
+12. Guatemala: Guatecompras supplier register (NIT, names, representatives where published); Diario de Centro América
+    notices; Registro Mercantil only if it publishes data openly.
+13. Ecuador: Supercias company directory (bulk); Uruguay: RUPE state-supplier register and IMPO gazette; Honduras:
+    ONCAE suppliers and La Gaceta; Panama: PanamaCompra suppliers and Gaceta Oficial company notices; Mexico: DENUE
+    (legal names of every business), CompraNet suppliers, PSM notices; Venezuela and Nicaragua: gazette notices only.
+14. Cross-source name matching: one company or person shown once, with every record that names them.
 
 ## Legal records (as comprehensive as possible, every country; shown in each company's and person's profile)
 Matched by tax ID where the source has one, otherwise by exact name with the match shown as "name match".
