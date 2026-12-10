@@ -1,0 +1,20 @@
+name: Probe URLs (manual)
+on:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: "Space-separated URLs to check (HEAD, then first bytes)"
+        required: true
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check each URL
+        env:
+          URLS: ${{ inputs.urls }}
+        run: |
+          for u in $URLS; do
+            echo "=== $u"
+            curl -sSL -o /dev/null -w "status %{http_code} size %{size_download} type %{content_type} final %{url_effective}\n" --max-time 60 -r 0-2000 "$u" || echo "failed"
+          done
