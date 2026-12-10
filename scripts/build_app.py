@@ -298,13 +298,37 @@ def ve_armando(o):
             o.add("ve_armando", doc, text, always=True)  # small index: kept whole, all years
 
 
+TERRITORIES = ("British Virgin Islands", "Virgin Islands", "Anguilla", "Antigua and Barbuda", "Commonwealth of Dominica", "Dominica", "Grenada",
+               "Montserrat", "Saint Christopher and Nevis", "St Christopher and Nevis", "St. Kitts and Nevis", "Saint Lucia", "St Lucia",
+               "Saint Vincent and the Grenadines", "St Vincent and the Grenadines")
+
+
+def cb_ecsc(o):
+    """Eastern Caribbean Supreme Court judgments (BVI incl. the Commercial Court, Anguilla, Antigua, Dominica, Grenada,
+    Montserrat, St Kitts and Nevis, St Lucia, St Vincent): title, claim number, judge, date, court, territory."""
+    path = DATA / "ecsc" / "judgments.jsonl.gz"
+    if not path.exists():
+        return
+    with gzip.open(path, "rt", encoding="utf-8") as fh:
+        for line in fh:
+            r = json.loads(line)
+            terms = [t for t in r.get("terms", []) if t and not t.isdigit() and t not in ("Years", "Judgments")]
+            terr = next((t for t in terms if any(t.lower().startswith(x.lower()[:8]) for x in TERRITORIES)), "")
+            court = next((t for t in terms if "Court" in t or "Judgments" in t), "")
+            text = "\n".join(x for x in [r["title"], r.get("excerpt", ""), ("Territory: " + terr) if terr else "", ("Court: " + court) if court else "",
+                                         ("Tags: " + ", ".join(terms)) if terms else ""] if x)
+            doc = {"src": "Caribbean: Eastern Caribbean Supreme Court judgments", "org": terr or "Eastern Caribbean", "kind": court or "Judgment",
+                   "date": r.get("date", ""), "title": r["title"], "url": r.get("url"), "lead": (r.get("excerpt") or "")[:400]}
+            o.add("cb_ecsc", doc, text)
+
+
 def main():
     out = pathlib.Path(sys.argv[1])
     tmp = pathlib.Path("/tmp/buildsrc")
     tmp.mkdir(parents=True, exist_ok=True)
     o = Out()
     errors = []
-    for fn in [lambda: mx_dof(o), lambda: cl_infolobby(o, tmp), lambda: br_eagendas(o, tmp), lambda: br_congress(o), lambda: gy_petroleum(o, tmp), lambda: co_secop(o, tmp), lambda: ve_armando(o)]:
+    for fn in [lambda: mx_dof(o), lambda: cl_infolobby(o, tmp), lambda: br_eagendas(o, tmp), lambda: br_congress(o), lambda: gy_petroleum(o, tmp), lambda: co_secop(o, tmp), lambda: ve_armando(o), lambda: cb_ecsc(o)]:
         try:
             fn()
         except Exception as e:
