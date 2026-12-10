@@ -14,16 +14,19 @@ from common import Stop, get, load, now, save, store_release
 
 SID, DS, TITLE = "co_rues", "c82u-588k", "Colombia: company register (RUES, chambers of commerce)"
 PAGE = 50000
-COLS = ["camara_comercio", "matricula", "razon_social", "clase_identificacion", "numero_identificacion", "digito_verificacion",
-        "fecha_matricula", "ultimo_ano_renovado", "fecha_cancelacion", "tipo_sociedad", "organizacion_juridica",
-        "categoria_matricula", "estado_matricula", "cod_ciiu_act_econ_pri", "fecha_actualizacion"]
+COLS = ["codigo_camara", "camara_comercio", "matricula", "inscripcion_proponente", "razon_social", "sigla", "clase_identificacion",
+        "numero_identificacion", "nit", "digito_verificacion", "cod_ciiu_act_econ_pri", "cod_ciiu_act_econ_sec", "ciiu3", "ciiu4",
+        "fecha_matricula", "fecha_renovacion", "ultimo_ano_renovado", "fecha_vigencia", "fecha_cancelacion", "tipo_sociedad",
+        "organizacion_juridica", "categoria_matricula", "estado_matricula", "clase_identificacion_rl",
+        "num_identificacion_representante_legal", "representante_legal", "fecha_actualizacion"]
+VERSION = 2  # all register fields, including the legal representative
 
 
 def main():
     man = load(f"{SID}/manifest.json", {"source": TITLE, "dataset": DS, "runs": []})
     st = man.get("partial") or {"offset": 0, "file": f"/tmp/{SID}_{now()[:10]}.csv.gz", "rows": 0}
     last = man.get("last_complete")
-    if not man.get("partial") and last and (dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(last)).days < 7:
+    if not man.get("partial") and last and man.get("version") == VERSION and (dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(last)).days < 7:
         print("co_rues: refreshed within the week"); return
     if not man.get("partial"):
         man["started"] = now()
@@ -49,7 +52,7 @@ def main():
         store_release(f"{SID}-files", TITLE, part)
         man.setdefault("parts", []).append({"asset": part.name, "rows": n, "fetched": now(), "from": st["offset"] - n})
     if st.get("done"):
-        man["last_complete"] = now(); man["partial"] = None
+        man["last_complete"] = now(); man["partial"] = None; man["version"] = VERSION
         man["current"] = [p["asset"] for p in man["parts"] if p["fetched"] >= man.get("started", "")]
         man["rows"] = sum(p["rows"] for p in man["parts"] if p["asset"] in man["current"])
     else:

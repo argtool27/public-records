@@ -141,11 +141,24 @@ def colombia(sh, tmp):
                 nit = row.get("numero_identificacion") or ""
                 dv = row.get("digito_verificacion") or ""
                 fm = row.get("fecha_matricula") or ""
-                sh.company("Colombia", {"id": "CO" + (nit or key), "n": row["razon_social"].strip(), "t": f"NIT {nit}" + (f"-{dv}" if dv else "") if nit else "",
-                                        "s": (row.get("estado_matricula") or "").capitalize() + (f", last renewed {row['ultimo_ano_renovado']}" if row.get("ultimo_ano_renovado") not in (None, "", "0") else ""),
-                                        "k": " · ".join(x for x in [(row.get("organizacion_juridica") or "").capitalize(), (row.get("tipo_sociedad") or "").capitalize()] if x),
-                                        "a": f"Chamber of commerce of {(row.get('camara_comercio') or '').title()}, registration {row.get('matricula') or ''}",
-                                        "f": f"{fm[:4]}-{fm[4:6]}-{fm[6:8]}" if len(fm) == 8 else fm, "x": "https://www.rues.org.co/"})
+                d8 = lambda v: f"{v[:4]}-{v[4:6]}-{v[6:8]}" if v and len(v) == 8 and v.isdigit() and v != "99991231" else ("indefinite" if v == "99991231" else (v or ""))
+                acts = " · ".join(f"CIIU {c}" for c in [row.get("cod_ciiu_act_econ_pri"), row.get("cod_ciiu_act_econ_sec")] if c and c.strip("0"))
+                rl = (row.get("representante_legal") or "").strip()
+                rec = {"id": "CO" + (nit or key), "n": row["razon_social"].strip() + (f" ({row['sigla'].strip()})" if (row.get("sigla") or "").strip() else ""),
+                       "t": f"NIT {nit}" + (f"-{dv}" if dv else "") if nit else "",
+                       "s": " · ".join(x for x in [(row.get("estado_matricula") or "").capitalize(), f"last renewed {row['ultimo_ano_renovado']}" if row.get("ultimo_ano_renovado") not in (None, "", "0") else "",
+                                                   f"renewal date {d8(row.get('fecha_renovacion'))}" if row.get("fecha_renovacion") else "", f"cancelled {d8(row.get('fecha_cancelacion'))}" if (row.get("fecha_cancelacion") or "").strip("0") else ""] if x),
+                       "k": " · ".join(x for x in [(row.get("organizacion_juridica") or "").capitalize(), (row.get("tipo_sociedad") or "").capitalize(), (row.get("categoria_matricula") or "").capitalize()] if x),
+                       "a": f"Chamber of commerce of {(row.get('camara_comercio') or '').title()}, registration no. {row.get('matricula') or ''}",
+                       "f": d8(fm), "x": "https://www.rues.org.co/",
+                       "src": "RUES (Colombian chambers of commerce), via datos.gov.co",
+                       "o": f"{rl} (Legal representative)" if rl else "",
+                       "h": " · ".join(x for x in [f"Economic activity: {acts}" if acts else "", f"Valid until: {d8(row.get('fecha_vigencia'))}" if row.get("fecha_vigencia") else "",
+                                                   f"Register entry updated {(row.get('fecha_actualizacion') or '')[:10]}" if row.get("fecha_actualizacion") else "",
+                                                   "Registered as a public-procurement bidder" if (row.get("inscripcion_proponente") or "").strip("0") else ""] if x)}
+                sh.company("Colombia", rec)
+                if rl:
+                    sh.person("Colombia", {"n": rl, "r": "Legal representative", "co": rec["n"], "t": rec["t"], "x": rec["x"]})
                 n += 1
     return n
 
