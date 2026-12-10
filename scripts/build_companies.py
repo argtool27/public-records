@@ -445,10 +445,12 @@ def paraguay(sh, tmp):
                         if len(f) < 3 or not f[0].startswith("80") or len(f[0].strip()) != 8:  # legal entities: 8-digit RUCs from 80000000; shorter ones are individuals' ID numbers
                             continue
                         ruc, name, dv = f[0].strip(), f[1].strip(), f[2].strip()
+                        if ruc in seen:
+                            continue  # listed twice: keep the first
                         rec = {"id": "PY" + ruc, "n": name, "t": f"RUC {ruc}-{dv}", "s": (f[4].strip().capitalize() if len(f) > 4 else ""),
                                "k": "", "a": "", "x": "https://www.dnit.gov.py/web/portal-institucional/listado-de-ruc-con-sus-equivalencias", "e": "Company or organisation"}
                         e = dncp.get(ruc)
-                        if e and ruc not in seen:
+                        if e:
                             rec["a"] = e["addr"]; rec["h"] = _py_hint(e); rec["k"] = e["type"]
                             if e["contacts"]:
                                 rec["o"] = "; ".join(f"{c} (contact person, DNCP)" for c in sorted(e["contacts"]))
