@@ -69,8 +69,22 @@ def plan(live_f, out):
                 dest = out / "z" / p["zip"]
                 fetch(p["zip"], dest)
                 upload.append({"name": p["zip"], "path": str(dest.resolve()), "bytes": dest.stat().st_size})
+    always_sha = ""
+    if PART != "companies":  # the big always-loaded text file is an asset too, so the page itself stays small and opens fast
+        import hashlib
+        dest = out / "z" / "always.json"
+        fetch("always.json", dest)
+        always_sha = hashlib.sha256(dest.read_bytes()).hexdigest()
+        old_url = (live.get("always") or [""])[0]
+        if live.get("always_sha") == always_sha and old_url.startswith("/_blob/"):
+            keep["always.json"] = old_url
+            used.add(old_url)
+        else:
+            upload.append({"name": "always.json", "path": str(dest.resolve()), "bytes": dest.stat().st_size})
+            if old_url.startswith("/_blob/"):
+                have[("always.json", "old")] = old_url
     stale = sorted(set(have.values()) - used)
-    (out / "plan_state.json").write_text(json.dumps({"keep": keep}))
+    (out / "plan_state.json").write_text(json.dumps({"keep": keep, "always_sha": always_sha}))
     print(json.dumps({"upload": upload, "keep": len(keep), "stale_urls": stale, "batches": batch(upload)}))
 
 
@@ -89,7 +103,8 @@ def batch(files, limit=60 * 1048576, n=25):
 
 def finish(out, urls_f):
     new = split(json.loads((out / "manifest.full.json").read_text()))
-    keep = json.loads((out / "plan_state.json").read_text())["keep"]
+    state = json.loads((out / "plan_state.json").read_text())
+    keep = state["keep"]
     urls = dict(keep)
     urls.update(json.loads(pathlib.Path(urls_f).read_text()))
     months = []
@@ -109,12 +124,18 @@ def finish(out, urls_f):
         (d / "manifest.json").write_text(json.dumps(new, ensure_ascii=False, indent=1))
         (d / "docs.json").write_text("[]")
         (d / "always.json").write_text("[]")
-    else:
-        fetch("docs.json", d / "docs.json")
-        fetch("always.json", d / "always.json")
+        print(json.dumps({"publish": [{"as": "data/docs.json", "path": str((d / "docs.json").resolve())},
+                                      {"as": "data/manifest.json", "path": str((d / "manifest.json").resolve())}],
+                          "remove": ["data/always.json"], "months_live": [m["month"] for m in months]}))
+        return
+    fetch("docs.json", d / "docs.json")
+    if urls.get("always.json"):
+        new["always"] = [urls["always.json"]]
+        new["always_sha"] = state.get("always_sha", "")
+        (d / "manifest.json").write_text(json.dumps(new, ensure_ascii=False, indent=1))
     print(json.dumps({"publish": [{"as": "data/docs.json", "path": str((d / "docs.json").resolve())},
-                                  {"as": "data/always.json", "path": str((d / "always.json").resolve())},
                                   {"as": "data/manifest.json", "path": str((d / "manifest.json").resolve())}],
+                      "remove": ["data/always.json"],
                       "months_live": [m["month"] for m in months]}))
 
 
