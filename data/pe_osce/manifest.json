@@ -1,0 +1,100 @@
+{
+ "errors": [],
+ "files": {
+  "https://osce-gob-pe.atlassian.net/wiki/rest/api/content/106889267/child/attachment/att106892503/download#conformacion_juridica.csv": {
+   "last_checked": "2026-12-10T04:04:58+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_134e5cf89a_conformacion_juridica.csv",
+     "bytes": 228737888,
+     "fetched": "2026-12-10T04:04:58+00:00",
+     "sha256": "134e5cf89aa4bee8991f64717ac004e33ecae152901e638631a4cd5dd079f884",
+     "stored": true
+    }
+   ]
+  },
+  "https://osce-gob-pe.atlassian.net/wiki/rest/api/content/106889267/child/attachment/att106893224/download#sancionados_multa.csv": {
+   "last_checked": "2026-12-10T04:05:34+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_cba3313f30_sancionados_multa.csv",
+     "bytes": 73692,
+     "fetched": "2026-12-10T04:05:34+00:00",
+     "sha256": "cba3313f307263f8417168a840b232afdba69284258ef664592033ee4b802fa0",
+     "stored": true
+    }
+   ]
+  },
+  "https://osce-gob-pe.atlassian.net/wiki/rest/api/content/106889267/child/attachment/att106893225/download#representantes.csv": {
+   "last_checked": "2026-12-10T04:05:07+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_659460b51c_representantes.csv",
+     "bytes": 17098275,
+     "fetched": "2026-12-10T04:05:07+00:00",
+     "sha256": "659460b51c988b7eb09a42b8376499de8bd8833816c544114f3e1350c7508367",
+     "stored": true
+    }
+   ]
+  },
+  "https://osce-gob-pe.atlassian.net/wiki/rest/api/content/106889267/child/attachment/att106893226/download#organos.csv": {
+   "last_checked": "2026-12-10T04:05:16+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_562c2c66fc_organos.csv",
+     "bytes": 24364873,
+     "fetched": "2026-12-10T04:05:16+00:00",
+     "sha256": "562c2c66fc2303edbf8e51c0a99679729fc88aae120d16cdabd762cd112d3ba9",
+     "stored": true
+    }
+   ]
+  },
+  "https://osce-gob-pe.atlassian.net/wiki/rest/api/content/106889267/child/attachment/att106893227/download#inhabilitaciones_judiciales.csv": {
+   "last_checked": "2026-12-10T04:05:39+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_ad3ae5a58e_inhabilitaciones_judiciales.csv",
+     "bytes": 1214,
+     "fetched": "2026-12-10T04:05:39+00:00",
+     "sha256": "ad3ae5a58eb3074f64f510c6c928cb1d0db98daeb9b24d89f75fe8f41234d3a1",
+     "stored": true
+    }
+   ]
+  },
+  "https://osce-gob-pe.atlassian.net/wiki/rest/api/content/106889267/child/attachment/att106893229/download#sancionadas.csv": {
+   "last_checked": "2026-12-10T04:05:22+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_84c4578941_sancionadas.csv",
+     "bytes": 315657,
+     "fetched": "2026-12-10T04:05:22+00:00",
+     "sha256": "84c4578941cc2817229d39cfb9a2fe4089003665c6edfd3de11f93769b94db16",
+     "stored": true
+    }
+   ]
+  },
+  "https://osce-gob-pe.atlassian.net/wiki/rest/api/content/106889267/child/attachment/att106893230/download#penalidades.csv": {
+   "last_checked": "2026-12-10T04:05:27+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_b959509c2a_penalidades.csv",
+     "bytes": 66677,
+     "fetched": "2026-12-10T04:05:27+00:00",
+     "sha256": "b959509c2a794a85db6732951d2115169953fb94dfe97d26f2e8dd8f7c4c1408",
+     "stored": true
+    }
+   ]
+  }
+ },
+ "last_run": "2026-12-10T04:05:39+00:00",
+ "links_seen": [
+  "https://osce-gob-pe.atlassian.net/wiki/rest/api/content/106889267/child/attachment/att106892503/download#conformacion_juridica.csv",
+  "https://osce-gob-pe.atlassian.net/wiki/rest/api/content/106889267/child/attachment/att106893225/download#representantes.csv",
+  "https://osce-gob-pe.atlassian.net/wiki/rest/api/content/106889267/child/attachment/att106893226/download#organos.csv",
+  "https://osce-gob-pe.atlassian.net/wiki/rest/api/content/106889267/child/attachment/att106893229/download#sancionadas.csv",
+  "https://osce-gob-pe.atlassian.net/wiki/rest/api/content/106889267/child/attachment/att106893230/download#penalidades.csv",
+  "https://osce-gob-pe.atlassian.net/wiki/rest/api/content/106889267/child/attachment/att106893224/download#sancionados_multa.csv",
+  "https://osce-gob-pe.atlassian.net/wiki/rest/api/content/106889267/child/attachment/att106893227/download#inhabilitaciones_judiciales.csv"
+ ],
+ "source": "Peru: OECE/OSCE Registro Nacional de Proveedores - partners/shareholders, legal representatives and boards of state suppliers; sanctions and penalties"
+}
