@@ -79,8 +79,13 @@ def store_release(tag, title, path, notes="Original files as published by the so
         return False
     if subprocess.run(["gh", "release", "view", tag], capture_output=True, env=env).returncode != 0:
         subprocess.run(["gh", "release", "create", tag, "--title", title, "--notes", notes], capture_output=True, env=env)
-    r = subprocess.run(["gh", "release", "upload", tag, str(path)], capture_output=True, env=env)
-    ok = r.returncode == 0 or b"already exists" in r.stderr
+    for attempt in range(3):  # parallel jobs uploading to one release can collide: retry
+        r = subprocess.run(["gh", "release", "upload", tag, str(path)], capture_output=True, env=env)
+        ok = r.returncode == 0 or b"already exists" in r.stderr
+        if ok:
+            break
+        print("upload failed, retrying:", r.stderr[:200])
+        __import__("time").sleep(10 * (attempt + 1))
     try:
         import b2
         b2.upload(str(path), f"public-records/{tag}/{pathlib.Path(path).name}")

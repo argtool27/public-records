@@ -143,8 +143,15 @@ def main(sid):
             continue
         entry = man["files"].setdefault(u, {"versions": []})
         if entry["versions"] and entry["versions"][-1]["sha256"] == sha:
+            last = entry["versions"][-1]
+            if not last.get("stored"):  # an earlier upload failed: try again with the same name
+                stamped = tmp / last["asset"]
+                f.rename(stamped)
+                last["stored"] = store_release(f"{sid}-files", cfg["title"], stamped)
+                stamped.unlink()
+            else:
+                f.unlink()
             entry["last_checked"] = now()
-            f.unlink()
             continue
         stamped = tmp / f"{now()[:10]}_{sha[:10]}_{name}"
         f.rename(stamped)
