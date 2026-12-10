@@ -62,6 +62,31 @@ judgments, gazette edicts and official bulletins instead).
 - Panama, Uruguay, Honduras, Nicaragua, Venezuela: gazette edicts, published judgments, procurement sanctions.
 - Guyana and Suriname: court judgments (Suriname collecting), gazette notices, regulator enforcement notices.
 
+## Further categories (approved 2026-12-10; room comes from splitting into several apps)
+In order. Every item is official public data that links to a company or a person.
+1. Securities regulators (listed and regulated companies: directors, major shareholders, filings): Brazil CVM open
+   data (administrators, shareholders, FRE/ITR/DFP); Chile CMF (owners, directors, filings); Argentina CNV (AIF filings,
+   directors); Peru SMV; Colombia SFC/RNVE; Mexico CNBV/BMV issuers.
+2. Political finance: campaign donations and spending, and candidates' declared assets. Brazil TSE; Chile Servel;
+   Colombia Cuentas Claras; Peru ONPE Claridad; Mexico INE; Argentina CNE.
+3. Officials' asset and interest declarations: Chile InfoProbidad (collected); Argentina Oficina Anticorrupción;
+   Peru Contraloría; Colombia Ley 2013 (SIGEP); Brazil candidate assets (TSE); Paraguay Contraloría.
+4. Public procurement for every country, joined to the supplier's company profile: Brazil PNCP and Portal da
+   Transparência; Chile Mercado Público; Mexico CompraNet; Peru SEACE; Argentina COMPR.AR; Paraguay DNCP (collected);
+   Ecuador SERCOP; Uruguay ARCE; Colombia SECOP (collected).
+5. Government payments and grants by recipient: Brazil Portal da Transparência; Chile; Mexico; Colombia.
+6. Tax and regulatory debtor and blacklists: Brazil PGFN dívida ativa; Peru SUNAT coactive debtors; Mexico SAT 69/69-B;
+   Brazil "lista suja" (forced labour); Brazil IBAMA fines and embargoes; Chile SMA sanctions; Peru OEFA; Colombia ANLA.
+7. Natural resources: mining concessions and titles (Brazil ANM SIGMINE, Peru INGEMMET, Chile Sernageomin, Colombia ANM,
+   Ecuador ARCOM, Mexico, Guyana GGMC collected); oil and gas contracts and production by operator (ANP, ANH,
+   Perupetro, CNH, Argentina Energy Secretariat).
+8. Aircraft and vessel registers with owners and operators: Brazil ANAC RAB; Argentina ANAC; others where published.
+9. Lobbying and visitor logs for every country: Peru visitor registers; Colombia; Mexico; (Chile, Argentina, Brazil
+   collected).
+10. Congress: bills, votes, members' interests, hearings; and official gazettes for every country (Brazil DOU, Peru
+    El Peruano, Colombia Diario Oficial, Chile Diario Oficial including company extracts, Ecuador Registro Oficial).
+11. Nonprofit and foundation registers; public-sector payrolls where published by name.
+
 ## App
 - Full company page: every field from every source, people linked, related records, Summarise.
 - Person page: every company a person is linked to, with roles and dates.
