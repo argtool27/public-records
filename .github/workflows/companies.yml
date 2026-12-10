@@ -45,6 +45,7 @@ jobs:
           - { id: pe_osce, cmd: "python3 files_from_pages.py pe_osce" }
           - { id: ar_energia, cmd: "python3 files_from_pages.py ar_energia" }
           - { id: py_ocds, cmd: "python3 files_from_pages.py py_ocds" }
+          - { id: ec_ocds, cmd: "python3 files_from_pages.py ec_ocds" }
           - { id: cl_probidad, cmd: "python3 cl_probidad.py" }
     steps:
       - uses: actions/checkout@v4
