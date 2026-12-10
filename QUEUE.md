@@ -87,6 +87,17 @@ In order. Every item is official public data that links to a company or a person
     El Peruano, Colombia Diario Oficial, Chile Diario Oficial including company extracts, Ecuador Registro Oficial).
 11. Nonprofit and foundation registers; public-sector payrolls where published by name.
 
+## Caribbean (in the Mexico, Central America and Caribbean app)
+- Dominican Republic: DGII full RNC list (bulk download), DGII list of debtors with final debts, DGCP procurement
+  suppliers and contracts, Tribunal Constitucional and Supreme Court judgments.
+- Puerto Rico: federal District Court dockets and parties (CourtListener), Supreme Court of Puerto Rico decisions,
+  Comptroller's government-contracts register; Department of State corporations registry looked up per company.
+- BVI, Anguilla, Antigua, St Kitts, St Lucia, Grenada, Dominica, St Vincent: Eastern Caribbean Supreme Court
+  judgments (incl. BVI Commercial Court). BVI company register is paid per search: not bulk.
+- Cayman, Bahamas, Jamaica, Trinidad and Tobago, Barbados, Curaçao, Aruba, Haiti: published court judgments, gazettes,
+  free company-register searches where they exist (Jamaica, Trinidad) - check each.
+- Political finance for Central America and the Caribbean where published (Guatemala TSE campaign reports 2019, 2023).
+
 ## App
 - Full company page: every field from every source, people linked, related records, Summarise.
 - Person page: every company a person is linked to, with roles and dates.
