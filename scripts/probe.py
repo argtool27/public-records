@@ -22,11 +22,17 @@ def show(name, url, pat=None, raw=0):
 
 
 
-# round 6: ECSC judgments endpoints
-for u in ("https://api.eccourts.org/v1/judgments/list", "https://api.eccourts.org/v1/judgments/list?page=1", "https://api.eccourts.org/v1/judgments/search?q=bvi",
-          "https://api.eccourts.org/v1/judgments/search", "https://api.eccourts.org/v1/judgments/digests", "https://api.eccourts.org/judgments/list"):
-    show("ECSC " + u[24:], u, raw=1500)
-show("ECSC js ctx", "https://www.eccourts.org/js/app.c6aef834.js", r'(.{0,120}judgments/(?:list|search|digests?)[^"\']{0,40}.{0,120})')
+# round 7: Peru and Chile people sources
+show("PE datosabiertos ckan", "https://www.datosabiertos.gob.pe/api/3/action/package_search?q=conformacion&rows=20", r'"title": ?"([^"]+)"')
+show("PE datosabiertos rnp", "https://www.datosabiertos.gob.pe/api/3/action/package_search?q=proveedores+RNP&rows=20", r'"title": ?"([^"]+)"')
+show("PE osce conosce", "https://bi.seace.gob.pe/pentaho/api/repos/:public:portal:datosabiertoscontrataciones.html/content", r'href="([^"]*(?:xlsx|csv|zip)[^"]*)"')
+show("PE osce datos", "https://www.gob.pe/institucion/osce/informes-publicaciones", raw=300)
+show("PE contrataciones abiertas", "https://contratacionesabiertas.osce.gob.pe/descargas", r'href="([^"]*)"')
+show("PE smv", "https://www.smv.gob.pe/", r'href="([^"]*(?:Directorio|directorio|Datos|datos)[^"]*)"')
+show("CL cmf", "https://www.cmfchile.cl/portal/principal/613/w3-channel.html", r'href="([^"]*(?:datos|Datos|directores|abiertos)[^"]*)"')
+show("CL cmf api", "https://api.cmfchile.cl/", raw=400)
+show("CL datos cmf", "https://datos.gob.cl/api/3/action/package_search?q=directores&rows=20", r'"title": ?"([^"]+)"')
+show("CL datos sociedades", "https://datos.gob.cl/api/3/action/package_search?q=socios&rows=20", r'"title": ?"([^"]+)"')
 
 CK = "https://catalogodatos.gub.uy/api/3/action/package_search?rows=20&q="
 for q in ("rupe", "empresas", "sociedades", "personas juridicas", "contribuyentes", "beneficiarios"):
