@@ -29,7 +29,7 @@ IX_BASE = "https://github.com/argtool27/public-records/releases/download/app-dat
 def fetch(name, dest):
     dest.parent.mkdir(parents=True, exist_ok=True)
     url = name.replace(" ", ".")  # GitHub stores spaces in asset names as dots
-    bases = [CO_BASE, BASE] if name.startswith(("co__", "pe__")) else [IX_BASE] if name.startswith(("ix__", "im__")) else [BASE]  # company files moved to their own release (1,000-file limit)
+    bases = [CO_BASE, BASE] if name.startswith(("co__", "pe__", "dt__")) else [IX_BASE] if name.startswith(("ix__", "im__")) else [BASE]  # company files moved to their own release (1,000-file limit)
     for i, b in enumerate(bases):
         r = subprocess.run(["curl", "-sSfL", "--retry", "3", "-o", str(dest), b + url])
         if r.returncode == 0:

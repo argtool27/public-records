@@ -414,6 +414,60 @@ def _money(v):
     return f"US${x:,.0f}"
 
 
+EC_FIN = ["ingresos_ventas", "ingresos_totales", "costos_ventas_prod", "gastos_admin_ventas", "utilidad_an_imp", "impuesto_renta", "utilidad_neta",
+          "activos", "deuda_total", "patrimonio", "n_empleados", "posicion_general"]
+EC_KEEP = ["ciiu_n6", "cod_segmento", "cia_imvalores"]  # extended below; row values are kept as a tuple in this order
+EC_COLS = ["Year", "Revenue (sales)", "Total income", "Cost of sales", "Admin and selling expenses", "Profit before tax", "Income tax", "Net profit",
+           "Total assets", "Total debt", "Equity", "Employees", "National rank"]
+
+EC_KEEP += EC_FIN
+EC_IX = {f: i for i, f in enumerate(EC_KEEP)}
+
+
+DT_LOOKUP = {}  # country -> {code: text}: values written "@code" in a detail file are looked up in its _meta.lk
+
+
+def ec_contracts(tmp):
+    """Ecuador: public contracts won, by supplier RUC, from SERCOP's procurement data (OCDS, via the Open Contracting data
+    registry): number and total by year, and the most recent awards with the buying body, amount and purpose."""
+    won = {}
+    for a in sorted((x for x in release_assets("ec_ocds-files") if x["name"].endswith(".jsonl.gz")), key=lambda x: x["name"]):
+        try:
+            fh = gzip.open(fetch(a["url"], tmp / "ec_ocds.jsonl.gz"), "rt", encoding="utf-8", errors="replace")
+            for line in fh:
+                try:
+                    d = json.loads(line)
+                except ValueError:
+                    continue
+                buyer = ((d.get("buyer") or {}).get("name") or "").strip()
+                t = d.get("tender") or {}
+                what = (t.get("description") or t.get("title") or "").strip()
+                for aw in d.get("awards") or []:
+                    if (aw.get("status") or "active") not in ("active", "pending", ""):
+                        continue
+                    amt = ((aw.get("value") or {}).get("amount")) or 0
+                    date = (aw.get("date") or d.get("date") or "")[:10]
+                    for s in aw.get("suppliers") or []:
+                        m = re.match(r"EC-RUC-(\d{13})", s.get("id") or "")
+                        if not m:
+                            continue
+                        w = won.setdefault(m.group(1), {"y": {}, "seen": set(), "last": []})
+                        key = (d.get("ocid"), aw.get("id"))
+                        if key in w["seen"]:
+                            continue
+                        w["seen"].add(key)
+                        y = w["y"].setdefault(date[:4], [0, 0])
+                        y[0] += 1; y[1] += float(amt or 0)
+                        w["last"].append([date, buyer, round(float(amt or 0)), what[:140], d.get("ocid") or ""])
+                        if len(w["last"]) > 40:
+                            w["last"].sort(reverse=True); del w["last"][12:]
+        except Exception as ex:
+            print("ec_ocds", a["name"], ex)
+    for w in won.values():
+        w["last"].sort(reverse=True); del w["last"][12:]; w.pop("seen")
+    return won
+
+
 def ecuador(sh, tmp):
     """Ecuador's Superintendencia de Compañías: every company in its directory (RUC, type, province), with the main figures
     from its filed accounts for each year in the ranking file (revenue, assets, equity, profit, tax, employees)."""
@@ -432,29 +486,80 @@ def ecuador(sh, tmp):
         with open(p, encoding="utf-8", errors="replace", newline="") as fh:
             for r in csv.DictReader(fh):
                 y = (r.get("anio") or "").strip()
-                if y < "2019":
+                if y < "2008":
                     continue
-                fin.setdefault(r["expediente"].strip(), []).append(r)
+                # one row per year (a later row for the same year wins); only the fields used, to keep memory low
+                fin.setdefault(r["expediente"].strip(), {})[y] = tuple(r.get(f) or "" for f in EC_KEEP)
+    seg = {}
+    p = _asset("ec_supercias-files", "_bi_segmento.csv", tmp, "ec_seg.csv")
+    if p:
+        with open(p, encoding="utf-8", errors="replace", newline="") as fh:
+            for r in csv.DictReader(fh):
+                vals = list(r.values())
+                if len(vals) >= 2:
+                    seg[str(vals[0]).strip()] = str(vals[1]).strip().capitalize()
+    def num(v):
+        try:
+            return round(float(v))
+        except (TypeError, ValueError):
+            return None
+    def pct(v):
+        try:
+            return round(float(v) * 100, 1)
+        except (TypeError, ValueError):
+            return None
+    def ratio(v):
+        try:
+            return round(float(v), 2)
+        except (TypeError, ValueError):
+            return None
+    DT_LOOKUP["Ecuador"] = {k: f"{k} {v}" for k, v in ciiu.items()}
+    try:
+        won = ec_contracts(tmp)
+    except Exception as ex:
+        print("ec_contracts", ex); won = {}
     n = 0
     with open(comp, encoding="utf-8", errors="replace", newline="") as fh:
         for r in csv.DictReader(fh):
             exp, ruc, name = r["expediente"].strip(), r["ruc"].strip(), r["nombre"].strip()
             if not name:
                 continue
-            rows = sorted(fin.get(exp, []), key=lambda x: x["anio"], reverse=True)
-            h, act = [], ""
-            for x in rows[:3]:
-                emp = (x.get("n_empleados") or "").split(".")[0]
-                bits = [f"revenue {_money(x.get('ingresos_ventas'))}" if x.get("ingresos_ventas") else "", f"assets {_money(x.get('activos'))}" if x.get("activos") else "",
-                        f"equity {_money(x.get('patrimonio'))}" if x.get("patrimonio") else "", f"net profit {_money(x.get('utilidad_neta'))}" if x.get("utilidad_neta") else "",
-                        f"income tax {_money(x.get('impuesto_renta'))}" if x.get("impuesto_renta") else "", f"{emp} employees" if emp and emp != "0" else "",
-                        f"ranked {x['posicion_general']} nationally" if (x.get("posicion_general") or "0") not in ("", "0") else ""]
-                h.append(f"{x['anio']}: " + ", ".join(b for b in bits if b))
-                act = act or ciiu.get((x.get("ciiu_n6") or "").strip(), "")
-            sh.company("Ecuador", {"id": "EC" + exp, "n": name, "t": f"RUC {ruc} · file no. {exp}", "s": "", "k": r["tipo"].strip().capitalize(),
+            years = sorted(fin.get(exp, {}).items(), reverse=True)
+            act, h, table = "", "", []
+            g = lambda x, f: x[EC_IX[f]]
+            for y, x in years:
+                act = act or ciiu.get(g(x, "ciiu_n6").strip(), "")
+                row = [num(g(x, f)) for f in EC_FIN]
+                if any(row):
+                    table.append([int(y)] + row)
+            if years:
+                y, x = years[0]
+                emp = g(x, "n_empleados").split(".")[0]
+                bits = [f"revenue {_money(g(x, 'ingresos_ventas'))}" if g(x, "ingresos_ventas") else "", f"assets {_money(g(x, 'activos'))}" if g(x, "activos") else "",
+                        f"net profit {_money(g(x, 'utilidad_neta'))}" if g(x, "utilidad_neta") else "", f"{emp} employees" if emp and emp != "0" else ""]
+                h = f"Latest accounts ({y}): " + ", ".join(b for b in bits if b) + f" · accounts filed for {len(years)} year{'s' if len(years) != 1 else ''}"
+            rid = "EC" + exp
+            sh.company("Ecuador", {"id": rid, "n": name, "t": f"RUC {ruc} · file no. {exp}", "s": "", "k": r["tipo"].strip().capitalize(),
                                    "a": r["provincia"].strip().title(), "x": "https://appscvsgen.supercias.gob.ec/consultaCompanias/societario/busquedaCompanias.jsf",
                                    "src": "Superintendencia de Compañías (company directory and filed accounts)",
-                                   "h": " · ".join(([f"Economic activity: {act}"] if act else []) + [f"Accounts {s}" for s in h])})
+                                   "h": " · ".join(([f"Economic activity: {act}"] if act else []) + ([h] if h else []))})
+            last = years[0][1] if years else None
+            code = g(last, "ciiu_n6").strip() if last else ""
+            kv = [["Economic activity (CIIU)", "@" + code if code in ciiu else code],
+                  ["Company size segment", seg.get(g(last, "cod_segmento").strip().split(".")[0], "") if last else ""],
+                  ["Listed on the securities market", "Yes" if last and g(last, "cia_imvalores").strip() not in ("", "0", "0.0") else ""]]
+            d = {"kv": [x for x in kv if x[1]]}
+            if table:
+                d["fin"] = table  # columns, currency and source: the country's entry in DT_META
+            w = won.get(ruc)
+            if w:
+                tot = sum(v[0] for v in w["y"].values()); amt = sum(v[1] for v in w["y"].values())
+                d["ct"] = {"sum": [[y, v[0], round(v[1])] for y, v in sorted(w["y"].items(), reverse=True)], "last": w["last"]}
+                h = f"Public contracts (SERCOP, 2023 on): {tot:,} worth USD {amt:,.0f}"
+                rec = sh.co[("Ecuador", prefix(name))][-1]
+                rec["h"] = " · ".join(x for x in (rec["h"], h) if x)
+            if table or d["kv"] or w:
+                sh.detail("Ecuador", rid, d)
             n += 1
     return n
 
@@ -697,9 +802,51 @@ def brazil(sh, tmp):
                     continue
                 rec = {"id": "BR" + r[0], "n": r[1].strip(), "t": f"CNPJ {r[0][:2]}.{r[0][2:5]}.{r[0][5:8]}/…", "s": f"Capital R$ {cap:,.0f}" + (f" · size: {PORTE[r[5]]}" if r[5] in PORTE else ""),
                        "k": nat.get(r[2], r[2]), "a": r[6].strip(), "x": "https://solucoes.receita.fazenda.gov.br/servicos/cnpjreva/cnpjreva_solicitacao.asp",
-                       "src": f"Receita Federal CNPJ open data ({month})", "_p": []}
+                       "src": f"Receita Federal CNPJ open data ({month})", "_p": [], "_cap": f"R$ {cap:,.2f}", "_size": PORTE.get(r[5], "")}
                 keep[r[0]] = rec
                 nc += 1
+    # Establishments: the full CNPJ of each head office, its status, start date, activities and address, and how many branches
+    cnae, mun, mot = table("Cnaes"), table("Municipios"), table("Motivos")
+    SIT = {"01": "Null", "02": "Active", "03": "Suspended", "04": "Unfit (inapta)", "08": "Closed (baixada)"}
+    dmy = lambda v: f"{v[:4]}-{v[4:6]}-{v[6:8]}" if len(v) == 8 and v.isdigit() and v != "00000000" else ""
+    branches = {}
+    for f in sorted(x for x in files if x.startswith("Estabelecimentos")):
+        if files[f].get("asset") not in assets:
+            continue
+        try:
+            z = zipfile.ZipFile(fetch(assets[files[f]["asset"]], tmp / "brest.zip"))
+        except Exception as ex:
+            print("br estabelecimentos", f, ex)
+            continue
+        with z.open(z.namelist()[0]) as fh:
+            for line in fh:
+                b = line[1:9].decode("latin-1")
+                if b not in keep:
+                    continue
+                r = next(csv.reader([line.decode("latin-1")], delimiter=";"))
+                if len(r) < 21:
+                    continue
+                if r[3] != "1":
+                    branches[b] = branches.get(b, 0) + 1
+                    continue
+                e = keep[b]
+                full = f"{r[0][:2]}.{r[0][2:5]}.{r[0][5:8]}/{r[1]}-{r[2]}"
+                e["t"] = f"CNPJ {full}"
+                sit = SIT.get(r[5], r[5])
+                e["s"] = sit + (f" since {dmy(r[6])}" if dmy(r[6]) else "") + " · " + e["s"]
+                addr = " ".join(x.strip() for x in (r[13], r[14]) if x.strip()) + (f", {r[15].strip()}" if r[15].strip() else "") + (f", {r[16].strip()}" if r[16].strip() else "")
+                place = ", ".join(x for x in (r[17].strip(), mun.get(r[20], r[20]).title() if r[20] else "", r[19].strip(), f"CEP {r[18]}" if r[18].strip() else "") if x)
+                e["a"] = ", ".join(x for x in (addr, place) if x)
+                sec = [f"{c} {cnae.get(c, '')}".strip() for c in r[12].split(",") if c.strip()][:15]
+                e["_kv"] = [["CNPJ (head office)", full], ["Trade name", r[4].strip()], ["Registration status", sit + (f" since {dmy(r[6])}" if dmy(r[6]) else "")],
+                            ["Reason for status", mot.get(r[7], "") if r[7] not in ("", "00") else ""], ["Activity start date", dmy(r[10])],
+                            ["Main activity (CNAE)", f"{r[11]} {cnae.get(r[11], '')}".strip()], ["Secondary activities", "; ".join(sec)],
+                            ["Address", e["a"]], ["Special situation", r[28].strip() if len(r) > 28 else ""]]
+    for b, e in keep.items():
+        kv = [["Legal nature", e["k"]], ["Share capital", e.pop("_cap")], ["Company size (Receita Federal)", e.pop("_size")]] + e.pop("_kv", [])
+        if branches.get(b):
+            kv.append(["Branches (other establishments)", f"{branches[b]:,}"])
+        e["_d"] = [x for x in kv if x[1]]
     npp = 0
     for f in sorted(x for x in files if x.startswith("Socios")):
         if files[f].get("asset") not in assets:
@@ -719,13 +866,24 @@ def brazil(sh, tmp):
                 npp += 1
     for e in keep.values():
         e["o"] = "; ".join(e.pop("_p"))
+        sh.detail("Brazil", e["id"], {"kv": e.pop("_d")})
         sh.company("Brazil", e)
     return nc, npp
 
 
 class Shards:
     def __init__(self):
-        self.co, self.pe = {}, {}
+        self.co, self.pe, self.dt = {}, {}, {}
+
+    def detail(self, country, rid, d):
+        """Extra detail for one company's page (labelled facts, financial tables, contracts), kept out of the search files and
+        loaded only when the company is opened."""
+        cur = self.dt.setdefault(country, {}).setdefault(rid, {})
+        for k, v in d.items():
+            if isinstance(v, list) and isinstance(cur.get(k), list):
+                cur[k] = cur[k] + v
+            else:
+                cur[k] = v
 
     def company(self, country, rec):
         self.co.setdefault((country, prefix(rec["n"])), []).append(rec)
@@ -889,7 +1047,40 @@ def write(sh, out):
                         z.writestr(name[:-4] + ".json", raw)
                     shards.append({"kind": kind, "country": country, "prefixes": g, "zip": name, "sha": hashlib.sha256(raw).hexdigest()[:16],
                                    "bytes": p.stat().st_size, "records": len(recs)})
+    for country, recs in sorted(sh.dt.items()):
+        raw_all = len(json.dumps(recs, ensure_ascii=False, separators=(",", ":")))
+        nb = max(1, -(-raw_all // DT_RAW))
+        buckets = [{} for _ in range(nb)]
+        for rid, d in recs.items():
+            buckets[dt_bucket(rid, nb)][rid] = d
+        for bi, b in enumerate(buckets):
+            lk, used = DT_LOOKUP.get(country, {}), set()
+            for d in b.values():
+                used |= {v[1:] for _, v in d.get("kv", []) if isinstance(v, str) and v.startswith("@")}
+            meta = dict(DT_META.get(country, {}), lk={k: lk[k] for k in sorted(used) if k in lk})
+            raw = json.dumps({"_meta": meta, **b}, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+            name = f"dt__{country.replace(' ', '_')}__{bi:03d}.zip"
+            p = out / "z" / name
+            p.parent.mkdir(parents=True, exist_ok=True)
+            with zipfile.ZipFile(p, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+                z.writestr(name[:-4] + ".json", raw)
+            shards.append({"kind": "dt", "country": country, "prefixes": [], "bucket": bi, "of": nb, "zip": name,
+                           "sha": hashlib.sha256(raw).hexdigest()[:16], "bytes": p.stat().st_size, "records": len(b)})
     return shards
+
+
+DT_META = {"Ecuador": {"fin": {"cur": "USD", "src": "Annual accounts filed with the Superintendencia de Compañías (ranking data)", "cols": EC_COLS},
+                       "ct": {"cur": "USD", "src": "SERCOP public procurement data (OCDS), via the Open Contracting Partnership data registry, 2023 on",
+                              "link": "https://www.compraspublicas.gob.ec/ProcesoContratacion/compras/"}}}
+DT_RAW = 3_000_000  # raw bytes of detail per file (about 0.5-1 MB zipped)
+
+
+def dt_bucket(rid, n):
+    """Which detail file holds a company: FNV-1a of its id, the same sum the app computes."""
+    h = 0x811C9DC5
+    for ch in rid.encode("utf-8"):
+        h = ((h ^ ch) * 0x01000193) & 0xFFFFFFFF
+    return h % n
 
 
 def main():
