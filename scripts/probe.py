@@ -22,30 +22,32 @@ def show(name, url, pat=None, raw=0):
 
 
 
-# Caribbean courts and registers; Dominican Republic
-show("ECSC judgments", "https://www.eccourts.org/judgments/", r'href="([^"]*judgment[^"]*)"')
-show("ECSC judgments2", "https://www.eccourts.org/judgments-list/", r'href="([^"]*)"')
-show("ECSC wp api", "https://www.eccourts.org/wp-json/wp/v2/types", raw=1500)
-show("JM supreme judgments", "https://supremecourt.gov.jm/content/judgments", r'href="([^"]*(?:judgment|pdf)[^"]*)"')
-show("JM court of appeal", "https://www.courtofappeal.gov.jm/judgments", r'href="([^"]*(?:judgment|pdf)[^"]*)"')
-show("JM orc companies", "https://www.orcjamaica.com/", r'href="([^"]*(?:search|Search|company|Company)[^"]*)"')
-show("TT judiciary", "https://webopac.ttlawcourts.org/", raw=400)
-show("TT judgments", "https://www.ttlawcourts.org/index.php/judgments", raw=400)
-show("TT companies", "https://rgd.legalaffairs.gov.tt/", r'href="([^"]*(?:search|Search|compan)[^"]*)"')
-show("KY judicial", "https://judicial.ky/judgments/", r'href="([^"]*judgment[^"]*)"')
-show("BS courts", "https://www.courts.bs/", r'href="([^"]*judgment[^"]*)"')
-show("BB judiciary", "https://www.barbadoslawcourts.gov.bb/", r'href="([^"]*judgment[^"]*)"')
-show("DO dgii rnc zip", "https://dgii.gov.do/app/WebApps/Consultas/RNC/DGII_RNC.zip", raw=60)
-show("DO dgii deudas", "https://www.dgii.gov.do/herramientas/consultas/Deudas%20Firmes/Contribuyentes-responsables-Deuda-firmes.pdf", raw=60)
-show("DO dgcp datos", "https://datosabiertos.dgcp.gob.do/", r'href="([^"]*)"')
-show("DO dgcp api", "https://datosabiertos.dgcp.gob.do/api-dgcp/v1/proveedores?page=1&limit=2", raw=1500)
-show("DO datos.gob.do", "https://datos.gob.do/api/3/action/package_search?q=proveedores&rows=10", r'"name": ?"([^"]+)"')
-show("DO datos socios", "https://datos.gob.do/api/3/action/package_search?q=sociedades&rows=10", r'"name": ?"([^"]+)"')
-show("DO camara sd", "https://www.camarasantodomingo.do/", r'href="([^"]*(?:consulta|registro|mercantil)[^"]*)"')
-show("DO onapi", "https://www.onapi.gob.do/", raw=200)
-show("DO tc sentencias", "https://www.tribunalconstitucional.gob.do/consultas/secretar%C3%ADa/sentencias/", r'href="([^"]*sentencia[^"]*)"')
-show("DO poder judicial", "https://www.poderjudicial.gob.do/", r'href="([^"]*(?:sentencia|jurisprud|consulta)[^"]*)"')
-show("DO gaceta", "https://www.consultoria.gov.do/consulta/", raw=200)
+# Caribbean courts and registers; Dominican Republic (round 2)
+import json as _j
+def js_api(name, page, base):
+    try:
+        with urllib.request.urlopen(urllib.request.Request(page, headers={"User-Agent": UA}), timeout=25) as r:
+            t = r.read().decode("utf-8", "replace")
+        for src in dict.fromkeys(re.findall(r'src=["\']?([^"\' >]+\.js)', t))[:12]:
+            u = src if src.startswith("http") else base + ("" if src.startswith("/") else "/") + src
+            show(name + " js " + src[-40:], u, r'["\'`](/?api/[^"\'`]{2,80}|https?://[a-z0-9.-]*api[^"\'`]{0,80})["\'`]')
+    except Exception as e:
+        print(f"ERR {name}: {e}")
+js_api("ECSC", "https://www.eccourts.org/judgments/", "https://www.eccourts.org")
+show("DO dgcp api root", "https://datosabiertos.dgcp.gob.do/api-dgcp/v1/", raw=1500)
+show("DO dgcp swagger", "https://datosabiertos.dgcp.gob.do/api-dgcp/v1/docs", raw=800)
+show("DO dgcp swagger json", "https://datosabiertos.dgcp.gob.do/api-dgcp/v1/docs-json", r'"(/[a-z0-9/_{}-]+)"')
+js_api("DO dgcp", "https://datosabiertos.dgcp.gob.do/", "https://datosabiertos.dgcp.gob.do")
+show("DO rm consultas", "https://app.registromercantil.do/consultas", raw=1200)
+show("DO dgii deudas page", "https://dgii.gov.do/herramientas/consultas/Paginas/Deudas-Firmes.aspx", r'href="([^"]*(?:pdf|xls|Deuda)[^"]*)"')
+show("DO dgii consultas", "https://dgii.gov.do/herramientas/consultas/Paginas/default.aspx", r'href="([^"]*(?:Deuda|deuda|RNC|Listado)[^"]*)"')
+show("DO datos proveedores", "https://datos.gob.do/api/3/action/package_show?id=proveedores-del-estado", r'"url": ?"([^"]+)"')
+show("DO datos inhabilitados", "https://datos.gob.do/api/3/action/package_show?id=proveedores-del-estado-inhabilitados", r'"url": ?"([^"]+)"')
+show("JM judgments list", "https://supremecourt.gov.jm/content/judgments", r'href="(/content/[^"]+)"')
+show("BS wp api", "https://courts.bs/wp-json/wp/v2/types", raw=600)
+show("BS judgments", "https://courts.bs/judgments/", r'href="([^"]*\.pdf)"')
+show("KY judicial", "https://judicial.ky/", raw=1200)
+show("TT webopac search", "https://webopac.ttlawcourts.org/LibraryJud/Judgments/coa/", raw=600)
 
 CK = "https://catalogodatos.gub.uy/api/3/action/package_search?rows=20&q="
 for q in ("rupe", "empresas", "sociedades", "personas juridicas", "contribuyentes", "beneficiarios"):
