@@ -16,6 +16,7 @@ SOURCES = {
     "gy_eiti": ("https://eiti.gy", "Guyana: EITI reports and open data (extractive companies, payments, licences, beneficial owners)"),
     "gy_forestry": ("https://forestry.gov.gy", "Guyana: Forestry Commission (concessions, licences, notices)"),
     "gy_ggmc": ("https://www.ggmc.gov.gy/ggmc_web", "Guyana: Geology and Mines Commission (mining licences, claims gazettes, notices)"),
+    "gt_cicig": ("https://www.cicig.org", "Guatemala: CICIG documents (case summaries, indictment presentations, annual and thematic reports, 2007-2019)"),
     "sr_rechtspraak": ("https://rechtspraak.sr", "Suriname: Judiciary of Suriname (court rulings and notices)"),
 }
 KEEP = re.compile(r"\.(pdf|docx?|xlsx?|csv|zip)$", re.I)
