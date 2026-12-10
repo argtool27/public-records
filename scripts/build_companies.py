@@ -542,6 +542,71 @@ def ec_contracts(tmp):
     return won
 
 
+def ocds_won(release, tmp, keyof):
+    """Contracts won by each supplier in OCDS procurement data (yearly .jsonl.gz files in a release): number and value by
+    year and the most recent awards. keyof(supplier id) gives the key companies are matched on (or "" to skip)."""
+    won = {}
+    for a in sorted((x for x in release_assets(release) if x["name"].endswith(".jsonl.gz")), key=lambda x: x["name"]):
+        try:
+            fh = gzip.open(fetch(a["url"], tmp / "ocds.jsonl.gz"), "rt", encoding="utf-8", errors="replace")
+            for line in fh:
+                try:
+                    d = json.loads(line)
+                except ValueError:
+                    continue
+                buyer = ((d.get("buyer") or {}).get("name") or "").strip()
+                t = d.get("tender") or {}
+                what = (t.get("title") or t.get("description") or "").strip()
+                ids = {p.get("id"): ((p.get("identifier") or {}).get("id") or p.get("id") or "") for p in d.get("parties") or []}
+                for aw in d.get("awards") or []:
+                    if (aw.get("status") or "active") not in ("active", "pending", ""):
+                        continue
+                    v = aw.get("value") or {}
+                    try:
+                        amt = float(v.get("amount") or 0)
+                    except (TypeError, ValueError):
+                        amt = 0
+                    cur = v.get("currency") or ""
+                    date = (aw.get("date") or d.get("date") or "")[:10]
+                    for sp in aw.get("suppliers") or []:
+                        k = keyof(ids.get(sp.get("id")) or sp.get("id") or "")
+                        if not k:
+                            continue
+                        w = won.setdefault(k, {"y": {}, "seen": set(), "last": [], "cur": {}})
+                        key = (d.get("ocid"), aw.get("id"))
+                        if key in w["seen"]:
+                            continue
+                        w["seen"].add(key)
+                        y = w["y"].setdefault(date[:4] or "?", [0, 0])
+                        y[0] += 1; y[1] += amt
+                        w["cur"][cur] = w["cur"].get(cur, 0) + 1
+                        w["last"].append([date, buyer, round(amt), (aw.get("title") or what)[:120] + (f" ({cur})" if cur else ""), d.get("ocid") or ""])
+                        if len(w["last"]) > 40:
+                            w["last"].sort(reverse=True); del w["last"][12:]
+        except Exception as ex:
+            print("ocds", release, a["name"], ex)
+    for w in won.values():
+        w["last"].sort(reverse=True); del w["last"][12:]; w.pop("seen")
+    return won
+
+
+def attach_contracts(sh, country, won, keyof_rec, label, cur):
+    """Contracts on each company's page (detail "ct") and a one-line total in its search record."""
+    n = 0
+    for (c, _), recs in sh.co.items():
+        if c != country:
+            continue
+        for rec in recs:
+            w = won.get(keyof_rec(rec))
+            if not w:
+                continue
+            tot = sum(v[0] for v in w["y"].values()); amt = sum(v[1] for v in w["y"].values())
+            rec["h"] = " · ".join(x for x in (rec.get("h"), f"Public contracts ({label}): {tot:,} worth {cur} {amt:,.0f}") if x)
+            sh.detail(country, rec["id"], {"ct": {"sum": [[y, v[0], round(v[1])] for y, v in sorted(w["y"].items(), reverse=True)], "last": w["last"]}})
+            n += 1
+    return n
+
+
 def ecuador(sh, tmp):
     """Ecuador's Superintendencia de Compañías: every company in its directory (RUC, type, province), with the main figures
     from its filed accounts for each year in the ranking file (revenue, assets, equity, profit, tax, employees)."""
@@ -1273,7 +1338,9 @@ def write(sh, out):
     return shards
 
 
-DT_META = {"Dominican Republic": {"ct": {"cur": "DOP", "src": "DGCP open data (Dirección General de Contrataciones Públicas): contracts awarded"}},
+DT_META = {"Chile": {"ct": {"cur": "CLP", "src": "ChileCompra (Mercado Público) procurement data, OCDS via the Open Contracting Partnership data registry, 2025 on"}},
+           "Uruguay": {"ct": {"cur": "UYU", "src": "ARCE state purchases, OCDS via the Open Contracting Partnership data registry, 2023 on; amounts in the currency of each award"}},
+           "Dominican Republic": {"ct": {"cur": "DOP", "src": "DGCP open data (Dirección General de Contrataciones Públicas): contracts awarded"}},
            "Peru": {"sx": {"cur": "PEN", "src": "OECE (formerly OSCE) Registro Nacional de Proveedores: sanctioned, fined and court-debarred suppliers, and contract penalties", "cols": ["From", "To", "Sanction or penalty", "Resolution or contract", "Amount (PEN)"]}},
            "Colombia": {"ct": {"cur": "COP", "src": "SECOP II public contracts (Colombia Compra Eficiente, via datos.gov.co), 2023 on", "link": "https://community.secop.gov.co/Public/Tendering/OpportunityDetail/Index?noticeUID={}&isFromPublicArea=True"}},
            "Ecuador": {"fin": {"cur": "USD", "src": "Annual accounts filed with the Superintendencia de Compañías (ranking data)", "cols": EC_COLS},
@@ -1335,6 +1402,22 @@ def main():
             counts[label] = fn(sh, tmp)
         except Exception as e:
             errors.append(f"{label}: {e!r}"[:300])
+    digits = lambda x: re.sub(r"\D", "", x)
+    for country, release, keyof, keyrec, label, cur in (
+            ("Chile", "cl_ocds-files", lambda i: digits(re.sub(r"[-‐]?[\dkK]$", "", re.sub(r"^[A-Z]{2}-[A-Z]+-", "", i))),
+             lambda r: digits(r["id"][2:].split("-")[0]) if r["id"].startswith("CL") and not r["id"].startswith("CLCMF") else "", "ChileCompra, 2025 on", "CLP"),
+            ("Uruguay", "uy_ocds-files", lambda i: digits(re.sub(r"^[A-Z]{2}-[A-Z]+-", "", i)), lambda r: digits(r["id"][2:]), "ARCE, 2023 on", "UYU"),
+            ("Dominican Republic", "do_ocds-files", lambda i: digits(re.sub(r"^[A-Z]{2}-[A-Z]+-", "", i))[:9], lambda r: r["id"][2:], "DGCP, 2023 on", "DOP")):
+        try:
+            if not any(k for (c, k) in sh.co if c == country):
+                continue
+            if country == "Dominican Republic" and any("ct" in d for d in sh.dt.get(country, {}).values()):
+                continue  # contracts already attached from the DGCP API
+            won = ocds_won(release, tmp, keyof)
+            print(country, "contracts matched", attach_contracts(sh, country, won, keyrec, label, cur), "of", len(won), "suppliers")
+            del won
+        except Exception as e:
+            errors.append(f"{country} contracts: {e!r}"[:300])
     shards = write(sh, out)
     man = {"counts": counts, "errors": errors, "shards": shards}
     (out / "companies.json").write_text(json.dumps(man, ensure_ascii=False))
