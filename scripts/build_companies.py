@@ -291,6 +291,89 @@ def paraguay(sh, tmp):
     return n
 
 
+def _asset(tag, name_end, tmp, out):
+    assets = sorted((a for a in release_assets(tag) if a["name"].endswith(name_end)), key=lambda a: a["name"])
+    return fetch(assets[-1]["url"], tmp / out) if assets else None
+
+
+def _money(v):
+    try:
+        x = float(v)
+    except (TypeError, ValueError):
+        return ""
+    return f"US${x:,.0f}"
+
+
+def ecuador(sh, tmp):
+    """Ecuador's Superintendencia de Compañías: every company in its directory (RUC, type, province), with the main figures
+    from its filed accounts for each year in the ranking file (revenue, assets, equity, profit, tax, employees)."""
+    comp = _asset("ec_supercias-files", "_bi_compania.csv", tmp, "ec_co.csv")
+    if not comp:
+        return 0
+    ciiu = {}
+    p = _asset("ec_supercias-files", "_bi_ciiu.csv", tmp, "ec_ciiu.csv")
+    if p:
+        with open(p, encoding="utf-8", errors="replace", newline="") as fh:
+            for r in csv.DictReader(fh):
+                ciiu[(r.get("ciiu") or "").strip()] = (r.get("descripcion") or "").strip().rstrip(".").capitalize()
+    fin = {}
+    p = _asset("ec_supercias-files", "_bi_ranking.csv", tmp, "ec_rank.csv")
+    if p:
+        with open(p, encoding="utf-8", errors="replace", newline="") as fh:
+            for r in csv.DictReader(fh):
+                y = (r.get("anio") or "").strip()
+                if y < "2019":
+                    continue
+                fin.setdefault(r["expediente"].strip(), []).append(r)
+    n = 0
+    with open(comp, encoding="utf-8", errors="replace", newline="") as fh:
+        for r in csv.DictReader(fh):
+            exp, ruc, name = r["expediente"].strip(), r["ruc"].strip(), r["nombre"].strip()
+            if not name:
+                continue
+            rows = sorted(fin.get(exp, []), key=lambda x: x["anio"], reverse=True)
+            h, act = [], ""
+            for x in rows[:3]:
+                emp = (x.get("n_empleados") or "").split(".")[0]
+                bits = [f"revenue {_money(x.get('ingresos_ventas'))}" if x.get("ingresos_ventas") else "", f"assets {_money(x.get('activos'))}" if x.get("activos") else "",
+                        f"equity {_money(x.get('patrimonio'))}" if x.get("patrimonio") else "", f"net profit {_money(x.get('utilidad_neta'))}" if x.get("utilidad_neta") else "",
+                        f"income tax {_money(x.get('impuesto_renta'))}" if x.get("impuesto_renta") else "", f"{emp} employees" if emp and emp != "0" else "",
+                        f"ranked {x['posicion_general']} nationally" if (x.get("posicion_general") or "0") not in ("", "0") else ""]
+                h.append(f"{x['anio']}: " + ", ".join(b for b in bits if b))
+                act = act or ciiu.get((x.get("ciiu_n6") or "").strip(), "")
+            sh.company("Ecuador", {"id": "EC" + exp, "n": name, "t": f"RUC {ruc} · file no. {exp}", "s": "", "k": r["tipo"].strip().capitalize(),
+                                   "a": r["provincia"].strip().title(), "x": "https://appscvsgen.supercias.gob.ec/consultaCompanias/societario/busquedaCompanias.jsf",
+                                   "src": "Superintendencia de Compañías (company directory and filed accounts)",
+                                   "h": " · ".join(([f"Economic activity: {act}"] if act else []) + [f"Accounts {s}" for s in h])})
+            n += 1
+    return n
+
+
+def uruguay(sh, tmp):
+    """Uruguay's RUPE: the register of suppliers to the state (companies and sole traders), newest monthly extract."""
+    assets = sorted((a for a in release_assets("uy_rupe-files") if a["name"].endswith(".csv")), key=lambda a: a["name"])
+    if not assets:
+        return 0
+    months = {m: i for i, m in enumerate(["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"])}
+    def when(a):
+        m = re.search(r"rupe-([a-z]+)-(\d{4})", a["name"])
+        return (m.group(2), months.get(m.group(1), 0)) if m else ("0", 0)
+    a = max(assets, key=when)
+    p = fetch(a["url"], tmp / "uy.csv")
+    n, seen = 0, set()
+    with open(p, encoding="utf-8", errors="replace", newline="") as fh:
+        for r in csv.DictReader(fh, delimiter=";"):
+            rut, name = (r.get("identificacion_prov") or "").strip(), (r.get("denominacion_social_prov") or "").strip()
+            if not name or rut in seen:
+                continue
+            seen.add(rut)
+            sh.company("Uruguay", {"id": "UY" + rut, "n": name, "t": f"RUT {rut}", "s": f"State supplier status: {(r.get('estado_prov') or '').strip().lower()}",
+                                   "k": "", "a": ", ".join(x for x in [(r.get("domicilio_fiscal") or "").strip(), (r.get("localidad_prov") or "").strip().title(), (r.get("departamento_prov") or "").strip()] if x),
+                                   "x": "https://www.comprasestatales.gub.uy/rupe/", "src": "RUPE register of state suppliers (" + re.sub(r".*rupe-([a-z]+)-(\d{4}).*", lambda m: m.group(1).capitalize() + " " + m.group(2), a["name"]) + ")"})
+            n += 1
+    return n
+
+
 def brazil(sh, tmp):
     """Brazil's CNPJ register (Receita Federal). Kept for search: corporations (S.A.) and companies with declared capital of
     R$ 1 million or more, with their partners and shareholders. The full register stays in the archive."""
@@ -515,6 +598,11 @@ def main():
         counts["Brazil companies (CNPJ: S.A. and capital of R$ 1 million or more)"], counts["Brazil partners and shareholders (CNPJ)"] = c, p
     except Exception as e:
         errors.append(f"brazil: {e!r}"[:300])
+    for label, fn in (("Ecuador companies (Superintendencia de Compañías, with filed accounts)", ecuador), ("Uruguay state suppliers (RUPE)", uruguay)):
+        try:
+            counts[label] = fn(sh, tmp)
+        except Exception as e:
+            errors.append(f"{label}: {e!r}"[:300])
     shards = write(sh, out)
     man = {"counts": counts, "errors": errors, "shards": shards}
     (out / "companies.json").write_text(json.dumps(man, ensure_ascii=False))
