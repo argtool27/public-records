@@ -25,6 +25,34 @@ def show(name, url, pat=None, raw=0):
 import urllib.parse as _up
 Q3 = "SELECT ?s ?p ?o WHERE { ?s a <http://datos.cplt.cl/ontologias/infoprobidad/AccionDerecho> . ?s ?p ?o } LIMIT 40"
 show("CL sparql accion", "https://datos.cplt.cl/sparql?format=json&query=" + _up.quote(Q3), raw=6000)
+# round 13: energy, mining, trade (retry and detail)
+import urllib.request as _ur
+def show2(name, url, pat=None, raw=0, timeout=60):
+    try:
+        with _ur.urlopen(_ur.Request(url, headers={"User-Agent": UA}), timeout=timeout) as r:
+            t = r.read(900000).decode("utf-8", "replace")
+        out = f"OK {name} {len(t)}"
+        if pat: out += " :: " + " | ".join(list(dict.fromkeys(re.findall(pat, t)))[:40])[:2500]
+        if raw: out += " RAW:: " + re.sub(r"\s+", " ", t[:raw])
+        print(out)
+    except Exception as e:
+        print(f"ERR {name}: {e}")
+show2("CO socrata titulos", "https://www.datos.gov.co/api/catalog/v1?limit=15&q=titulos%20mineros", r'"name":"([^"]{5,120})"')
+show2("CO socrata titulos ids", "https://www.datos.gov.co/api/catalog/v1?limit=15&q=titulos%20mineros", r'"id":"([a-z0-9]{4}-[a-z0-9]{4})"')
+show2("CO socrata hidrocarburos", "https://www.datos.gov.co/api/catalog/v1?limit=15&q=produccion%20hidrocarburos", r'"name":"([^"]{5,120})"')
+show2("CO socrata regalias", "https://www.datos.gov.co/api/catalog/v1?limit=15&q=regalias%20mineria", r'"name":"([^"]{5,120})"')
+show2("CL dus pkg", "https://datos.gob.cl/api/3/action/package_search?q=DUS+exportaciones&rows=5", r'"url": ?"([^"]+)"')
+show2("CL din pkg", "https://datos.gob.cl/api/3/action/package_search?q=DIN+importaciones&rows=5", r'"url": ?"([^"]+)"')
+show2("AR energia pozo", "http://datos.energia.gob.ar/api/3/action/package_search?q=produccion%20pozo&rows=10", r'"url": ?"([^"]+\.csv)"', timeout=120)
+show2("BR anm http", "http://app.anm.gov.br/dadosabertos/SIGMINE/PROCESSOS_MINERARIOS/", r'href="([^"]+)"', timeout=90)
+show2("BR dados anm", "https://dados.gov.br/api/publico/conjuntos-dados?nome=anm", raw=500)
+show2("EITI CO", "https://eiti.org/api/v2.0/summary_data/CO2022", raw=1500)
+show2("EITI revenue", "https://eiti.org/api/v2.0/revenue?filter[country]=CO&page=1", raw=800)
+show2("PY dnit datos", "https://www.dnit.gov.py/web/portal-institucional/datos-abiertos", r'href="([^"]*(?:csv|xlsx|zip|aduan|comercio)[^"]*)"')
+show2("EC senae est", "https://www.aduana.gob.ec/", r'href="([^"]*(?:estadist|datos|comercio)[^"]*)"')
+show2("PE sunat aduanas", "https://www.sunat.gob.pe/estadisticasestudios/busqueda_exportadores.html", raw=300)
+show2("PE ingemmet geocatmin", "https://geocatmin.ingemmet.gob.pe/geocatmin/", raw=300)
+
 # round 12: energy, mining, trade
 show("BR anm sigmine", "https://app.anm.gov.br/dadosabertos/SIGMINE/PROCESSOS_MINERARIOS/", r'href="([^"]+\.(?:zip|csv))"')
 show("BR anm cfem", "https://app.anm.gov.br/dadosabertos/ARRECADACAO/", r'href="([^"]+\.(?:zip|csv))"')
