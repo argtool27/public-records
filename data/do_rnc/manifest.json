@@ -1,0 +1,22 @@
+{
+ "errors": [],
+ "files": {
+  "https://dgii.gov.do/app/WebApps/Consultas/RNC/DGII_RNC.zip": {
+   "last_checked": "2026-12-10T03:23:18+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_800eb62f3e_DGII_RNC.zip",
+     "bytes": 23059848,
+     "fetched": "2026-12-10T03:23:18+00:00",
+     "sha256": "800eb62f3e1ac88736de58a9fed1c1fdd2d6136ed432c3353632b983a7a0af02",
+     "stored": true
+    }
+   ]
+  }
+ },
+ "last_run": "2026-12-10T03:23:18+00:00",
+ "links_seen": [
+  "https://dgii.gov.do/app/WebApps/Consultas/RNC/DGII_RNC.zip"
+ ],
+ "source": "Dominican Republic: DGII list of all taxpayer numbers (RNC) with names, activity and status"
+}
