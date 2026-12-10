@@ -22,9 +22,18 @@ import sys
 BASE = "https://github.com/argtool27/public-records/releases/download/app-data/"
 
 
+CO_BASE = "https://github.com/argtool27/public-records/releases/download/app-data-co/"
+
+
 def fetch(name, dest):
     dest.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(["curl", "-sSfL", "--retry", "3", "-o", str(dest), BASE + name.replace(" ", ".")], check=True)  # GitHub stores spaces in asset names as dots
+    url = name.replace(" ", ".")  # GitHub stores spaces in asset names as dots
+    bases = [CO_BASE, BASE] if name.startswith(("co__", "pe__")) else [BASE]  # company files moved to their own release (1,000-file limit)
+    for i, b in enumerate(bases):
+        r = subprocess.run(["curl", "-sSfL", "--retry", "3", "-o", str(dest), b + url])
+        if r.returncode == 0:
+            return
+    raise subprocess.CalledProcessError(r.returncode, "curl " + url)
 
 
 PART = os.environ.get("APP_PART", "records")
