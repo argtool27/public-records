@@ -1,0 +1,165 @@
+{
+ "errors": [],
+ "files": {
+  "https://catalogodatos.gub.uy/dataset/26f9e1b9-1bef-4900-8815-3003c7d62367/resource/0cfa4489-3723-47a7-bb31-eaa5a311120f/download/rupe-febrero-2023.csv": {
+   "last_checked": "2026-12-10T02:50:07+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_29523c8f0f_rupe-febrero-2023.csv",
+     "bytes": 10157579,
+     "fetched": "2026-12-10T02:50:07+00:00",
+     "sha256": "29523c8f0f3a5da67f8ee10aa85ce0fa34b5118165f53c8450503cf59d0cff41",
+     "stored": true
+    }
+   ]
+  },
+  "https://catalogodatos.gub.uy/dataset/26f9e1b9-1bef-4900-8815-3003c7d62367/resource/0f22879f-99a6-40f8-b777-552d58da4fc3/download/rupe-agosto-2023.csv": {
+   "last_checked": "2026-12-10T02:53:32+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_8dc43c9086_rupe-agosto-2023.csv",
+     "bytes": 10680367,
+     "fetched": "2026-12-10T02:53:32+00:00",
+     "sha256": "8dc43c9086415234cebbdc9098eae215b8963fdc26a2034eb053b62058eca6b4",
+     "stored": true
+    }
+   ]
+  },
+  "https://catalogodatos.gub.uy/dataset/26f9e1b9-1bef-4900-8815-3003c7d62367/resource/1b83c0f2-2d2b-480a-bde1-de9b0e4b17b7/download/rupe-noviembre-2023.csv": {
+   "last_checked": "2026-12-10T02:55:11+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_6e2f345c2b_rupe-noviembre-2023.csv",
+     "bytes": 10919766,
+     "fetched": "2026-12-10T02:55:11+00:00",
+     "sha256": "6e2f345c2b379df7f8b3d2b17d7a0e700cc754b3229d765f94df5822322d33b6",
+     "stored": true
+    }
+   ]
+  },
+  "https://catalogodatos.gub.uy/dataset/26f9e1b9-1bef-4900-8815-3003c7d62367/resource/57a2cec0-3bb8-4bb1-b4dc-ba7b1418603a/download/rupe-marzo-2023.csv": {
+   "last_checked": "2026-12-10T02:50:52+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_927b36c6e2_rupe-marzo-2023.csv",
+     "bytes": 10262482,
+     "fetched": "2026-12-10T02:50:52+00:00",
+     "sha256": "927b36c6e220a61e2e261f1cbe8ea9f0b3ca8cf899fb9bf08123de49ea3727e9",
+     "stored": true
+    }
+   ]
+  },
+  "https://catalogodatos.gub.uy/dataset/26f9e1b9-1bef-4900-8815-3003c7d62367/resource/7941f67c-28d8-469c-b33c-0487cd7011b5/download/rupe-julio-2023.csv": {
+   "last_checked": "2026-12-10T02:52:59+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_45577409af_rupe-julio-2023.csv",
+     "bytes": 10569444,
+     "fetched": "2026-12-10T02:52:59+00:00",
+     "sha256": "45577409afc868e4aa4e7311a36909fbf2cecd61cd46d9f2eb2526d0ed2d635b",
+     "stored": true
+    }
+   ]
+  },
+  "https://catalogodatos.gub.uy/dataset/26f9e1b9-1bef-4900-8815-3003c7d62367/resource/8ce6fbc1-3469-4a86-9353-03fd3a886ef3/download/rupe-setiembre-2023.csv": {
+   "last_checked": "2026-12-10T02:54:08+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_38e2bfa8dc_rupe-setiembre-2023.csv",
+     "bytes": 10769563,
+     "fetched": "2026-12-10T02:54:08+00:00",
+     "sha256": "38e2bfa8dc2e1b5724c15b6e903e0ad596b97f1cc5b651c0bd6dc60f1541d293",
+     "stored": true
+    }
+   ]
+  },
+  "https://catalogodatos.gub.uy/dataset/26f9e1b9-1bef-4900-8815-3003c7d62367/resource/a71964f4-8f9e-4034-a4e7-f91c4c75198e/download/rupe-octubre-2023.csv": {
+   "last_checked": "2026-12-10T02:54:36+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_21e541ee49_rupe-octubre-2023.csv",
+     "bytes": 10840740,
+     "fetched": "2026-12-10T02:54:36+00:00",
+     "sha256": "21e541ee4927424da69425aa6be067b3b2563f5118cddb4fcf23881ebf02b007",
+     "stored": true
+    }
+   ]
+  },
+  "https://catalogodatos.gub.uy/dataset/26f9e1b9-1bef-4900-8815-3003c7d62367/resource/accf6acf-6c8a-4496-9962-e425402da9be/download/rupe-junio-2023.csv": {
+   "last_checked": "2026-12-10T02:52:11+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_973b3bae92_rupe-junio-2023.csv",
+     "bytes": 10485127,
+     "fetched": "2026-12-10T02:52:11+00:00",
+     "sha256": "973b3bae920e7d04f6af915f0e4cf4910e5b3f19c382a8acbea1c7386f5ee73d",
+     "stored": true
+    }
+   ]
+  },
+  "https://catalogodatos.gub.uy/dataset/26f9e1b9-1bef-4900-8815-3003c7d62367/resource/af4b1d1e-bd87-43dc-a263-bffa02502a59/download/rupe-diciembre-2023.csv": {
+   "last_checked": "2026-12-10T02:55:47+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_c436311a6f_rupe-diciembre-2023.csv",
+     "bytes": 10978697,
+     "fetched": "2026-12-10T02:55:47+00:00",
+     "sha256": "c436311a6fcf1ec25f530ce9e7ba06ec0cceb8f2b6cb4cbf395490d1c27b7197",
+     "stored": true
+    }
+   ]
+  },
+  "https://catalogodatos.gub.uy/dataset/26f9e1b9-1bef-4900-8815-3003c7d62367/resource/c8ec389e-a42e-4829-8cc9-a6fb8a7d9d39/download/rupe-abril-2023.csv": {
+   "last_checked": "2026-12-10T02:51:17+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_7ab3a75a7b_rupe-abril-2023.csv",
+     "bytes": 10316611,
+     "fetched": "2026-12-10T02:51:17+00:00",
+     "sha256": "7ab3a75a7bb15e4d33e6e2e74d3536d7cc01edd36f329500566e7940cc42dfea",
+     "stored": true
+    }
+   ]
+  },
+  "https://catalogodatos.gub.uy/dataset/26f9e1b9-1bef-4900-8815-3003c7d62367/resource/d8566f1f-975e-4106-8989-9af82d399c30/download/rupe-enero-2023.csv": {
+   "last_checked": "2026-12-10T02:49:34+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_c2f0c8d610_rupe-enero-2023.csv",
+     "bytes": 10089989,
+     "fetched": "2026-12-10T02:49:34+00:00",
+     "sha256": "c2f0c8d61026dafd3a54e22cbdfb7193f85e7db7a1ebcc55913bc473a7c3aa71",
+     "stored": true
+    }
+   ]
+  },
+  "https://catalogodatos.gub.uy/dataset/26f9e1b9-1bef-4900-8815-3003c7d62367/resource/ebc8abc8-bf57-4d85-8534-3af64c6e17fb/download/rupe-mayo-2023.csv": {
+   "last_checked": "2026-12-10T02:51:43+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_73277a01a9_rupe-mayo-2023.csv",
+     "bytes": 10411882,
+     "fetched": "2026-12-10T02:51:43+00:00",
+     "sha256": "73277a01a97fc789984adef047b5c8852bdf929701189c14cc2fa07277404f53",
+     "stored": true
+    }
+   ]
+  }
+ },
+ "last_run": "2026-12-10T02:55:47+00:00",
+ "links_seen": [
+  "https://catalogodatos.gub.uy/dataset/26f9e1b9-1bef-4900-8815-3003c7d62367/resource/d8566f1f-975e-4106-8989-9af82d399c30/download/rupe-enero-2023.csv",
+  "https://catalogodatos.gub.uy/dataset/26f9e1b9-1bef-4900-8815-3003c7d62367/resource/0cfa4489-3723-47a7-bb31-eaa5a311120f/download/rupe-febrero-2023.csv",
+  "https://catalogodatos.gub.uy/dataset/26f9e1b9-1bef-4900-8815-3003c7d62367/resource/57a2cec0-3bb8-4bb1-b4dc-ba7b1418603a/download/rupe-marzo-2023.csv",
+  "https://catalogodatos.gub.uy/dataset/26f9e1b9-1bef-4900-8815-3003c7d62367/resource/c8ec389e-a42e-4829-8cc9-a6fb8a7d9d39/download/rupe-abril-2023.csv",
+  "https://catalogodatos.gub.uy/dataset/26f9e1b9-1bef-4900-8815-3003c7d62367/resource/ebc8abc8-bf57-4d85-8534-3af64c6e17fb/download/rupe-mayo-2023.csv",
+  "https://catalogodatos.gub.uy/dataset/26f9e1b9-1bef-4900-8815-3003c7d62367/resource/accf6acf-6c8a-4496-9962-e425402da9be/download/rupe-junio-2023.csv",
+  "https://catalogodatos.gub.uy/dataset/26f9e1b9-1bef-4900-8815-3003c7d62367/resource/7941f67c-28d8-469c-b33c-0487cd7011b5/download/rupe-julio-2023.csv",
+  "https://catalogodatos.gub.uy/dataset/26f9e1b9-1bef-4900-8815-3003c7d62367/resource/0f22879f-99a6-40f8-b777-552d58da4fc3/download/rupe-agosto-2023.csv",
+  "https://catalogodatos.gub.uy/dataset/26f9e1b9-1bef-4900-8815-3003c7d62367/resource/8ce6fbc1-3469-4a86-9353-03fd3a886ef3/download/rupe-setiembre-2023.csv",
+  "https://catalogodatos.gub.uy/dataset/26f9e1b9-1bef-4900-8815-3003c7d62367/resource/a71964f4-8f9e-4034-a4e7-f91c4c75198e/download/rupe-octubre-2023.csv",
+  "https://catalogodatos.gub.uy/dataset/26f9e1b9-1bef-4900-8815-3003c7d62367/resource/1b83c0f2-2d2b-480a-bde1-de9b0e4b17b7/download/rupe-noviembre-2023.csv",
+  "https://catalogodatos.gub.uy/dataset/26f9e1b9-1bef-4900-8815-3003c7d62367/resource/af4b1d1e-bd87-43dc-a263-bffa02502a59/download/rupe-diciembre-2023.csv"
+ ],
+ "source": "Uruguay: RUPE register of state suppliers (monthly extracts)"
+}
