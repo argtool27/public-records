@@ -295,7 +295,7 @@ def ve_armando(o):
             text = "\n".join(x for x in [r["title"], r.get("excerpt", ""), ("Named and tagged: " + "; ".join(names)) if names else "", ("Sections: " + subj) if subj else ""] if x)
             doc = {"src": "Venezuela: Armando.info investigations", "org": "Venezuela", "kind": "Investigation" if r["kind"] == "article" else "Profile of a person or company",
                    "date": r.get("date", ""), "title": r["title"], "url": r.get("url"), "lead": r.get("excerpt", "")[:400]}
-            o.add("ve_armando", doc, text, always=(r["kind"] != "article" or not r.get("date")))
+            o.add("ve_armando", doc, text, always=True)  # small index: kept whole, all years
 
 
 def main():
