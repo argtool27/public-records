@@ -1,0 +1,1829 @@
+{
+ "errors": [],
+ "files": {
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/1TermoAditivoAnexoIBraskemS.A..pdf": {
+   "last_checked": "2026-12-10T16:57:59+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_f0e3b9db72_1TermoAditivoAnexoIBraskemS.A..pdf",
+     "bytes": 511163,
+     "fetched": "2026-12-10T16:57:59+00:00",
+     "sha256": "f0e3b9db723641725cf9b60abc784df03b0dcb2a3cfad0da91bc6420e2cf5799",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/1TermoAditivoAnexoIIINovaParticipaesS.A.pdf": {
+   "last_checked": "2026-12-10T16:55:16+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_331a2148af_1TermoAditivoAnexoIIINovaParticipaesS.A.pdf",
+     "bytes": 604808,
+     "fetched": "2026-12-10T16:55:16+00:00",
+     "sha256": "331a2148af65c81307fd87058ca48ac8558d41d1700b47c17e82ce57f38ba1c8",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/1TermoAditivoAnexoIINovaParticipaesS.A.pdf": {
+   "last_checked": "2026-12-10T16:55:10+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_375d05c128_1TermoAditivoAnexoIINovaParticipaesS.A.pdf",
+     "bytes": 607755,
+     "fetched": "2026-12-10T16:55:10+00:00",
+     "sha256": "375d05c128ac2ba168de76c0aa7065fffbdae87b20d8ea1969c4ed23dfa50819",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/1TermoAditivoAnexoINovaParticipaesS.A.pdf": {
+   "last_checked": "2026-12-10T16:55:04+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_34893debd2_1TermoAditivoAnexoINovaParticipaesS.A.pdf",
+     "bytes": 1290296,
+     "fetched": "2026-12-10T16:55:04+00:00",
+     "sha256": "34893debd23133ba4f74c8152be53c4cd13c02c07393cabe2168e3dc155c273f",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/1TermoAditivoAnexoIVOAS.pdf": {
+   "last_checked": "2026-12-10T16:54:02+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_834817ef72_1TermoAditivoAnexoIVOAS.pdf",
+     "bytes": 1995392,
+     "fetched": "2026-12-10T16:54:02+00:00",
+     "sha256": "834817ef7264bafc336a62dff1ee2d0ca5249c6224fd2df89d57ee791a207112",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/1TermoAditivoAnexoVOAS.pdf": {
+   "last_checked": "2026-12-10T16:54:09+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_8367dd5c5c_1TermoAditivoAnexoVOAS.pdf",
+     "bytes": 1199436,
+     "fetched": "2026-12-10T16:54:09+00:00",
+     "sha256": "8367dd5c5c18017ddc5e12fd3844c58dd6886d1f7958b1865ab0be35be874fe2",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/1TermoAditivoNovaParticipaesS.A.pdf": {
+   "last_checked": "2026-12-10T16:54:57+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_e641330cf7_1TermoAditivoNovaParticipaesS.A.pdf",
+     "bytes": 9101361,
+     "fetched": "2026-12-10T16:54:57+00:00",
+     "sha256": "e641330cf7442555b61262ffe440a1e8dfcbb7ca8be12b86846b3e6bec71dbde",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/1TermoAditivoOAS.pdf": {
+   "last_checked": "2026-12-10T16:53:54+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_ec6b5b4840_1TermoAditivoOAS.pdf",
+     "bytes": 3199605,
+     "fetched": "2026-12-10T16:53:54+00:00",
+     "sha256": "ec6b5b48407364b84925f46c4ee5356147880d253573263a28757514f175d95d",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/1TermoBraskemS.A.pdf": {
+   "last_checked": "2026-12-10T16:57:54+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_8d096b9ab6_1TermoBraskemS.A.pdf",
+     "bytes": 4151421,
+     "fetched": "2026-12-10T16:57:54+00:00",
+     "sha256": "8d096b9ab69ad283c43efd5bd15c70805a9e0e9e0f87571809e207d1691ba7e8",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/2TermoAditivoOAS.pdf": {
+   "last_checked": "2026-12-10T16:53:45+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_9b9fa82fd5_2TermoAditivoOAS.pdf",
+     "bytes": 9599554,
+     "fetched": "2026-12-10T16:53:45+00:00",
+     "sha256": "9b9fa82fd539b22c35568663ed78f9149fee7d3bf1f6842dc2d36264e2990f67",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Acordo.pdf": {
+   "last_checked": "2026-12-10T16:42:39+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_fb4e4d9a17_Acordo.pdf",
+     "bytes": 18263765,
+     "fetched": "2026-12-10T16:42:39+00:00",
+     "sha256": "fb4e4d9a17f0a4108db68fb3d24e264b3247c9946cb86fa3a72b378fa0c3d2b1",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AcordoAndradeGutierrez.pdf": {
+   "last_checked": "2026-12-10T16:58:20+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_b07c66fd85_AcordoAndradeGutierrez.pdf",
+     "bytes": 10398153,
+     "fetched": "2026-12-10T16:58:20+00:00",
+     "sha256": "b07c66fd85b191a4a97bc1df168520ec177a58046d7b36ebb74e201722090599",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AcordoBRASKEMS.A.pdf": {
+   "last_checked": "2026-12-10T16:56:45+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_eb833b54d5_AcordoBRASKEMS.A.pdf",
+     "bytes": 9394780,
+     "fetched": "2026-12-10T16:56:45+00:00",
+     "sha256": "eb833b54d59627a829285895dea1e660932b35f13f5a3ce1561b1d137f992143",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AcordoCARRENTALSYSTEMSDOBRASIL.pdf": {
+   "last_checked": "2026-12-10T16:52:28+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_24d3ca40a0_AcordoCARRENTALSYSTEMSDOBRASIL.pdf",
+     "bytes": 20289832,
+     "fetched": "2026-12-10T16:52:28+00:00",
+     "sha256": "24d3ca40a03a2e4c21e1c3cf01e15da877927332abd3cc9ea95c990fece9629e",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AcordoGOL.pdf": {
+   "last_checked": "2026-12-10T16:45:41+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_9479df1da1_AcordoGOL.pdf",
+     "bytes": 15795957,
+     "fetched": "2026-12-10T16:45:41+00:00",
+     "sha256": "9479df1da10bf0f5f12cf917d79bd2d7f17b2e9e92f74397abfeb811157e8c9e",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AcordoJBJPrima.pdf": {
+   "last_checked": "2026-12-10T16:38:53+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_7cd9923da0_AcordoJBJPrima.pdf",
+     "bytes": 947553,
+     "fetched": "2026-12-10T16:38:53+00:00",
+     "sha256": "7cd9923da0f7a4459ec73f3de398a7ec3cdf5edf200b65b9c73bb099c794ed3a",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AcordoOdebrecht.pdf": {
+   "last_checked": "2026-12-10T16:59:09+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_db3fe4e1d1_AcordoOdebrecht.pdf",
+     "bytes": 2621440,
+     "fetched": "2026-12-10T16:59:09+00:00",
+     "sha256": "db3fe4e1d1c5c121687d0955eadf16ff6ac7e9ac5dd94412f6cf702e6caa35ca",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AcordoRollsRoycePLC.pdf": {
+   "last_checked": "2026-12-10T16:47:56+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_7418ba9a36_AcordoRollsRoycePLC.pdf",
+     "bytes": 20346623,
+     "fetched": "2026-12-10T16:47:56+00:00",
+     "sha256": "7418ba9a3679f9a9528606001f35f5facf93e4a149fd57f3da54e871b5035d44",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AcordoStericycle.pdf": {
+   "last_checked": "2026-12-10T16:46:56+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_be9b0f8f47_AcordoStericycle.pdf",
+     "bytes": 5389691,
+     "fetched": "2026-12-10T16:46:56+00:00",
+     "sha256": "be9b0f8f47fb8d922afef616c0e6dc4a070bead5241f56e9456a7f9f78df3d81",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AcordoTechnip.pdf": {
+   "last_checked": "2026-12-10T16:56:27+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_ae56d21e59_AcordoTechnip.pdf",
+     "bytes": 8645027,
+     "fetched": "2026-12-10T16:56:27+00:00",
+     "sha256": "ae56d21e59aa0a8e774b8ffd300eda3dd37df5a980cc7eb894129f665923eeff",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AcordoUTCParticipaesS.A.pdf": {
+   "last_checked": "2026-12-10T17:00:48+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_22f53f2d1a_AcordoUTCParticipaesS.A.pdf",
+     "bytes": 19990624,
+     "fetched": "2026-12-10T17:00:48+00:00",
+     "sha256": "22f53f2d1a8fbdb12dc3496f1db459127e122d691749f233ac516a9b0fa20a6d",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Acordo_2841657_06_Anexo_IV_tarjado.pdf": {
+   "last_checked": "2026-12-10T16:58:46+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_b98a54c186_Acordo_2841657_06_Anexo_IV_tarjado.pdf",
+     "bytes": 1091793,
+     "fetched": "2026-12-10T16:58:46+00:00",
+     "sha256": "b98a54c186cc8e8cd37c70f4c9f058bbbab9007b5ce2c16e02ce83adcf37ab56",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Acordo_BRF.pdf": {
+   "last_checked": "2026-12-10T16:43:30+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_e4b0199f8d_Acordo_BRF.pdf",
+     "bytes": 19532533,
+     "fetched": "2026-12-10T16:43:30+00:00",
+     "sha256": "e4b0199f8d1f355435d715b0abea39d947a06afd397b9a6dec17cfa100634fb0",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Acordo_KeppelOffshoreMarine.pdf": {
+   "last_checked": "2026-12-10T16:44:49+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_0e78b1b7aa_Acordo_KeppelOffshoreMarine.pdf",
+     "bytes": 3180057,
+     "fetched": "2026-12-10T16:44:49+00:00",
+     "sha256": "0e78b1b7aacfe8f0e9bb35676381b9d509e4ade42af6432921317493a0b2da73",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Acordo_tarjado.pdf": {
+   "last_checked": "2026-12-10T16:41:42+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_8bb6c27569_Acordo_tarjado.pdf",
+     "bytes": 4490834,
+     "fetched": "2026-12-10T16:41:42+00:00",
+     "sha256": "8bb6c27569b99c79405b3a128e58087c516a3296e6d8fa7c7ce76152bd2a49f9",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AcordodeLeniencia_com_tarja_samsung.pdf": {
+   "last_checked": "2026-12-10T16:51:38+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_17666a4b39_AcordodeLeniencia_com_tarja_samsung.pdf",
+     "bytes": 9104359,
+     "fetched": "2026-12-10T16:51:38+00:00",
+     "sha256": "17666a4b39ec1cbf4cec6f46481898035cfb3d0826dd5615d40f8e828a60ca4c",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoIII.pdf": {
+   "last_checked": "2026-12-10T16:48:49+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_ff4007d8f8_AnexoIII.pdf",
+     "bytes": 2049461,
+     "fetched": "2026-12-10T16:48:49+00:00",
+     "sha256": "ff4007d8f85bf5b7365d0b17230e8d0a04943167b2cb9d3f45288aff2f95f3b1",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoIIIAMEC.pdf": {
+   "last_checked": "2026-12-10T16:49:22+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_4585bdbefc_AnexoIIIAMEC.pdf",
+     "bytes": 1067723,
+     "fetched": "2026-12-10T16:49:22+00:00",
+     "sha256": "4585bdbefcfe837aec14a562dc1dd1bc57e323f8d6900f5cc029680b16d89dcd",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoIIICamargoCorra.pdf": {
+   "last_checked": "2026-12-10T16:55:48+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_e9192a5af7_AnexoIIICamargoCorra.pdf",
+     "bytes": 2082367,
+     "fetched": "2026-12-10T16:55:48+00:00",
+     "sha256": "e9192a5af7e425e6f23d7806175b9d3f7bdf606cacbe52babfe16a8183da61a3",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoIIIJBJPrima.pdf": {
+   "last_checked": "2026-12-10T16:39:04+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_e02ee70152_AnexoIIIJBJPrima.pdf",
+     "bytes": 273150,
+     "fetched": "2026-12-10T16:39:04+00:00",
+     "sha256": "e02ee70152f0ff9302f1cf87818cd5126101fca679a7ca494313fcaebee113bd",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoIIIRentalSystemsdoBrasil.pdf": {
+   "last_checked": "2026-12-10T16:52:42+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_b3434003d5_AnexoIIIRentalSystemsdoBrasil.pdf",
+     "bytes": 1422477,
+     "fetched": "2026-12-10T16:52:42+00:00",
+     "sha256": "b3434003d50da50e4c5767ae0b0fe7efdafbefec68949ecaff9df0c4a1d4f96f",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoIIIRollsRoycePLC.pdf": {
+   "last_checked": "2026-12-10T16:48:02+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_8d7bd5e915_AnexoIIIRollsRoycePLC.pdf",
+     "bytes": 625089,
+     "fetched": "2026-12-10T16:48:02+00:00",
+     "sha256": "8d7bd5e9155dca8b44bc6c8fa3f3a0793ee164544ff409518d0bd45510bb93d3",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoIIIStericycle.pdf": {
+   "last_checked": "2026-12-10T16:47:02+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_b150113f90_AnexoIIIStericycle.pdf",
+     "bytes": 1156651,
+     "fetched": "2026-12-10T16:47:02+00:00",
+     "sha256": "b150113f908d58defb72e5f6388ecf5b73566de2d8e5827cb9097280dcbe61d2",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoIIIUTCParticipaesS.A.pdf": {
+   "last_checked": "2026-12-10T17:00:58+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_617ad1487e_AnexoIIIUTCParticipaesS.A.pdf",
+     "bytes": 2040655,
+     "fetched": "2026-12-10T17:00:58+00:00",
+     "sha256": "617ad1487ec38ef15e881d854906c6545066081543d1e7bd7620fa098e0c59a3",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoIII_KeppelOffshoreMarine.pdf": {
+   "last_checked": "2026-12-10T16:44:55+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_1bcb89e08e_AnexoIII_KeppelOffshoreMarine.pdf",
+     "bytes": 710958,
+     "fetched": "2026-12-10T16:44:55+00:00",
+     "sha256": "1bcb89e08e1033ba3daa473ef7ef42977b2d29557f8fc71558a04308d8c92fb5",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoIIJBJPrima.pdf": {
+   "last_checked": "2026-12-10T16:38:59+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_af854724b4_AnexoIIJBJPrima.pdf",
+     "bytes": 461007,
+     "fetched": "2026-12-10T16:38:59+00:00",
+     "sha256": "af854724b40b1e3d89bea7e4c2cfebdb9ab72464157b9f2cfa080c74a0cef760",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoIIRentalSystemsdoBrasil.pdf": {
+   "last_checked": "2026-12-10T16:52:35+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_67974d8565_AnexoIIRentalSystemsdoBrasil.pdf",
+     "bytes": 1147836,
+     "fetched": "2026-12-10T16:52:35+00:00",
+     "sha256": "67974d8565e0587dfde5b14fef76b9a7ee22966eb08ab7d8cb0e2298b718f816",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoIV.pdf": {
+   "last_checked": "2026-12-10T16:48:55+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_e4ebbd71de_AnexoIV.pdf",
+     "bytes": 713988,
+     "fetched": "2026-12-10T16:48:55+00:00",
+     "sha256": "e4ebbd71de5a2bfdf2ebb2177d119f1713335a1fc3c6b777d541a6bbd78bd2fa",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoIVAMEC.pdf": {
+   "last_checked": "2026-12-10T16:49:43+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_14c29cc435_AnexoIVAMEC.pdf",
+     "bytes": 510898,
+     "fetched": "2026-12-10T16:49:43+00:00",
+     "sha256": "14c29cc435c3c0852b013d1444a78d70b08b124a37dd92a2ed379a3e15747b40",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoIVCamargoCorra.pdf": {
+   "last_checked": "2026-12-10T16:55:54+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_c893c2e74b_AnexoIVCamargoCorra.pdf",
+     "bytes": 335907,
+     "fetched": "2026-12-10T16:55:54+00:00",
+     "sha256": "c893c2e74b35234f33e943c10fe889a64e216af735fc2cc1f5f1e06c1e3424c1",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoIVJBJPrima.pdf": {
+   "last_checked": "2026-12-10T16:39:09+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_b741c95dfb_AnexoIVJBJPrima.pdf",
+     "bytes": 787147,
+     "fetched": "2026-12-10T16:39:09+00:00",
+     "sha256": "b741c95dfbb497359ac2233b9008666fcac6bd0162e24d15ac47931fe5bd9a8b",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoIVOdebrecht.pdf": {
+   "last_checked": "2026-12-10T16:59:18+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_81a864214f_AnexoIVOdebrecht.pdf",
+     "bytes": 974952,
+     "fetched": "2026-12-10T16:59:18+00:00",
+     "sha256": "81a864214fdcf779a69aa9657863a3ca002e6908ba5dd371ee940f0fe3c2ba09",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoIVRentalSystemsdoBrasil.pdf": {
+   "last_checked": "2026-12-10T16:52:51+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_77aceef7a1_AnexoIVRentalSystemsdoBrasil.pdf",
+     "bytes": 2497728,
+     "fetched": "2026-12-10T16:52:51+00:00",
+     "sha256": "77aceef7a1a64ad278b8fb467cc01015a4236d90a7c8e107e9e5a128c08aa285",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoIVRollsRoycePLC.pdf": {
+   "last_checked": "2026-12-10T16:48:11+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_8fafda5886_AnexoIVRollsRoycePLC.pdf",
+     "bytes": 1773097,
+     "fetched": "2026-12-10T16:48:11+00:00",
+     "sha256": "8fafda5886eb8cc5d02b1d845781b069c80c67827f4681a6b777bf5032951d5d",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoIVStericycle.pdf": {
+   "last_checked": "2026-12-10T16:47:11+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_7b891ee2a5_AnexoIVStericycle.pdf",
+     "bytes": 2070789,
+     "fetched": "2026-12-10T16:47:11+00:00",
+     "sha256": "7b891ee2a523c9d45831564a25b1c32cf2d03139d21700b157158ae4d905c52c",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoIV_BRF.pdf": {
+   "last_checked": "2026-12-10T16:43:52+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_c1a22dc4d3_AnexoIV_BRF.pdf",
+     "bytes": 2057782,
+     "fetched": "2026-12-10T16:43:52+00:00",
+     "sha256": "c1a22dc4d3774d4a8e8e23f68796c19429fb9f86beb526932d5375f8bc1c2310",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoIV_KeppelOffshoreMarine.pdf": {
+   "last_checked": "2026-12-10T16:45:01+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_365bb1a25e_AnexoIV_KeppelOffshoreMarine.pdf",
+     "bytes": 629657,
+     "fetched": "2026-12-10T16:45:01+00:00",
+     "sha256": "365bb1a25eecca11a41d1ad9acfa59e22efc7fb2b1dd2adf76807ca7b8261e2f",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoIXBraskemS.A.pdf": {
+   "last_checked": "2026-12-10T16:57:30+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_68ce1297db_AnexoIXBraskemS.A.pdf",
+     "bytes": 2728468,
+     "fetched": "2026-12-10T16:57:30+00:00",
+     "sha256": "68ce1297db5c75f0a5888f5bdde12bb910446eb310a92d44b67f4fe37679cd0b",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoV.pdf": {
+   "last_checked": "2026-12-10T16:49:01+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_e8dd9ceed9_AnexoV.pdf",
+     "bytes": 836183,
+     "fetched": "2026-12-10T16:49:01+00:00",
+     "sha256": "e8dd9ceed928e7b14801fb89ffd51ec53a3cc9352968e9058d0565d4820b0e72",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoVAMEC.pdf": {
+   "last_checked": "2026-12-10T16:49:51+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_88d2be2ec8_AnexoVAMEC.pdf",
+     "bytes": 2170637,
+     "fetched": "2026-12-10T16:49:51+00:00",
+     "sha256": "88d2be2ec8ee7bf500753eea4fe2978b5f3348b3630801b442b1e82249b6a0eb",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoVAOdebrecht.pdf": {
+   "last_checked": "2026-12-10T16:59:30+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_30479818a2_AnexoVAOdebrecht.pdf",
+     "bytes": 362571,
+     "fetched": "2026-12-10T16:59:30+00:00",
+     "sha256": "30479818a223a5a15bf73ed6b03fec25a46918452f26d317dc73a01fc20c9311",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoVCamargoCorra.pdf": {
+   "last_checked": "2026-12-10T16:55:59+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_a78771249a_AnexoVCamargoCorra.pdf",
+     "bytes": 510725,
+     "fetched": "2026-12-10T16:55:59+00:00",
+     "sha256": "a78771249ae978048e456c172528b82f4577c2676174ee2687b1c9faa1b4bd21",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoVI.pdf": {
+   "last_checked": "2026-12-10T16:49:08+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_130e0c7aba_AnexoVI.pdf",
+     "bytes": 1285451,
+     "fetched": "2026-12-10T16:49:08+00:00",
+     "sha256": "130e0c7abacd8b8fca269deb62328247f5bf5d54412c2977cc687104a6aa60b9",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoVIIIBraskemS.A.pdf": {
+   "last_checked": "2026-12-10T16:57:22+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_1e0ee3acc2_AnexoVIIIBraskemS.A.pdf",
+     "bytes": 1297202,
+     "fetched": "2026-12-10T16:57:22+00:00",
+     "sha256": "1e0ee3acc2c5eb1bf16377077af08ab1118ce87769ae78c3093bad6d0f64578a",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoVIRollsRoycePLC.pdf": {
+   "last_checked": "2026-12-10T16:48:25+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_8284a06c33_AnexoVIRollsRoycePLC.pdf",
+     "bytes": 475769,
+     "fetched": "2026-12-10T16:48:25+00:00",
+     "sha256": "8284a06c3354a192cbb1f79593074c96b761b90c733e9733ba436d57c2d14eaa",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoVI_KeppelOffshoreMarine.pdf": {
+   "last_checked": "2026-12-10T16:45:15+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_2453982e5f_AnexoVI_KeppelOffshoreMarine.pdf",
+     "bytes": 1390925,
+     "fetched": "2026-12-10T16:45:15+00:00",
+     "sha256": "2453982e5ff305383a65e76a3912aa9bbc7096aebbbf0e43b02fc1ae8839eac0",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoVOdebrecht.pdf": {
+   "last_checked": "2026-12-10T16:59:24+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_db5baf10d3_AnexoVOdebrecht.pdf",
+     "bytes": 765720,
+     "fetched": "2026-12-10T16:59:24+00:00",
+     "sha256": "db5baf10d374d2da30087e8c641d9e0827453a89d0013caab434eb689d656bc9",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoVRollsRoycePLC.pdf": {
+   "last_checked": "2026-12-10T16:48:19+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_03b68091de_AnexoVRollsRoycePLC.pdf",
+     "bytes": 1905278,
+     "fetched": "2026-12-10T16:48:19+00:00",
+     "sha256": "03b68091de363bed14c73f5113e1021cc45dcfa9daf425494a7f8da315772503",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoVStericycle.pdf": {
+   "last_checked": "2026-12-10T16:47:18+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_7db15a8b75_AnexoVStericycle.pdf",
+     "bytes": 1468527,
+     "fetched": "2026-12-10T16:47:18+00:00",
+     "sha256": "7db15a8b7597973ce36a5fabd54740001192f0b0230ea6202d8df641481600f4",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoV_KeppelOffshoreMarine.pdf": {
+   "last_checked": "2026-12-10T16:45:09+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_141d1df05a_AnexoV_KeppelOffshoreMarine.pdf",
+     "bytes": 2041372,
+     "fetched": "2026-12-10T16:45:09+00:00",
+     "sha256": "141d1df05a91a41d2a44863dd5dba9a3700b1ad42a1eef5970a4bc5ae6b9ad3e",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoXIBRASKEMS.A.pdf": {
+   "last_checked": "2026-12-10T16:57:43+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_9d535eba24_AnexoXIBRASKEMS.A.pdf",
+     "bytes": 533052,
+     "fetched": "2026-12-10T16:57:43+00:00",
+     "sha256": "9d535eba246d13effd21054aa349f644d83863d6e8206542940b3713cff46dfa",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoXIIIOdebrecht.pdf": {
+   "last_checked": "2026-12-10T16:59:37+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_e965eae3a2_AnexoXIIIOdebrecht.pdf",
+     "bytes": 420426,
+     "fetched": "2026-12-10T16:59:37+00:00",
+     "sha256": "e965eae3a249e7926bb204ab65bcc4a6ebedae8ab7709bff23862c9af833cb99",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoXVOdebrecht.pdf": {
+   "last_checked": "2026-12-10T16:59:43+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_26cf095e93_AnexoXVOdebrecht.pdf",
+     "bytes": 423757,
+     "fetched": "2026-12-10T16:59:43+00:00",
+     "sha256": "26cf095e93884bc09f01e2137b2a5fc8021bf70409586f1cd7d19637c1373911",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Anexo_2935336_SEI_CGU___1977763___Anexo.pdf": {
+   "last_checked": "2026-12-10T16:50:34+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_2ca6979b36_Anexo_2935336_SEI_CGU___1977763___Anexo.pdf",
+     "bytes": 539880,
+     "fetched": "2026-12-10T16:50:34+00:00",
+     "sha256": "2ca6979b365da0e5f709eb14b18cd07a5fdd5f6ed329c3bc86f3d30610dce2b9",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Anexo_2935341_SEI_CGU___1977767___Anexo.pdf": {
+   "last_checked": "2026-12-10T16:50:42+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_ef23a8d1dd_Anexo_2935341_SEI_CGU___1977767___Anexo.pdf",
+     "bytes": 1069367,
+     "fetched": "2026-12-10T16:50:42+00:00",
+     "sha256": "ef23a8d1dda359e2d16ffc88e65bb299bf846087a5d4052336eb7c7f70ea70a1",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Anexo_2935343_SEI_CGU___1977778___Anexo.pdf": {
+   "last_checked": "2026-12-10T16:50:59+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_dc38330780_Anexo_2935343_SEI_CGU___1977778___Anexo.pdf",
+     "bytes": 4622453,
+     "fetched": "2026-12-10T16:50:59+00:00",
+     "sha256": "dc38330780f284b49420e0b8a366583063061c7ee75d6e9dca1490ab25d8b52c",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Anexo_2935345_SEI_CGU___1977781___Anexo.pdf": {
+   "last_checked": "2026-12-10T16:51:05+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_b6a1f632da_Anexo_2935345_SEI_CGU___1977781___Anexo.pdf",
+     "bytes": 839920,
+     "fetched": "2026-12-10T16:51:05+00:00",
+     "sha256": "b6a1f632da6cb4a9ee03399a1515785d97047607c56a0a947753437ddda368ab",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Anexo_3007865_Anexo_III_tarjado___versao_empresa.pdf": {
+   "last_checked": "2026-12-10T16:50:29+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_195755b7a8_Anexo_3007865_Anexo_III_tarjado___versao_empresa.pdf",
+     "bytes": 500930,
+     "fetched": "2026-12-10T16:50:29+00:00",
+     "sha256": "195755b7a84289147064770322aee910ab49fd70a057926ba789c59f0e8caf04",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Anexo_3042633_Anexo_II_assinado.pdf": {
+   "last_checked": "2026-12-10T16:41:10+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_67c5f728dd_Anexo_3042633_Anexo_II_assinado.pdf",
+     "bytes": 260438,
+     "fetched": "2026-12-10T16:41:10+00:00",
+     "sha256": "67c5f728ddc9e9fdacfbc8f5d84d77828965d8295922df8867ac831556f3e622",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Anexo_3042635_Anexo_III_assinado.pdf": {
+   "last_checked": "2026-12-10T16:41:15+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_cd7d91548a_Anexo_3042635_Anexo_III_assinado.pdf",
+     "bytes": 256999,
+     "fetched": "2026-12-10T16:41:15+00:00",
+     "sha256": "cd7d91548a2da2aa7874dbecca32c8ffe8cc7a4e9af566a218ea55773f6842d5",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Anexo_3042638_Anexo_IV_assinado.pdf": {
+   "last_checked": "2026-12-10T16:41:20+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_022171121e_Anexo_3042638_Anexo_IV_assinado.pdf",
+     "bytes": 244936,
+     "fetched": "2026-12-10T16:41:20+00:00",
+     "sha256": "022171121e88d11994207212566fd58e1234a5d6720f70ac4b52f306d2038d94",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Anexo_3054614_Anexo_V.pdf": {
+   "last_checked": "2026-12-10T16:41:30+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_1c4ade878d_Anexo_3054614_Anexo_V.pdf",
+     "bytes": 3221928,
+     "fetched": "2026-12-10T16:41:30+00:00",
+     "sha256": "1c4ade878d328ac762de8df316989d9a1c6dc5c1b0019544c9b6d080235bee46",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Anexo_II.pdf": {
+   "last_checked": "2026-12-10T16:42:46+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_ca2770a08c_Anexo_II.pdf",
+     "bytes": 1218343,
+     "fetched": "2026-12-10T16:42:46+00:00",
+     "sha256": "ca2770a08cfca680f270015aa9fa25fb0900df83a02c1efa16a1ba3e20c885ea",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Anexo_III.pdf": {
+   "last_checked": "2026-12-10T16:42:52+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_08b0ceb061_Anexo_III.pdf",
+     "bytes": 1256874,
+     "fetched": "2026-12-10T16:42:52+00:00",
+     "sha256": "08b0ceb0613e823786d51f15966928f934f8303b05fddedcac95709813b5f01d",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Anexo_III_tarjado.pdf": {
+   "last_checked": "2026-12-10T16:41:55+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_0c6dbcdf2e_Anexo_III_tarjado.pdf",
+     "bytes": 1280096,
+     "fetched": "2026-12-10T16:41:55+00:00",
+     "sha256": "0c6dbcdf2e21eb33ff0f1799230b4c7304d004bf68430463c3ea8a5e24fe0647",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Anexo_II_Demonstrativo_de_Calculo_das_Rubricas_do_Acordo__Valor_e_Reducoes_Pactuadas_tarjado.pdf": {
+   "last_checked": "2026-12-10T16:43:38+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_a238734122_Anexo_II_Demonstrativo_de_Calculo_das_Rubricas_do_Acordo__Valor_e_Reducoes_Pactuadas_tarjado.pdf",
+     "bytes": 1813104,
+     "fetched": "2026-12-10T16:43:38+00:00",
+     "sha256": "a23873412284862dddc078286ad6cd73d86f18e173427e987a1581244a2ec844",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Anexo_II_tarjado.pdf": {
+   "last_checked": "2026-12-10T16:41:48+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_1aa069efa5_Anexo_II_tarjado.pdf",
+     "bytes": 1260181,
+     "fetched": "2026-12-10T16:41:48+00:00",
+     "sha256": "1aa069efa5e0a9fb3e7f5124667017bd9da483c047afa48d30c03a6271a962ac",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Anexo_IV.pdf": {
+   "last_checked": "2026-12-10T16:43:00+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_5a8f0e1167_Anexo_IV.pdf",
+     "bytes": 1555997,
+     "fetched": "2026-12-10T16:43:00+00:00",
+     "sha256": "5a8f0e11674e6c1fd140ea0bbb0ce08fe79546c802cb6577ea4de213d134e1a2",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Anexo_IV_tarjado.pdf": {
+   "last_checked": "2026-12-10T16:42:03+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_c9363850a5_Anexo_IV_tarjado.pdf",
+     "bytes": 1447508,
+     "fetched": "2026-12-10T16:42:03+00:00",
+     "sha256": "c9363850a58122ee23dc6d671312337dc06803e804ab8c51866b6dfb8616ba9d",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Arla-Acordo-de-Leniencia.pdf": {
+   "last_checked": "2026-12-10T16:38:47+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_cbd516b534_Arla-Acordo-de-Leniencia.pdf",
+     "bytes": 748155,
+     "fetched": "2026-12-10T16:38:47+00:00",
+     "sha256": "cbd516b534f18ba28f94b1738c7e92e15e9241345e129c36ffcb1934fc182d1d",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/BONASAAnexoII.pdf": {
+   "last_checked": "2026-12-10T16:39:45+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_47ca14e649_BONASAAnexoII.pdf",
+     "bytes": 309712,
+     "fetched": "2026-12-10T16:39:45+00:00",
+     "sha256": "47ca14e649dae523e385593ce1e81c10241124d1ce27fb83deb75d1f112ea950",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/BONASAAnexoIII.pdf": {
+   "last_checked": "2026-12-10T16:39:50+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_5e1ef5d382_BONASAAnexoIII.pdf",
+     "bytes": 388055,
+     "fetched": "2026-12-10T16:39:50+00:00",
+     "sha256": "5e1ef5d382b913d3f26219febc9e8b8f084c43114cbf22d802a1127190cd0b1c",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/BONASAAnexoIV.pdf": {
+   "last_checked": "2026-12-10T16:39:56+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_0412948ced_BONASAAnexoIV.pdf",
+     "bytes": 697263,
+     "fetched": "2026-12-10T16:39:56+00:00",
+     "sha256": "0412948cedc0fb46f81f72c92c9077fb00153619ddca5be5f5917beaaf3a4e93",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/BONASATermodeAcordo.pdf": {
+   "last_checked": "2026-12-10T16:39:40+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_6d30771a17_BONASATermodeAcordo.pdf",
+     "bytes": 6537750,
+     "fetched": "2026-12-10T16:39:40+00:00",
+     "sha256": "6d30771a17a95e27d84a17ff975ea38c65609953dec97dfcdd96fa38d0591e04",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/BRFAnexoIII.pdf": {
+   "last_checked": "2026-12-10T16:43:45+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_7e979bdb58_BRFAnexoIII.pdf",
+     "bytes": 1101906,
+     "fetched": "2026-12-10T16:43:45+00:00",
+     "sha256": "7e979bdb58cbbd062bb02041eb442c9ead9deb6e39600bd9bab1c91f7a6e933d",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/BilfingerTermo_Cumprimento.pdf": {
+   "last_checked": "2026-12-10T16:59:58+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_ad3e4e4e82_BilfingerTermo_Cumprimento.pdf",
+     "bytes": 3085205,
+     "fetched": "2026-12-10T16:59:58+00:00",
+     "sha256": "ad3e4e4e82f5c042342c23cc74ff01ec19c756f4a7e83867e5cae7b71103b4b0",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Caso01_SBMAnexo_III_Compliance.pdf": {
+   "last_checked": "2026-12-10T16:58:39+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_fd504c10d3_Caso01_SBMAnexo_III_Compliance.pdf",
+     "bytes": 6074080,
+     "fetched": "2026-12-10T16:58:39+00:00",
+     "sha256": "fd504c10d31ded67de43874e9213c038729e917d5302e315895e0f2f7ba1f652",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Caso01_SBMAnexo_V_Grupo_SBM.pdf": {
+   "last_checked": "2026-12-10T16:58:55+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_1eb997a511_Caso01_SBMAnexo_V_Grupo_SBM.pdf",
+     "bytes": 2155094,
+     "fetched": "2026-12-10T16:58:55+00:00",
+     "sha256": "1eb997a511bac6ce14241742b8cb84b25be8c80b2b9cebc403742266d154e11c",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Caso02_OASAnexo_IX_Aperfeicoamento_Programa_Integridade.pdf": {
+   "last_checked": "2026-12-10T16:53:16+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_4cf78475b0_Caso02_OASAnexo_IX_Aperfeicoamento_Programa_Integridade.pdf",
+     "bytes": 10300941,
+     "fetched": "2026-12-10T16:53:16+00:00",
+     "sha256": "4cf78475b02ecca103dab40e22fdc5816033621be7b26243bf926ec974af63c4",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Caso02_OASAnexo_VIII_Instrucoes_Pagamento.pdf": {
+   "last_checked": "2026-12-10T16:52:56+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_ee2b2c979e_Caso02_OASAnexo_VIII_Instrucoes_Pagamento.pdf",
+     "bytes": 129110,
+     "fetched": "2026-12-10T16:52:56+00:00",
+     "sha256": "ee2b2c979e678b4ab518fc55b75c6a25457eec4f8a485e99345319d4c2f490bd",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Caso02_OASAnexo_XII_Modelo_Termo_Adesao_Pessoas_Fisicas.pdf": {
+   "last_checked": "2026-12-10T16:53:25+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_4c00576856_Caso02_OASAnexo_XII_Modelo_Termo_Adesao_Pessoas_Fisicas.pdf",
+     "bytes": 2792991,
+     "fetched": "2026-12-10T16:53:25+00:00",
+     "sha256": "4c00576856c5aba299bfe40299ec0a9cf7da728e86d8070a7643cb9703f34084",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Caso04_NovaAnexo_VI_Instrucoes_Pagamento.pdf": {
+   "last_checked": "2026-12-10T16:54:32+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_ada63a718a_Caso04_NovaAnexo_VI_Instrucoes_Pagamento.pdf",
+     "bytes": 1002600,
+     "fetched": "2026-12-10T16:54:32+00:00",
+     "sha256": "ada63a718a4bb42454e1513d822e59090a36e8174896f36fe176d226cdcebd1c",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Caso05_BilfingerAnexo_VI_Forma_Pagamento.pdf": {
+   "last_checked": "2026-12-10T17:00:16+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_64e2ef425e_Caso05_BilfingerAnexo_VI_Forma_Pagamento.pdf",
+     "bytes": 2092701,
+     "fetched": "2026-12-10T17:00:16+00:00",
+     "sha256": "64e2ef425e5532d6f5a901659dbb56ac2d4f0a4fce344efe3080da7089f5467f",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Caso05_Bilfinger_Anexo_IV_Demonstrativo_Valor_Divida_e_Cronograma_Pagto.pdf": {
+   "last_checked": "2026-12-10T17:00:05+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_536f24312d_Caso05_Bilfinger_Anexo_IV_Demonstrativo_Valor_Divida_e_Cronograma_Pagto.pdf",
+     "bytes": 509806,
+     "fetched": "2026-12-10T17:00:05+00:00",
+     "sha256": "536f24312da2c5931519b88f53d162a87b6988d16d9b0c4325795faaf84a7dd0",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Caso19_SICPAAnexo_IX_Aperfeicoamento_Programa_Integridade.pdf": {
+   "last_checked": "2026-12-10T16:51:16+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_d4878950e1_Caso19_SICPAAnexo_IX_Aperfeicoamento_Programa_Integridade.pdf",
+     "bytes": 3977666,
+     "fetched": "2026-12-10T16:51:16+00:00",
+     "sha256": "d4878950e1a1457ef3fe2381ebaf58164094406224f97ac549f8ccbf9a1cd6d7",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Caso19_SICPAAnexo_VI_Instrucoes_Pagamento.pdf": {
+   "last_checked": "2026-12-10T16:50:48+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_44dab99279_Caso19_SICPAAnexo_VI_Instrucoes_Pagamento.pdf",
+     "bytes": 815265,
+     "fetched": "2026-12-10T16:50:48+00:00",
+     "sha256": "44dab99279230c1ed7fbf13c11fbe679c66605478f96900186d853e534ad2b99",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Caso19_SICPAAnexo_X_Remediacao_e_Afastamento_envolvido_atos_lesivos.pdf": {
+   "last_checked": "2026-12-10T16:51:21+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_c5626cc03f_Caso19_SICPAAnexo_X_Remediacao_e_Afastamento_envolvido_atos_lesivos.pdf",
+     "bytes": 316866,
+     "fetched": "2026-12-10T16:51:21+00:00",
+     "sha256": "c5626cc03fbd26a6444d19d1bf35b71b231a11afb91206544fd606f8d2b2941d",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Caso23_BraskemAnexo_VIB_Modelo_Termo_Adesao.pdf": {
+   "last_checked": "2026-12-10T16:57:07+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_e1f3b5506c_Caso23_BraskemAnexo_VIB_Modelo_Termo_Adesao.pdf",
+     "bytes": 901723,
+     "fetched": "2026-12-10T16:57:07+00:00",
+     "sha256": "e1f3b5506c0413da18f3cff2ad7026c566099d7280abecdc872609c067bc4cb4",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Caso23_BraskemAnexo_VII_Aperfeicoamento_Programa_Integridade.pdf": {
+   "last_checked": "2026-12-10T16:57:14+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_572310f86a_Caso23_BraskemAnexo_VII_Aperfeicoamento_Programa_Integridade.pdf",
+     "bytes": 1320517,
+     "fetched": "2026-12-10T16:57:14+00:00",
+     "sha256": "572310f86a7e14459827a684c844dd7cfe84577bb65be73e3af060b953d95fa9",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Caso23_BraskemAnexo_X_Instrucoes_Pagamento.pdf": {
+   "last_checked": "2026-12-10T16:57:37+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_5d1cb1f884_Caso23_BraskemAnexo_X_Instrucoes_Pagamento.pdf",
+     "bytes": 1020070,
+     "fetched": "2026-12-10T16:57:37+00:00",
+     "sha256": "5d1cb1f8842f670540fd207743ec9924b80d264003d099079c5dde38abcc3869",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Caso47_SHIAnexo_V_Aperfeicoamento_Programa_Integridade.pdf": {
+   "last_checked": "2026-12-10T16:51:56+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_16135a24ee_Caso47_SHIAnexo_V_Aperfeicoamento_Programa_Integridade.pdf",
+     "bytes": 1018561,
+     "fetched": "2026-12-10T16:51:56+00:00",
+     "sha256": "16135a24eed7dbc4d42fcb7e964fab5cfbe28a28dbc0059e92fa022b8b3595dc",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Caso_39_Acordo_Leniencia_tarjado.pdf": {
+   "last_checked": "2026-12-10T16:49:16+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_e52d936685_Caso_39_Acordo_Leniencia_tarjado.pdf",
+     "bytes": 1835008,
+     "fetched": "2026-12-10T16:49:16+00:00",
+     "sha256": "e52d936685ded647196bffb1a82b7e7966840cf666ed307d1eff4e993d8792f5",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/GOLANEXOII.pdf": {
+   "last_checked": "2026-12-10T16:45:47+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_180da06195_GOLANEXOII.pdf",
+     "bytes": 438937,
+     "fetched": "2026-12-10T16:45:47+00:00",
+     "sha256": "180da061957367929a448da2a7d70a52a943747bd869786916265464eaace519",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/GOLANEXOIII.pdf": {
+   "last_checked": "2026-12-10T16:45:53+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_cbb62832e6_GOLANEXOIII.pdf",
+     "bytes": 1093197,
+     "fetched": "2026-12-10T16:45:53+00:00",
+     "sha256": "cbb62832e6b0ce60215fa0365cf4b5140ac6df93771243b1bb94a9f11e4aee6b",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/GOLANEXOIV.pdf": {
+   "last_checked": "2026-12-10T16:45:59+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_1d09a89929_GOLANEXOIV.pdf",
+     "bytes": 993299,
+     "fetched": "2026-12-10T16:45:59+00:00",
+     "sha256": "1d09a89929349420ca24ebc8ff4e7d34b0611590f2f2eabefa53c521994dc34c",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/HyperaTermodeCumprimento.pdf": {
+   "last_checked": "2026-12-10T16:46:44+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_bd0a4fb427_HyperaTermodeCumprimento.pdf",
+     "bytes": 213399,
+     "fetched": "2026-12-10T16:46:44+00:00",
+     "sha256": "bd0a4fb427d6db0807efec105d8311bdf0c42448d40e9ebdc73cb0ebf939d274",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/NovaParticipaesS.A.AnexoIII.pdf": {
+   "last_checked": "2026-12-10T16:54:24+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_f2f4498783_NovaParticipaesS.A.AnexoIII.pdf",
+     "bytes": 2889704,
+     "fetched": "2026-12-10T16:54:24+00:00",
+     "sha256": "f2f449878385d4c74164e945fec4a5165c980c5c22adc8de52274ca2a52f68e0",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/RollsRoycePLCTermoCumprimento.pdf": {
+   "last_checked": "2026-12-10T16:48:30+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_1cf155acfa_RollsRoycePLCTermoCumprimento.pdf",
+     "bytes": 212237,
+     "fetched": "2026-12-10T16:48:30+00:00",
+     "sha256": "1cf155acfaaf29dac9905570c17a48fb7d263b2d395f0a325035d179da4ba697",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/SEATRIUMLtdAnexoII.pdf": {
+   "last_checked": "2026-12-10T16:40:03+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_157f521537_SEATRIUMLtdAnexoII.pdf",
+     "bytes": 1363076,
+     "fetched": "2026-12-10T16:40:03+00:00",
+     "sha256": "157f52153782a6b18fa90908585d2948c895ff3f150b901c62be7bcfb7b24684",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/SEATRIUMLtdAnexoIII.pdf": {
+   "last_checked": "2026-12-10T16:40:10+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_cd1ae24c0a_SEATRIUMLtdAnexoIII.pdf",
+     "bytes": 1029834,
+     "fetched": "2026-12-10T16:40:10+00:00",
+     "sha256": "cd1ae24c0a9a9a2624a48243f3d5f8484d7f7ad984e1d6eb49a4497d3986fb3b",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/SEI_3238002_Acordo_de_Leniencia_assinado_ass_tarjado.pdf": {
+   "last_checked": "2026-12-10T16:40:45+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_02ed3c04f1_SEI_3238002_Acordo_de_Leniencia_assinado_ass_tarjado.pdf",
+     "bytes": 22607493,
+     "fetched": "2026-12-10T16:40:45+00:00",
+     "sha256": "02ed3c04f1ba68376e37800de8fda57ccd79dbe4f9cec8fc5f9f7bfb30d01366",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/SEI_3238006_Acordo_de_Leniencia_assinado_ass_Anexo_II.pdf": {
+   "last_checked": "2026-12-10T16:40:50+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_8ffce94b6a_SEI_3238006_Acordo_de_Leniencia_assinado_ass_Anexo_II.pdf",
+     "bytes": 162361,
+     "fetched": "2026-12-10T16:40:50+00:00",
+     "sha256": "8ffce94b6ad25d08fe843e669256af97f58d69baa9f4f95633c79fd3b8761118",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/SEI_3238007_Acordo_de_Leniencia_assinado_ass_Anexo_III.pdf": {
+   "last_checked": "2026-12-10T16:40:55+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_6a563ac4ac_SEI_3238007_Acordo_de_Leniencia_assinado_ass_Anexo_III.pdf",
+     "bytes": 156209,
+     "fetched": "2026-12-10T16:40:55+00:00",
+     "sha256": "6a563ac4acb6ea10f4b0332b5e9a56f2e92ad606f516ea91f8603d49420f685a",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/SICPAeCEPTIS.pdf": {
+   "last_checked": "2026-12-10T16:50:23+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_f6d03a23cf_SICPAeCEPTIS.pdf",
+     "bytes": 19786298,
+     "fetched": "2026-12-10T16:50:23+00:00",
+     "sha256": "f6d03a23cf4aaad7c6a6d1df57cdf667607cd109ae4334cac8ba72b4ebb7e4c5",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/SamsungANEXOIII.pdf": {
+   "last_checked": "2026-12-10T16:51:44+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_d3ceebc1c8_SamsungANEXOIII.pdf",
+     "bytes": 489250,
+     "fetched": "2026-12-10T16:51:44+00:00",
+     "sha256": "d3ceebc1c88deab72b1b65664ae22d33654f9e972e6977e2919ccf0563e767af",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/SamsungANEXOIV.pdf": {
+   "last_checked": "2026-12-10T16:51:49+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_17626e10e6_SamsungANEXOIV.pdf",
+     "bytes": 611632,
+     "fetched": "2026-12-10T16:51:49+00:00",
+     "sha256": "17626e10e699ab9799455562b9becb2964788317cdcb294aac8cb7a9cedf6f45",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/StericycleTermodeCumprimento.pdf": {
+   "last_checked": "2026-12-10T16:47:23+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_d4eab53671_StericycleTermodeCumprimento.pdf",
+     "bytes": 213402,
+     "fetched": "2026-12-10T16:47:23+00:00",
+     "sha256": "d4eab5367184437b1c0c3f457ace56b86718542e024270c2c93e13608331c829",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/TermoCumprimentoMauroLuvizotoMquinasLTDA.pdf": {
+   "last_checked": "2026-12-10T16:41:00+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_f7e4cf3a7e_TermoCumprimentoMauroLuvizotoMquinasLTDA.pdf",
+     "bytes": 369080,
+     "fetched": "2026-12-10T16:41:00+00:00",
+     "sha256": "f7e4cf3a7e791cf492b4bff6ee9f42efcd5c687178df5590f863701b58b0448b",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Termo_3042629_Termo_do_Acordo_de_Leniencia_assinado.pdf": {
+   "last_checked": "2026-12-10T16:41:05+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_5569e42646_Termo_3042629_Termo_do_Acordo_de_Leniencia_assinado.pdf",
+     "bytes": 348698,
+     "fetched": "2026-12-10T16:41:05+00:00",
+     "sha256": "5569e42646d88000cc087e58bfd3007e9e51bac23b320188914a90f2831ab3d6",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/acordo-engevix.pdf": {
+   "last_checked": "2026-12-10T16:54:15+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_65f4c7f4d8_acordo-engevix.pdf",
+     "bytes": 934414,
+     "fetched": "2026-12-10T16:54:15+00:00",
+     "sha256": "65f4c7f4d851cd9aeb6ea7e7570809a1c36d2a018f7d1992d914aec6826783f4",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/acordo_de_leniencia_anexo_ii.pdf": {
+   "last_checked": "2026-12-10T16:44:11+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_5d78b90ae5_acordo_de_leniencia_anexo_ii.pdf",
+     "bytes": 2797513,
+     "fetched": "2026-12-10T16:44:11+00:00",
+     "sha256": "5d78b90ae567be417da6d548c61007afdeb3030fe157e544b98828575f589e0c",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/acordo_de_leniencia_anexo_iii.pdf": {
+   "last_checked": "2026-12-10T16:44:18+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_16989db375_acordo_de_leniencia_anexo_iii.pdf",
+     "bytes": 1495432,
+     "fetched": "2026-12-10T16:44:18+00:00",
+     "sha256": "16989db375d5a241888c2c54a378daccdc298985b3b9baf9962c2d6d554bb436",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/acordo_de_leniencia_anexo_iv.pdf": {
+   "last_checked": "2026-12-10T16:44:25+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_1c87a7306c_acordo_de_leniencia_anexo_iv.pdf",
+     "bytes": 1102675,
+     "fetched": "2026-12-10T16:44:25+00:00",
+     "sha256": "1c87a7306c159f7ef86adcb050aed7665a1b261360d25a072928b10301b7d7a5",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/acordo_de_leniencia_anexo_v.pdf": {
+   "last_checked": "2026-12-10T16:44:33+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_e92a24ab8b_acordo_de_leniencia_anexo_v.pdf",
+     "bytes": 1767256,
+     "fetched": "2026-12-10T16:44:33+00:00",
+     "sha256": "e92a24ab8b3dac98c09b43a7edb05a73cd2414d826bd2d3409f82ffa871e67c7",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/acordo_de_leniencia_anexo_vi.pdf": {
+   "last_checked": "2026-12-10T16:44:40+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_4aea6d517d_acordo_de_leniencia_anexo_vi.pdf",
+     "bytes": 1531477,
+     "fetched": "2026-12-10T16:44:40+00:00",
+     "sha256": "4aea6d517d766478c415e0a8601464d2603323cf65fc2d6acd785b2ed06c115b",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/acordo_de_leniencia_termo.pdf": {
+   "last_checked": "2026-12-10T16:44:02+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_5e7abd0725_acordo_de_leniencia_termo.pdf",
+     "bytes": 3485226,
+     "fetched": "2026-12-10T16:44:02+00:00",
+     "sha256": "5e7abd07251eae42d86485e12c94e54f63362fe4485886c40e21b82b97ed80db",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/bilfinger.pdf": {
+   "last_checked": "2026-12-10T16:59:49+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_0f5d4b80c7_bilfinger.pdf",
+     "bytes": 570403,
+     "fetched": "2026-12-10T16:59:49+00:00",
+     "sha256": "0f5d4b80c7fb3744e0b3de5bb3480029dfcbb744734bf86986b3744688902086",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/caso_50_acordo_tarjado.pdf": {
+   "last_checked": "2026-12-10T16:46:31+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_eee7c22edd_caso_50_acordo_tarjado.pdf",
+     "bytes": 20274034,
+     "fetched": "2026-12-10T16:46:31+00:00",
+     "sha256": "eee7c22edd628b11a296ddf974381ae526f6fd46d6492d57141d7d583ee9a907",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/caso_50_anexo_iv_tarjado.pdf": {
+   "last_checked": "2026-12-10T16:46:38+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_4ee8b5ed6d_caso_50_anexo_iv_tarjado.pdf",
+     "bytes": 1768040,
+     "fetched": "2026-12-10T16:46:38+00:00",
+     "sha256": "4ee8b5ed6d3e9743c2adb7c43f97fdc676350b62f155d1fe940e8827c4223e04",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/copy_of_Acordo.pdf": {
+   "last_checked": "2026-12-10T16:48:42+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_4d4c97bf73_copy_of_Acordo.pdf",
+     "bytes": 4624872,
+     "fetched": "2026-12-10T16:48:42+00:00",
+     "sha256": "4d4c97bf7376d533681dd61b2550df272b7ca47bfe38ccc65d7ded78ef1a2541",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/copy_of_AcordoCamargoCorra.pdf": {
+   "last_checked": "2026-12-10T16:55:40+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_e5eaa2a220_copy_of_AcordoCamargoCorra.pdf",
+     "bytes": 13478797,
+     "fetched": "2026-12-10T16:55:40+00:00",
+     "sha256": "e5eaa2a2209bb5a60d45786a562cd4e1bf9a6d11e7b94f905ef7bcf0b599b4c6",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/copy_of_Caso04_NovaAnexo_VIII_Modelo_Termo_Adesao.pdf": {
+   "last_checked": "2026-12-10T16:54:39+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_6d5208ef9c_copy_of_Caso04_NovaAnexo_VIII_Modelo_Termo_Adesao.pdf",
+     "bytes": 1448827,
+     "fetched": "2026-12-10T16:54:39+00:00",
+     "sha256": "6d5208ef9c86f8bb91769b4751da0f1b52b915139a552643eb9d99c2129ede83",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/copy_of_TermodeCumprimento.pdf": {
+   "last_checked": "2026-12-10T16:42:08+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_248cf6626f_copy_of_TermodeCumprimento.pdf",
+     "bytes": 41507,
+     "fetched": "2026-12-10T16:42:08+00:00",
+     "sha256": "248cf6626f2d1a2aa64926f9f8b67c5faac712f4ab26d53e80d0e5d8fd764acb",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/kba-acordo-de-leniencia.pdf": {
+   "last_checked": "2026-12-10T16:38:25+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_c9881f663d_kba-acordo-de-leniencia.pdf",
+     "bytes": 799500,
+     "fetched": "2026-12-10T16:38:25+00:00",
+     "sha256": "c9881f663de2fd10d0112f6f2c5334508cb80878dbc6f1c31e0c30c349be3898",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/kba-anexoii.pdf": {
+   "last_checked": "2026-12-10T16:38:31+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_abc3901edb_kba-anexoii.pdf",
+     "bytes": 443099,
+     "fetched": "2026-12-10T16:38:31+00:00",
+     "sha256": "abc3901edb9ce61221d61eea89ad4fb75eb3f292b7915cb7227f395f4d5ae9ef",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/kba-anexoiii.pdf": {
+   "last_checked": "2026-12-10T16:38:36+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_3d159a8b8a_kba-anexoiii.pdf",
+     "bytes": 355995,
+     "fetched": "2026-12-10T16:38:36+00:00",
+     "sha256": "3d159a8b8adf0a169d75fe20fb29f3ae0a2e26e85e11334dbe1b0675af979121",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/kba-anexoiv.pdf": {
+   "last_checked": "2026-12-10T16:38:41+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_7844e5568a_kba-anexoiv.pdf",
+     "bytes": 351077,
+     "fetched": "2026-12-10T16:38:41+00:00",
+     "sha256": "7844e5568a699cb418b7302105abb283e9afe20880b83aa3399cdbac625c9dcb",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/odebrecht.pdf": {
+   "last_checked": "2026-12-10T16:59:00+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_3bd040821a_odebrecht.pdf",
+     "bytes": 325767,
+     "fetched": "2026-12-10T16:59:00+00:00",
+     "sha256": "3bd040821a1dc3d27d08ebdc92f4f3fec2fbc36519067c5344268457065e3765",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/sbm.pdf": {
+   "last_checked": "2026-12-10T16:58:26+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_4eb5a963a6_sbm.pdf",
+     "bytes": 378391,
+     "fetched": "2026-12-10T16:58:26+00:00",
+     "sha256": "4eb5a963a6280a065d9c94d455ee181d271b311db1f178f807e6120c7d9ea221",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/termo_aditivo_tarjado.pdf": {
+   "last_checked": "2026-12-10T16:56:10+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_47a8c7082e_termo_aditivo_tarjado.pdf",
+     "bytes": 3799137,
+     "fetched": "2026-12-10T16:56:10+00:00",
+     "sha256": "47a8c7082e15514389d30ac351de9ad9fc9da9ac71648826e6b69a3d1d848ed2",
+     "stored": true
+    }
+   ]
+  }
+ },
+ "last_run": "2026-12-10T17:00:58+00:00",
+ "links_seen": [
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/kba-acordo-de-leniencia.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/kba-anexoii.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/kba-anexoiii.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/kba-anexoiv.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Arla-Acordo-de-Leniencia.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AcordoJBJPrima.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoIIJBJPrima.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoIIIJBJPrima.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoIVJBJPrima.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/BONASATermodeAcordo.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/BONASAAnexoII.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/BONASAAnexoIII.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/BONASAAnexoIV.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/SEATRIUMLtdAnexoII.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/SEATRIUMLtdAnexoIII.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/SEI_3238002_Acordo_de_Leniencia_assinado_ass_tarjado.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/SEI_3238006_Acordo_de_Leniencia_assinado_ass_Anexo_II.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/SEI_3238007_Acordo_de_Leniencia_assinado_ass_Anexo_III.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/TermoCumprimentoMauroLuvizotoMquinasLTDA.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Termo_3042629_Termo_do_Acordo_de_Leniencia_assinado.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Anexo_3042633_Anexo_II_assinado.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Anexo_3042635_Anexo_III_assinado.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Anexo_3042638_Anexo_IV_assinado.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Anexo_3054614_Anexo_V.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Acordo_tarjado.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Anexo_II_tarjado.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Anexo_III_tarjado.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Anexo_IV_tarjado.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/copy_of_TermodeCumprimento.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Acordo.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Anexo_II.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Anexo_III.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Anexo_IV.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Acordo_BRF.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Anexo_II_Demonstrativo_de_Calculo_das_Rubricas_do_Acordo__Valor_e_Reducoes_Pactuadas_tarjado.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/BRFAnexoIII.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoIV_BRF.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/acordo_de_leniencia_termo.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/acordo_de_leniencia_anexo_ii.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/acordo_de_leniencia_anexo_iii.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/acordo_de_leniencia_anexo_iv.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/acordo_de_leniencia_anexo_v.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/acordo_de_leniencia_anexo_vi.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Acordo_KeppelOffshoreMarine.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoIII_KeppelOffshoreMarine.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoIV_KeppelOffshoreMarine.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoV_KeppelOffshoreMarine.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoVI_KeppelOffshoreMarine.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AcordoGOL.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/GOLANEXOII.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/GOLANEXOIII.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/GOLANEXOIV.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/caso_50_acordo_tarjado.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/caso_50_anexo_iv_tarjado.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/HyperaTermodeCumprimento.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AcordoStericycle.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoIIIStericycle.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoIVStericycle.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoVStericycle.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/StericycleTermodeCumprimento.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AcordoRollsRoycePLC.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoIIIRollsRoycePLC.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoIVRollsRoycePLC.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoVRollsRoycePLC.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoVIRollsRoycePLC.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/RollsRoycePLCTermoCumprimento.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/copy_of_Acordo.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoIII.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoIV.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoV.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoVI.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Caso_39_Acordo_Leniencia_tarjado.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoIIIAMEC.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoIVAMEC.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoVAMEC.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/SICPAeCEPTIS.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Anexo_3007865_Anexo_III_tarjado___versao_empresa.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Anexo_2935336_SEI_CGU___1977763___Anexo.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Anexo_2935341_SEI_CGU___1977767___Anexo.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Caso19_SICPAAnexo_VI_Instrucoes_Pagamento.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Anexo_2935343_SEI_CGU___1977778___Anexo.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Anexo_2935345_SEI_CGU___1977781___Anexo.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Caso19_SICPAAnexo_IX_Aperfeicoamento_Programa_Integridade.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Caso19_SICPAAnexo_X_Remediacao_e_Afastamento_envolvido_atos_lesivos.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AcordodeLeniencia_com_tarja_samsung.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/SamsungANEXOIII.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/SamsungANEXOIV.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Caso47_SHIAnexo_V_Aperfeicoamento_Programa_Integridade.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AcordoCARRENTALSYSTEMSDOBRASIL.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoIIRentalSystemsdoBrasil.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoIIIRentalSystemsdoBrasil.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoIVRentalSystemsdoBrasil.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Caso02_OASAnexo_VIII_Instrucoes_Pagamento.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Caso02_OASAnexo_IX_Aperfeicoamento_Programa_Integridade.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Caso02_OASAnexo_XII_Modelo_Termo_Adesao_Pessoas_Fisicas.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/2TermoAditivoOAS.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/1TermoAditivoOAS.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/1TermoAditivoAnexoIVOAS.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/1TermoAditivoAnexoVOAS.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/acordo-engevix.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/NovaParticipaesS.A.AnexoIII.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Caso04_NovaAnexo_VI_Instrucoes_Pagamento.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/copy_of_Caso04_NovaAnexo_VIII_Modelo_Termo_Adesao.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/1TermoAditivoNovaParticipaesS.A.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/1TermoAditivoAnexoINovaParticipaesS.A.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/1TermoAditivoAnexoIINovaParticipaesS.A.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/1TermoAditivoAnexoIIINovaParticipaesS.A.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/copy_of_AcordoCamargoCorra.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoIIICamargoCorra.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoIVCamargoCorra.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoVCamargoCorra.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/termo_aditivo_tarjado.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AcordoTechnip.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AcordoBRASKEMS.A.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Caso23_BraskemAnexo_VIB_Modelo_Termo_Adesao.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Caso23_BraskemAnexo_VII_Aperfeicoamento_Programa_Integridade.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoVIIIBraskemS.A.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoIXBraskemS.A.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Caso23_BraskemAnexo_X_Instrucoes_Pagamento.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoXIBRASKEMS.A.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/1TermoBraskemS.A.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/1TermoAditivoAnexoIBraskemS.A..pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AcordoAndradeGutierrez.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/sbm.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Caso01_SBMAnexo_III_Compliance.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Acordo_2841657_06_Anexo_IV_tarjado.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Caso01_SBMAnexo_V_Grupo_SBM.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/odebrecht.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AcordoOdebrecht.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoIVOdebrecht.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoVOdebrecht.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoVAOdebrecht.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoXIIIOdebrecht.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoXVOdebrecht.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/bilfinger.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/BilfingerTermo_Cumprimento.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Caso05_Bilfinger_Anexo_IV_Demonstrativo_Valor_Divida_e_Cronograma_Pagto.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/Caso05_BilfingerAnexo_VI_Forma_Pagamento.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AcordoUTCParticipaesS.A.pdf",
+  "https://www.gov.br/cgu/pt-br/assuntos/integridade-privada/acordo-leniencia/acordos-firmados/AnexoIIIUTCParticipaesS.A.pdf"
+ ],
+ "source": "Brazil: CGU leniency agreements with companies under the Anti-Corruption Law (Lava Jato and others), full signed texts"
+}
