@@ -31,6 +31,7 @@ jobs:
           - { id: icij_offshore, cmd: "python3 files_from_pages.py icij_offshore" }
           - { id: br_cvm, cmd: "python3 files_from_pages.py br_cvm" }
           - { id: br_tse, cmd: "python3 files_from_pages.py br_tse" }
+          - { id: do_rnc, cmd: "python3 files_from_pages.py do_rnc" }
     steps:
       - uses: actions/checkout@v4
       - name: Collect ${{ matrix.source.id }}
