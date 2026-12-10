@@ -281,7 +281,7 @@ def paraguay(sh, tmp):
                 with z.open(info) as fh:
                     for line in io.TextIOWrapper(fh, encoding="utf-8", errors="replace"):
                         f = line.rstrip("\r\n").split("|")
-                        if len(f) < 3 or not f[0].startswith("80"):
+                        if len(f) < 3 or not f[0].startswith("80") or len(f[0].strip()) != 8:  # legal entities: 8-digit RUCs from 80000000; shorter ones are individuals' ID numbers
                             continue
                         ruc, name, dv = f[0].strip(), f[1].strip(), f[2].strip()
                         sh.company("Paraguay", {"id": "PY" + ruc, "n": name, "t": f"RUC {ruc}-{dv}", "s": (f[4].strip().capitalize() if len(f) > 4 else ""),
@@ -367,7 +367,7 @@ def uruguay(sh, tmp):
             if not name or rut in seen:
                 continue
             seen.add(rut)
-            sh.company("Uruguay", {"id": "UY" + rut, "n": name, "t": f"RUT {rut}", "s": f"State supplier status: {(r.get('estado_prov') or '').strip().lower()}",
+            sh.company("Uruguay", {"id": "UY" + rut, "n": name, "t": f"RUT {rut}", "e": "Company or organisation" if len(rut) == 12 else "Individual (sole trader)", "s": f"State supplier status: {(r.get('estado_prov') or '').strip().lower()}",
                                    "k": "", "a": ", ".join(x for x in [(r.get("domicilio_fiscal") or "").strip(), (r.get("localidad_prov") or "").strip().title(), (r.get("departamento_prov") or "").strip()] if x),
                                    "x": "https://www.comprasestatales.gub.uy/rupe/", "src": "RUPE register of state suppliers (" + re.sub(r".*rupe-([a-z]+)-(\d{4}).*", lambda m: m.group(1).capitalize() + " " + m.group(2), a["name"]) + ")"})
             n += 1
