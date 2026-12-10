@@ -22,6 +22,26 @@ def show(name, url, pat=None, raw=0):
 
 
 
+CK = "https://catalogodatos.gub.uy/api/3/action/package_search?rows=20&q="
+for q in ("rupe", "empresas", "sociedades", "personas juridicas", "contribuyentes", "beneficiarios"):
+    show(f"UY ckan {q}", CK + q.replace(" ", "+"), r'"name": ?"([^"]+)"')
+show("UY rupe dataset", "https://catalogodatos.gub.uy/api/3/action/package_show?id=26f9e1b9-1bef-4900-8815-3003c7d62367", r'"url": ?"([^"]+\.csv)"')
+show("BR cvm fre", "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/FRE/DADOS/", r'href="([^"]+\.zip)"')
+show("BR tse cdn", "https://cdn.tse.jus.br/estatistica/sead/odsele/bem_candidato/", raw=200)
+show("CL servel datos", "https://www.servel.cl/centro-de-datos/", r'href="([^"]*(?:aporte|gasto|ingreso|xlsx|csv)[^"]*)"')
+show("CL servel aportes", "https://repodocgastoelectoral.blob.core.windows.net/", raw=300)
+DG = "https://www.datos.gov.co/api/catalog/v1?limit=20&q="
+for q in ("cuentas claras", "financiacion campanas", "aportes campana", "ingresos campana"):
+    show(f"CO socrata {q}", DG + q.replace(" ", "+"), r'"name":"([^"]+)","id":"([^"]+)"')
+show("PE claridad", "https://claridad.onpe.gob.pe/", raw=400)
+show("MX ine fisc", "https://fiscalizacion.ine.mx/", r'href="([^"]*(?:datos|abiertos|csv|xlsx)[^"]*)"')
+show("AR cne aportes", "https://aportantes.electoral.gob.ar/", raw=300)
+show("GT tse financiamiento", "https://www.tse.org.gt/", r'href="([^"]*(?:financ|partido)[^"]*)"')
+show("CR tse financiamiento", "https://www.tse.go.cr/financiamiento.htm", r'href="([^"]*(?:xls|csv|contribu)[^"]*)"')
+show("PA te", "https://www.tribunal-electoral.gob.pa/", r'href="([^"]*(?:financ|donac|transparencia)[^"]*)"')
+show("HN unidad financiamiento", "https://www.utpcl.hn/", raw=300)
+show("SV tse", "https://www.tse.gob.sv/", r'href="([^"]*(?:financ|transpar)[^"]*)"')
+
 show("PY dnit home", "https://www.dnit.gov.py/", r'href="([^"]*(?:ruc|RUC|consulta|Consulta)[^"]*)"')
 show("PY dnit servicios", "https://www.dnit.gov.py/web/portal-institucional/servicios", r'href="([^"]*(?:ruc|consulta)[^"]*)"')
 show("VE armando wp", "https://armando.info/wp-json/wp/v2/posts?per_page=2", raw=600)
