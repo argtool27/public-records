@@ -2,6 +2,10 @@ name: Build app data
 
 on:
   workflow_dispatch:
+    inputs:
+      index:
+        description: "Rebuild the search index now (any value)"
+        required: false
   workflow_run:
     workflows: ["Collect public records", "Collect company registers"]
     types: [completed]
@@ -30,7 +34,12 @@ jobs:
       - name: Build records
         env:
           GH_TOKEN: ${{ github.token }}
-        run: cd scripts && python3 build_app.py /tmp/app && python3 build_index.py /tmp/app
+        run: |
+          cd scripts && python3 build_app.py /tmp/app
+          # the search index renumbers every record when new ones arrive, so a rebuild re-uploads all its files (hundreds of
+          # GitHub API calls): rebuild it every 6 hours only; in between the app keeps its live index and finds newer records
+          # by title while they wait for the next rebuild
+          h=$(date -u +%H); if [ $((10#$h % 6)) -eq 0 ] || [ "${{ github.event_name }}" = "workflow_dispatch" -a -n "${{ inputs.index }}" ]; then python3 build_index.py /tmp/app; else echo "index: not this hour"; fi
       - name: Remove release files no manifest uses (GitHub allows 1,000 per release)
         env:
           GH_TOKEN: ${{ github.token }}
@@ -82,6 +91,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          [ -f /tmp/app/ix.json ] || { echo "no index rebuilt this run"; exit 0; }
           # the word index and result summaries live in their own release (GitHub allows 1,000 files per release)
           gh release view app-data-ix >/dev/null 2>&1 || gh release create app-data-ix --title "App data: search index" --notes "Word index and result summaries for the records app, replaced on each build."
           rid=$(gh api "repos/${{ github.repository }}/releases/tags/app-data-ix" --jq .id)
