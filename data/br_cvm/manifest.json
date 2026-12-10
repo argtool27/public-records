@@ -1,0 +1,74 @@
+{
+ "errors": [],
+ "files": {
+  "https://dados.cvm.gov.br/dados/CIA_ABERTA/CAD/DADOS/cad_cia_aberta.csv": {
+   "last_checked": "2026-12-10T03:22:33+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_768a77ee63_cad_cia_aberta.csv",
+     "bytes": 1496738,
+     "fetched": "2026-12-10T03:22:33+00:00",
+     "sha256": "768a77ee631395314b323b4de2b3423f4d2a188e73266ad32a28998f8b7a8f81",
+     "stored": true
+    }
+   ]
+  },
+  "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/FCA/DADOS/fca_cia_aberta_2025.zip": {
+   "last_checked": "2026-12-10T03:22:51+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_48cc6b0dc6_fca_cia_aberta_2025.zip",
+     "bytes": 383612,
+     "fetched": "2026-12-10T03:22:51+00:00",
+     "sha256": "48cc6b0dc6010b457228104890840c91e4e84013a2530bfee861166bc7be0cbe",
+     "stored": true
+    }
+   ]
+  },
+  "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/FCA/DADOS/fca_cia_aberta_2026.zip": {
+   "last_checked": "2026-12-10T03:22:55+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_62c72d77c4_fca_cia_aberta_2026.zip",
+     "bytes": 366565,
+     "fetched": "2026-12-10T03:22:55+00:00",
+     "sha256": "62c72d77c41612eacf8bab2efffd1d1122a4386617d7158787c33cb838e49bc5",
+     "stored": true
+    }
+   ]
+  },
+  "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/FRE/DADOS/fre_cia_aberta_2025.zip": {
+   "last_checked": "2026-12-10T03:22:41+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_76c81b3854_fre_cia_aberta_2025.zip",
+     "bytes": 8513920,
+     "fetched": "2026-12-10T03:22:41+00:00",
+     "sha256": "76c81b38546b4f37444c2afe15a35aa6e1b801c99bdc742784e93f3f586fe238",
+     "stored": true
+    }
+   ]
+  },
+  "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/FRE/DADOS/fre_cia_aberta_2026.zip": {
+   "last_checked": "2026-12-10T03:22:46+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_7341c6db7d_fre_cia_aberta_2026.zip",
+     "bytes": 8281472,
+     "fetched": "2026-12-10T03:22:46+00:00",
+     "sha256": "7341c6db7d973fe4fc626f4695351d2487001a0961869f44bf17a26ffb1a8431",
+     "stored": true
+    }
+   ]
+  }
+ },
+ "last_run": "2026-12-10T03:22:55+00:00",
+ "links_seen": [
+  "https://dados.cvm.gov.br/dados/CIA_ABERTA/CAD/DADOS/cad_cia_aberta.csv",
+  "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/FRE/DADOS/fre_cia_aberta_2025.zip",
+  "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/FRE/DADOS/fre_cia_aberta_2026.zip",
+  "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/FCA/DADOS/fca_cia_aberta_2025.zip",
+  "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/FCA/DADOS/fca_cia_aberta_2026.zip"
+ ],
+ "source": "Brazil: CVM open data on listed companies (register, reference forms with directors, board members and shareholders)"
+}
