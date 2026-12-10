@@ -374,6 +374,105 @@ def uruguay(sh, tmp):
     return n
 
 
+def _latest(tag, pat):
+    xs = sorted((a for a in release_assets(tag) if re.search(pat, a["name"])), key=lambda a: a["name"])
+    return xs[-1] if xs else None
+
+
+def dominican_republic(sh, tmp):
+    """Dominican Republic: DGII's list of all taxpayer numbers (companies have 9-digit RNCs), with the DGCP supplier register
+    (RPE) merged in where the company sells to the state: registration in the trade register, contact person and position."""
+    a = _latest("do_rnc-files", r"DGII_RNC\.zip$")
+    if not a:
+        return 0
+    rpe = {}
+    for x in sorted((a2 for a2 in release_assets("do_dgcp_api-files") if "proveedores" in a2["name"]), key=lambda z: z["name"]):
+        try:
+            with gzip.open(fetch(x["url"], tmp / "do_rpe.jsonl.gz"), "rt", encoding="utf-8") as fh:
+                for line in fh:
+                    r = json.loads(line)
+                    if (r.get("numero_documento") or "").strip():
+                        rpe[r["numero_documento"].strip().replace("-", "")] = r
+        except Exception as e:
+            print("rpe", e)
+    z = zipfile.ZipFile(fetch(a["url"], tmp / "do_rnc.zip"))
+    n = 0
+    for info in z.infolist():
+        with z.open(info) as fh:
+            for line in io.TextIOWrapper(fh, encoding="latin-1", errors="replace"):
+                f = [x.strip() for x in line.rstrip("\r\n").split("|")]
+                if len(f) < 11 or len(f[0]) != 9 or f[0][0] not in "1234" or not f[1]:
+                    continue
+                rnc = f[0]
+                rec = {"id": "DO" + rnc, "n": f[1], "t": f"RNC {rnc}", "s": " · ".join(x for x in [f[9].capitalize(), f"tax regime: {f[10].lower()}" if f[10] else ""] if x),
+                       "k": "", "a": "", "f": f[8], "x": "https://dgii.gov.do/app/WebApps/ConsultasWeb2/ConsultasWeb/consultas/rnc.aspx",
+                       "src": "DGII taxpayer register (RNC)",
+                       "h": " · ".join(x for x in [f"Trade name: {f[2]}" if f[2] else "", f"Economic activity: {f[3].capitalize()}" if f[3] else ""] if x)}
+                r = rpe.get(rnc)
+                if r:
+                    rec["k"] = r.get("forma_juridica") or ""
+                    rec["a"] = ", ".join(x for x in [r.get("direccion") or "", r.get("municipio") or "", r.get("provincia") or ""] if x)
+                    if (r.get("contacto") or "").strip():
+                        rec["o"] = f"{r['contacto'].strip()} ({(r.get('posicion_contacto') or 'contact').strip()}, state-supplier register)"
+                        sh.person("Dominican Republic", {"n": r["contacto"].strip(), "r": (r.get("posicion_contacto") or "Contact").strip(), "co": f[1], "t": f"RNC {rnc}",
+                                                          "x": r.get("url_certificacion") or ""})
+                    rec["h"] = " · ".join(x for x in [rec["h"], f"State supplier no. {r.get('rpe')} (registered {(r.get('fecha_registro_rpe') or '')[:10]}, status {r.get('estado')})",
+                                                      f"Trade register no. {r.get('numero_registro_mercantil')}" if r.get("numero_registro_mercantil") else "",
+                                                      f"Founded {(r.get('fecha_creacion_empresa') or '')[:10]}" if r.get("fecha_creacion_empresa") else "",
+                                                      f"Supplies: {r.get('provee')}" if r.get("provee") else ""] if x)
+                    rec["src"] += "; DGCP state-supplier register (RPE)"
+                sh.company("Dominican Republic", rec)
+                n += 1
+    return n
+
+
+def brazil_cvm(sh, tmp):
+    """Brazil: CVM reference forms (FRE) of listed companies: directors, board and fiscal council members (with role and
+    start date) and shareholders (with their percentage), from the newest filing of each company. CPF numbers are not kept."""
+    a = _latest("br_cvm-files", r"fre_cia_aberta_20\d\d\.zip$")
+    if not a:
+        return 0, 0
+    z = zipfile.ZipFile(fetch(a["url"], tmp / "fre.zip"))
+    def rows(part):
+        name = next((x for x in z.namelist() if re.search(part + r"_20\d\d\.csv$", x)), None)
+        if not name:
+            return
+        with z.open(name) as fh:
+            yield from csv.DictReader(io.TextIOWrapper(fh, encoding="latin-1", errors="replace"), delimiter=";")
+    ver, cos = {}, {}
+    adm = list(rows("administrador_membro_conselho_fiscal")); sha = list(rows("posicao_acionaria"))
+    for r in adm + sha:
+        c = r["CNPJ_Companhia"]; v = int(r.get("Versao") or 0)
+        if v >= ver.get(c, -1):
+            ver[c] = v; cos[c] = r["Nome_Companhia"]
+    people, holders = {}, {}
+    for r in adm:
+        c = r["CNPJ_Companhia"]
+        if int(r.get("Versao") or 0) != ver[c]:
+            continue
+        role = (r.get("Cargo_Eletivo_Ocupado") or "").split(" - ", 1)[-1] or r.get("Orgao_Administracao", "")
+        extra = (r.get("Outro_Cargo_Funcao") or "").strip()
+        people.setdefault(c, []).append((r["Nome"].strip(), role + (f" – {extra[:80]}" if extra else ""), r.get("Data_Posse") or r.get("Data_Eleicao") or ""))
+    for r in sha:
+        c = r["CNPJ_Companhia"]
+        if int(r.get("Versao") or 0) != ver[c] or not (r.get("Acionista") or "").strip() or r["Acionista"].strip().lower().startswith(("ações tesouraria", "outros")):
+            continue
+        holders.setdefault(c, []).append((r["Acionista"].strip(), r.get("Percentual_Total_Acoes_Circulacao") or "", r.get("Acionista_Controlador") == "S", r.get("Tipo_Pessoa_Acionista") or ""))
+    nc = npp = 0
+    for c, name in cos.items():
+        ps = list(dict.fromkeys(people.get(c, []))); hs = list(dict.fromkeys(holders.get(c, [])))
+        o = "; ".join([f"{n} ({role}{', since ' + d if d else ''})" for n, role, d in ps[:60]] +
+                      [f"{n} (shareholder, {float(pct or 0):.2f}%{', controlling' if ctl else ''})" for n, pct, ctl, _ in hs[:40]])
+        sh.company("Brazil", {"id": "BRCVM" + re.sub(r"\D", "", c), "n": name, "t": f"CNPJ {c}", "s": "Listed / registered with CVM", "k": "Companhia aberta", "a": "",
+                              "x": "https://www.rad.cvm.gov.br/ENET/frmConsultaExternaCVM.aspx", "src": f"CVM reference form (FRE), {a['name'][-8:-4]}", "o": o})
+        nc += 1
+        for n, role, d in ps:
+            sh.person("Brazil", {"n": n, "r": role + (f", since {d}" if d else ""), "co": name, "t": f"CNPJ {c}", "x": "https://www.rad.cvm.gov.br/ENET/frmConsultaExternaCVM.aspx"}); npp += 1
+        for n, pct, ctl, tp in hs:
+            sh.person("Brazil", {"n": n, "r": f"Shareholder, {float(pct or 0):.2f}%" + (" (controlling)" if ctl else ""), "co": name, "t": f"CNPJ {c}", "x": "https://www.rad.cvm.gov.br/ENET/frmConsultaExternaCVM.aspx"}); npp += 1
+    return nc, npp
+
+
 def brazil(sh, tmp):
     """Brazil's CNPJ register (Receita Federal). Kept for search: corporations (S.A.) and companies with declared capital of
     R$ 1 million or more, with their partners and shareholders. The full register stays in the archive."""
@@ -600,7 +699,13 @@ def main():
         counts["Brazil companies (CNPJ: S.A. and capital of R$ 1 million or more)"], counts["Brazil partners and shareholders (CNPJ)"] = c, p
     except Exception as e:
         errors.append(f"brazil: {e!r}"[:300])
-    for label, fn in (("Ecuador companies (Superintendencia de Compañías, with filed accounts)", ecuador), ("Uruguay state suppliers (RUPE)", uruguay)):
+    try:
+        c, p = brazil_cvm(sh, tmp)
+        counts["Brazil listed companies (CVM)"], counts["Brazil listed-company directors and shareholders (CVM)"] = c, p
+    except Exception as e:
+        errors.append(f"brazil_cvm: {e!r}"[:300])
+    for label, fn in (("Ecuador companies (Superintendencia de Compañías, with filed accounts)", ecuador), ("Uruguay state suppliers (RUPE)", uruguay),
+                      ("Dominican Republic companies (DGII register, with state-supplier details)", dominican_republic)):
         try:
             counts[label] = fn(sh, tmp)
         except Exception as e:
