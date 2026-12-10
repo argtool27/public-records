@@ -1,0 +1,35 @@
+{
+ "errors": [],
+ "files": {
+  "https://data.open-contracting.org/en/publication/144/download?name=2025.jsonl.gz#cl_chilecompra_2025.jsonl.gz": {
+   "last_checked": "2026-12-10T12:43:28+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_41bf7eec4d_cl_chilecompra_2025.jsonl.gz",
+     "bytes": 317207564,
+     "fetched": "2026-12-10T12:43:28+00:00",
+     "sha256": "41bf7eec4d4b75e2bc457a5d6905828ac7d0dd3c5509e48e04e9a5b233d8eb96",
+     "stored": true
+    }
+   ]
+  },
+  "https://data.open-contracting.org/en/publication/144/download?name=2026.jsonl.gz#cl_chilecompra_2026.jsonl.gz": {
+   "last_checked": "2026-12-10T12:43:04+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_0f253b5954_cl_chilecompra_2026.jsonl.gz",
+     "bytes": 392636062,
+     "fetched": "2026-12-10T12:43:04+00:00",
+     "sha256": "0f253b595460d624124425e06120af571efb47620b7d8a4a637f048634946719",
+     "stored": true
+    }
+   ]
+  }
+ },
+ "last_run": "2026-12-10T12:43:28+00:00",
+ "links_seen": [
+  "https://data.open-contracting.org/en/publication/144/download?name=2026.jsonl.gz#cl_chilecompra_2026.jsonl.gz",
+  "https://data.open-contracting.org/en/publication/144/download?name=2025.jsonl.gz#cl_chilecompra_2025.jsonl.gz"
+ ],
+ "source": "Chile: ChileCompra / Mercado Público procurement data (OCDS), via the Open Contracting Partnership data registry (suppliers and awards)"
+}
