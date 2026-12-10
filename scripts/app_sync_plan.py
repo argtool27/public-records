@@ -3,6 +3,8 @@
 The app's month files are stored as artifact assets (zip files, up to 1 GB in total); the page's own
 files are only index.html, app.js, glossary.js and data/{manifest,docs,always}.json.
 
+  APP_PART=records|companies chooses which app is synced (default records). The records app holds the month files and
+  only the company counts; the companies app holds the company and people files and no months.
   python3 app_sync_plan.py plan <live_manifest.json|none> <out_dir>
       Downloads the new manifest and every zip whose content changed (by checksum) since the live
       manifest; prints {"upload": [{"name": ..., "path": ...}], "keep": {zip: url}, "stale_urls": [...]}.
@@ -25,10 +27,22 @@ def fetch(name, dest):
     subprocess.run(["curl", "-sSfL", "--retry", "3", "-o", str(dest), BASE + name], check=True)
 
 
+PART = os.environ.get("APP_PART", "records")
+
+
+def split(new):
+    """Keep only this app's part of the build manifest."""
+    if PART == "companies":
+        new["months"], new["always"] = [], []
+    elif new.get("companies"):
+        new["companies"] = {"counts": new["companies"].get("counts", {}), "errors": new["companies"].get("errors", []), "shards": []}
+    return new
+
+
 def plan(live_f, out):
     out.mkdir(parents=True, exist_ok=True)
     fetch("manifest.json", out / "manifest.full.json")
-    new = json.loads((out / "manifest.full.json").read_text())
+    new = split(json.loads((out / "manifest.full.json").read_text()))
     live = json.loads(pathlib.Path(live_f).read_text()) if live_f != "none" and os.path.exists(live_f) else {}
     have = {}
     for m in live.get("months", []) + [{"parts": live.get("companies", {}).get("shards", [])}]:
@@ -65,7 +79,7 @@ def batch(files, limit=60 * 1048576, n=25):
 
 
 def finish(out, urls_f):
-    new = json.loads((out / "manifest.full.json").read_text())
+    new = split(json.loads((out / "manifest.full.json").read_text()))
     keep = json.loads((out / "plan_state.json").read_text())["keep"]
     urls = dict(keep)
     urls.update(json.loads(pathlib.Path(urls_f).read_text()))
@@ -81,8 +95,14 @@ def finish(out, urls_f):
     d = out / "data"
     d.mkdir(parents=True, exist_ok=True)
     (d / "manifest.json").write_text(json.dumps(new, ensure_ascii=False, indent=1))
-    fetch("docs.json", d / "docs.json")
-    fetch("always.json", d / "always.json")
+    if PART == "companies":
+        new["documents"] = 0
+        (d / "manifest.json").write_text(json.dumps(new, ensure_ascii=False, indent=1))
+        (d / "docs.json").write_text("[]")
+        (d / "always.json").write_text("[]")
+    else:
+        fetch("docs.json", d / "docs.json")
+        fetch("always.json", d / "always.json")
     print(json.dumps({"publish": [{"as": "data/docs.json", "path": str((d / "docs.json").resolve())},
                                   {"as": "data/always.json", "path": str((d / "always.json").resolve())},
                                   {"as": "data/manifest.json", "path": str((d / "manifest.json").resolve())}],
