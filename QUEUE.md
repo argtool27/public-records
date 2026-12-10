@@ -32,7 +32,13 @@ person to companies), searchable in the app and summarisable.
 13. Ecuador: Supercias company directory (bulk); Uruguay: RUPE state-supplier register and IMPO gazette; Honduras:
     ONCAE suppliers and La Gaceta; Panama: PanamaCompra suppliers and Gaceta Oficial company notices; Mexico: DENUE
     (legal names of every business), CompraNet suppliers, PSM notices; Venezuela and Nicaragua: gazette notices only.
-14. Cross-source name matching: one company or person shown once, with every record that names them.
+14. Belize: Belize Gazette notices, court judgments (the companies registry site does not resolve). El Salvador: Diario
+    Oficial notices, Transparencia portal; COMPRASAL has a captcha, CNR registry refuses automated access.
+15. Brazil case files ("Special collections"): Banco Master (STF case unsealed 10 Sep 2026; PF Operação Compliance Zero;
+    BCB liquidation acts; Senate CPI do Crime Organizado and CPMI do INSS documents lists, hearings and reports; TCU) and
+    Lava Jato (MPF case pages, charges, leniency and plea agreements made public, JFPR/STF decisions), with every person
+    and company named linked to the registers.
+16. Cross-source name matching: one company or person shown once, with every record that names them.
 
 ## Legal records (as comprehensive as possible, every country; shown in each company's and person's profile)
 Matched by tax ID where the source has one, otherwise by exact name with the match shown as "name match".
