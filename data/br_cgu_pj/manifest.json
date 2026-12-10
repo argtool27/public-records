@@ -1,0 +1,35 @@
+{
+ "errors": [],
+ "files": {
+  "https://dadosabertos-download.cgu.gov.br/CGUPJ/CGUPJ.csv": {
+   "last_checked": "2026-12-10T16:38:38+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_af8761a893_CGUPJ.csv",
+     "bytes": 878336,
+     "fetched": "2026-12-10T16:38:38+00:00",
+     "sha256": "af8761a893cc4294f1b1d2f3d6a5a93a80a631c3d7a91ab9a4f9f0fee435a62c",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.gov.br/cgu/pt-br/acesso-a-informacao/dados-abertos/arquivos/cgu-pj/arquivos/dicionario-de-dados-cgu-pj.xlsx": {
+   "last_checked": "2026-12-10T16:38:43+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_b68211c448_dicionario-de-dados-cgu-pj.xlsx",
+     "bytes": 11844,
+     "fetched": "2026-12-10T16:38:43+00:00",
+     "sha256": "b68211c44892d42ab1701136e6f875dd61d9ec082f7861de6cf1368cc306fa3e",
+     "stored": true
+    }
+   ]
+  }
+ },
+ "last_run": "2026-12-10T16:38:43+00:00",
+ "links_seen": [
+  "https://dadosabertos-download.cgu.gov.br/CGUPJ/CGUPJ.csv",
+  "https://www.gov.br/cgu/pt-br/acesso-a-informacao/dados-abertos/arquivos/cgu-pj/arquivos/dicionario-de-dados-cgu-pj.xlsx"
+ ],
+ "source": "Brazil: CGU administrative liability proceedings (PAR) against companies, with sanctions and fines"
+}
