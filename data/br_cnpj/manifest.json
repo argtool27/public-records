@@ -1,9 +1,10 @@
 {
- "last_run": "2026-12-10T04:13:41+00:00",
+ "last_run": "2026-12-10T05:49:03+00:00",
  "latest": "2026-11",
+ "latest_complete": "2026-11",
  "months": {
   "2026-11": {
-   "complete": false,
+   "complete": true,
    "files": {
     "Cnaes.zip": {
      "asset": "2026-11_Cnaes.zip",
@@ -136,6 +137,20 @@
      "bytes": 337438307,
      "fetched": "2026-12-10T04:13:41+00:00",
      "sha256": "648d20137cef693231b66698b308e52d89b1da2f23395d93cd0b3962ab21cc19",
+     "stored": true
+    },
+    "Estabelecimentos8.zip": {
+     "asset": "2026-11_Estabelecimentos8.zip",
+     "bytes": 351173799,
+     "fetched": "2026-12-10T05:38:27+00:00",
+     "sha256": "367b446b17db2af0049ef20b27b7264fef1dc16fae7fca52d51177dfd8417736",
+     "stored": true
+    },
+    "Estabelecimentos9.zip": {
+     "asset": "2026-11_Estabelecimentos9.zip",
+     "bytes": 357878259,
+     "fetched": "2026-12-10T05:49:03+00:00",
+     "sha256": "c1d0b4fa1236d0452c19d803dfee7694bb160443619d168c49e73ea53a17365a",
      "stored": true
     },
     "Motivos.zip": {
