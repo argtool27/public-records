@@ -1,0 +1,35 @@
+{
+ "errors": [],
+ "files": {
+  "https://data.open-contracting.org/en/publication/63/download?name=2025.jsonl.gz#py_dncp_2025.jsonl.gz": {
+   "last_checked": "2026-12-10T04:13:04+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_d9d20c0fb1_py_dncp_2025.jsonl.gz",
+     "bytes": 181731353,
+     "fetched": "2026-12-10T04:13:04+00:00",
+     "sha256": "d9d20c0fb1392c7594ae7efcee05dc80d7c9b3df992e17d29178e6b15e10c4d2",
+     "stored": true
+    }
+   ]
+  },
+  "https://data.open-contracting.org/en/publication/63/download?name=2026.jsonl.gz#py_dncp_2026.jsonl.gz": {
+   "last_checked": "2026-12-10T04:12:10+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_b939ec8c9a_py_dncp_2026.jsonl.gz",
+     "bytes": 106514632,
+     "fetched": "2026-12-10T04:12:10+00:00",
+     "sha256": "b939ec8c9a5d97c7ccc5dae2042a3daf5177e96a65a5d759f2d7d765efa0a67d",
+     "stored": true
+    }
+   ]
+  }
+ },
+ "last_run": "2026-12-10T04:13:04+00:00",
+ "links_seen": [
+  "https://data.open-contracting.org/en/publication/63/download?name=2026.jsonl.gz#py_dncp_2026.jsonl.gz",
+  "https://data.open-contracting.org/en/publication/63/download?name=2025.jsonl.gz#py_dncp_2025.jsonl.gz"
+ ],
+ "source": "Paraguay: DNCP procurement data (OCDS), via the Open Contracting Partnership data registry (parties with contact persons, tenders, awards, contracts)"
+}
