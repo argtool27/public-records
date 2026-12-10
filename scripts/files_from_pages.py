@@ -66,6 +66,8 @@ SOURCES = {
                 "direct": [f"https://data.open-contracting.org/en/publication/43/download?name={y}.jsonl.gz#uy_arce_{y}.jsonl.gz" for y in (2026, 2025, 2024, 2023)], "pages": []},
     "do_ocds": {"title": "Dominican Republic: DGCP procurement data (OCDS), via the Open Contracting Partnership data registry (suppliers and awards)",
                 "direct": [f"https://data.open-contracting.org/en/publication/22/download?name={y}.jsonl.gz#do_dgcp_{y}.jsonl.gz" for y in (2026, 2025, 2024, 2023)], "pages": []},
+    "br_ocds": {"title": "Brazil: federal government purchases (SEGES Compras.gov.br, OCDS), via the Open Contracting Partnership data registry (suppliers and awards)",
+                "direct": [f"https://data.open-contracting.org/en/publication/157/download?name={y}.jsonl.gz#br_compras_{y}.jsonl.gz" for y in (2026, 2025, 2024)], "pages": []},
     "py_ruc": {"title": "Paraguay: DNIT taxpayer register (RUC, with equivalences)",
                "pages": ["https://www.dnit.gov.py/web/portal-institucional/listado-de-ruc-con-sus-equivalencias"],
                "ext": r"/documents/[^\s\"']*ruc\d\.zip"},

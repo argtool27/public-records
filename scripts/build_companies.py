@@ -1338,7 +1338,8 @@ def write(sh, out):
     return shards
 
 
-DT_META = {"Chile": {"ct": {"cur": "CLP", "src": "ChileCompra (Mercado Público) procurement data, OCDS via the Open Contracting Partnership data registry, 2025 on"}},
+DT_META = {"Brazil": {"ct": {"cur": "BRL", "src": "Federal government purchases (SEGES, Compras.gov.br), OCDS via the Open Contracting Partnership data registry, 2024 on"}},
+           "Chile": {"ct": {"cur": "CLP", "src": "ChileCompra (Mercado Público) procurement data, OCDS via the Open Contracting Partnership data registry, 2025 on"}},
            "Uruguay": {"ct": {"cur": "UYU", "src": "ARCE state purchases, OCDS via the Open Contracting Partnership data registry, 2023 on; amounts in the currency of each award"}},
            "Dominican Republic": {"ct": {"cur": "DOP", "src": "DGCP open data (Dirección General de Contrataciones Públicas): contracts awarded"}},
            "Peru": {"sx": {"cur": "PEN", "src": "OECE (formerly OSCE) Registro Nacional de Proveedores: sanctioned, fined and court-debarred suppliers, and contract penalties", "cols": ["From", "To", "Sanction or penalty", "Resolution or contract", "Amount (PEN)"]}},
@@ -1406,6 +1407,7 @@ def main():
     for country, release, keyof, keyrec, label, cur in (
             ("Chile", "cl_ocds-files", lambda i: digits(re.sub(r"[-‐]?[\dkK]$", "", re.sub(r"^[A-Z]{2}-[A-Z]+-", "", i))),
              lambda r: digits(r["id"][2:].split("-")[0]) if r["id"].startswith("CL") and not r["id"].startswith("CLCMF") else "", "ChileCompra, 2025 on", "CLP"),
+            ("Brazil", "br_ocds-files", lambda i: digits(i)[-14:-6] if len(digits(i)) >= 14 else "", lambda r: r["id"][2:] if r["id"][2:].isdigit() else "", "federal purchases, Compras.gov.br, 2024 on", "BRL"),
             ("Uruguay", "uy_ocds-files", lambda i: digits(re.sub(r"^[A-Z]{2}-[A-Z]+-", "", i)), lambda r: digits(r["id"][2:]), "ARCE, 2023 on", "UYU"),
             ("Dominican Republic", "do_ocds-files", lambda i: digits(re.sub(r"^[A-Z]{2}-[A-Z]+-", "", i))[:9], lambda r: r["id"][2:], "DGCP, 2023 on", "DOP")):
         try:
