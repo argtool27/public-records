@@ -1,5 +1,6 @@
-"""Chile: CMF (Comisión para el Mercado Financiero) register of securities issuers: for each issuer, its directors and
-executives (tab 2) and largest shareholders (tab 7), read from the public entity pages, one company at a time with a pause.
+"""Chile: CMF (Comisión para el Mercado Financiero) register of securities issuers, banks and insurers: for each entity,
+its register of directors (tab 46), managers and principal executives (tab 47) and 12 largest shareholders (tab 5), read
+from the public entity pages, one entity at a time with a pause. People's RUT numbers are dropped, not stored.
 
 Stores data/cl_cmf/entities.jsonl.gz: {rut, name, url, tabs: {n: [[cell, ...], ...]}}. Re-read about once a week.
 """
@@ -15,7 +16,8 @@ from common import DATA, Stop, get, load, now, save
 SID = "cl_cmf"
 BASE = "https://www.cmfchile.cl/institucional/mercados/"
 LISTS = [("V", "RVEMI"), ("V", "RGEMI"), ("B", "BANCO"), ("S", "CSVID"), ("S", "CSGEN")]
-TABS = (2, 7)
+TABS = (46, 47, 5)
+VERSION = 2  # tabs changed: re-read everything once
 
 
 def tables(t):
@@ -32,9 +34,21 @@ def tables(t):
     return out
 
 
+def strip_ids(rows):
+    """Drop the RUT column of tables of people: personal ID numbers are not kept."""
+    if not rows:
+        return rows
+    head = [h.strip().lower() for h in rows[0]]
+    drop = {i for i, h in enumerate(head) if h in ("rut", "r.u.t.", "rut/ruc")}
+    return [[c for i, c in enumerate(r) if i not in drop] for r in rows]
+
+
 def main():
     man = load(f"{SID}/manifest.json", {"source": "Chile: CMF issuers, directors and shareholders"})
     last = man.get("last_complete")
+    if man.get("version") != VERSION:
+        man.update({"version": VERSION, "pending": None, "last_complete": None}); last = None
+        (DATA / SID / "entities.jsonl.gz").unlink(missing_ok=True)
     if last and (dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(last)).days < 7 and not man.get("pending"):
         print("cl_cmf: refreshed within the week"); return
     path = DATA / SID / "entities.jsonl.gz"
@@ -66,7 +80,11 @@ def main():
             for tab in TABS:
                 u = re.sub(r"pestania=\d+", f"pestania={tab}", x["url"])
                 pg = get(u, timeout=60)
-                rec["tabs"][str(tab)] = tables(pg.decode("utf-8", "replace") if isinstance(pg, bytes) else pg)
+                pg = pg.decode("utf-8", "replace") if isinstance(pg, bytes) else pg
+                rec["tabs"][str(tab)] = [strip_ids(t) for t in tables(pg)]
+                m = re.search(r'<h1 class="ntg-page-header">(.*?)</h1>', pg, re.S)
+                if m and (not rec["name"] or rec["name"].replace("-", "").replace("K", "").isdigit()):
+                    rec["name"] = html.unescape(re.sub(r"<[^>]+>", "", m.group(1))).strip() or rec["name"]
                 time.sleep(0.7)
         except Stop:
             break

@@ -778,19 +778,22 @@ def chile_cmf(sh, tmp):
                         if len(row) != len(head):
                             continue
                         d = dict(zip(head, row))
-                        name = next((v for k, v in d.items() if "nombre" in k or "accionista" in k), "")
-                        if not name or len(name) < 4:
+                        name = next((v for k, v in d.items() if k.startswith("nombre")), "")
+                        if not name or len(name) < 4 or "rut" in d:  # skip any table that still holds personal ID numbers
                             continue
-                        if tab == "7":
-                            pct = next((v for k, v in d.items() if "%" in k or "particip" in k or "porcentaje" in k), "")
+                        if tab in ("5", "7"):
+                            pct = next((v for k, v in d.items() if "%" in k or "propiedad" in k or "porcentaje" in k), "")
                             hold.append((name, pct))
                         else:
-                            role = next((v for k, v in d.items() if "cargo" in k), "")
+                            role = next((v for k, v in d.items() if "cargo" in k), "") or ("Manager / principal executive" if tab == "47" else "")
                             since = next((v for k, v in d.items() if "fecha" in k), "")
-                            ppl.append((name, role, since))
+                            m = re.match(r"(\d{2})/(\d{2})/(\d{4})$", since)
+                            ppl.append((name, role, f"{m[3]}-{m[2]}-{m[1]}" if m else since))
             ppl = list(dict.fromkeys(ppl)); hold = list(dict.fromkeys(hold))
             o = "; ".join([f"{n} ({role or 'director/executive'}{', since ' + d if d else ''})" for n, role, d in ppl[:60]] +
                           [f"{n} (shareholder{', ' + p + '%' if p and '%' not in p else (', ' + p if p else '')})" for n, p in hold[:30]])
+            if not ppl and not hold and r["name"].replace("-", "").replace("K", "").isdigit():
+                continue  # an old read without the entity's name or people
             sh.company("Chile", {"id": "CLCMF" + r["rut"], "n": r["name"], "t": f"RUT {r['rut']}", "s": "Registered with the CMF", "k": "", "a": "",
                                  "x": r.get("url") or "https://www.cmfchile.cl/", "src": "CMF (financial market regulator) entity register", "o": o})
             nc += 1
