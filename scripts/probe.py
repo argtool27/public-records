@@ -22,12 +22,11 @@ def show(name, url, pat=None, raw=0):
 
 
 
-# round 5: ECSC CMS
-show("ECSC cms types", "https://cms.eccourts.org/wp-json/wp/v2/types", r'"rest_base":"([^"]+)"')
-show("ECSC cms judgments", "https://cms.eccourts.org/wp-json/wp/v2/judgments?per_page=2", raw=2500)
-show("ECSC cms judgment", "https://cms.eccourts.org/wp-json/wp/v2/judgment?per_page=2", raw=2500)
-show("ECSC cms search judg", "https://api.eccourts.org/v1/search?s=judgment", raw=1500)
-show("ECSC app js judgments", "https://www.eccourts.org/js/app.c6aef834.js", r'(judgments?[A-Za-z/_?=&.-]{0,60})')
+# round 6: ECSC judgments endpoints
+for u in ("https://api.eccourts.org/v1/judgments/list", "https://api.eccourts.org/v1/judgments/list?page=1", "https://api.eccourts.org/v1/judgments/search?q=bvi",
+          "https://api.eccourts.org/v1/judgments/search", "https://api.eccourts.org/v1/judgments/digests", "https://api.eccourts.org/judgments/list"):
+    show("ECSC " + u[24:], u, raw=1500)
+show("ECSC js ctx", "https://www.eccourts.org/js/app.c6aef834.js", r'(.{0,120}judgments/(?:list|search|digests?)[^"\']{0,40}.{0,120})')
 
 CK = "https://catalogodatos.gub.uy/api/3/action/package_search?rows=20&q="
 for q in ("rupe", "empresas", "sociedades", "personas juridicas", "contribuyentes", "beneficiarios"):
