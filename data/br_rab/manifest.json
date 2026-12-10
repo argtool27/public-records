@@ -1,0 +1,22 @@
+{
+ "errors": [],
+ "files": {
+  "https://sistemas.anac.gov.br/dadosabertos/Aeronaves/RAB/dados_aeronaves.csv#br_rab_dados_aeronaves.csv": {
+   "last_checked": "2026-12-10T16:39:13+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_2ba6314e13_br_rab_dados_aeronaves.csv",
+     "bytes": 24425650,
+     "fetched": "2026-12-10T16:39:13+00:00",
+     "sha256": "2ba6314e13945f8b20d29bee804b1c8b9a07e055ec1bd4dbdb5f4874402b70fb",
+     "stored": true
+    }
+   ]
+  }
+ },
+ "last_run": "2026-12-10T16:39:13+00:00",
+ "links_seen": [
+  "https://sistemas.anac.gov.br/dadosabertos/Aeronaves/RAB/dados_aeronaves.csv#br_rab_dados_aeronaves.csv"
+ ],
+ "source": "Brazil: ANAC Brazilian Aeronautical Register (RAB), every registered aircraft with owner and operator"
+}
