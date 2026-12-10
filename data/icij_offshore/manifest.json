@@ -1,0 +1,22 @@
+{
+ "errors": [],
+ "files": {
+  "https://offshoreleaks-data.icij.org/offshoreleaks/csv/full-oldb.LATEST.zip": {
+   "last_checked": "2026-12-10T02:48:28+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_9d8925dc0a_full-oldb.LATEST.zip",
+     "bytes": 73067934,
+     "fetched": "2026-12-10T02:48:28+00:00",
+     "sha256": "9d8925dc0afee6fdc712eef1c01943e1fc087c95146ff0c3ff1f8289766d2f71",
+     "stored": true
+    }
+   ]
+  }
+ },
+ "last_run": "2026-12-10T02:48:28+00:00",
+ "links_seen": [
+  "https://offshoreleaks-data.icij.org/offshoreleaks/csv/full-oldb.LATEST.zip"
+ ],
+ "source": "ICIJ Offshore Leaks database (Panama, Pandora, Paradise Papers and others; published by ICIJ under ODbL)"
+}
