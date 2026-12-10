@@ -2,7 +2,8 @@
  "errors": [
   "2026-12-10T16:18:53+00:00 https://www.inegi.org.mx/contenidos/masiva/denue/denue_00_csv.zip#mx_denue_00_csv.zip: the site answered with a web page, not the file (moved?)",
   "2026-12-10T16:28:31+00:00 https://www.inegi.org.mx/contenidos/masiva/denue/denue_15_csv.zip#mx_denue_15_csv.zip: the site answered with a web page, not the file (moved?)",
-  "2026-12-10T18:15:50+00:00 https://www.inegi.org.mx/contenidos/masiva/denue/denue_15_csv.zip#mx_denue_15_csv.zip: the site answered with a web page, not the file (moved?)"
+  "2026-12-10T18:15:50+00:00 https://www.inegi.org.mx/contenidos/masiva/denue/denue_15_csv.zip#mx_denue_15_csv.zip: the site answered with a web page, not the file (moved?)",
+  "2026-12-10T20:13:51+00:00 https://www.inegi.org.mx/contenidos/masiva/denue/denue_15_csv.zip#mx_denue_15_csv.zip: the site answered with a web page, not the file (moved?)"
  ],
  "files": {
   "https://www.inegi.org.mx/contenidos/masiva/denue/denue_01_csv.zip#mx_denue_01_csv.zip": {
@@ -378,7 +379,7 @@
    ]
   }
  },
- "last_run": "2026-12-10T18:15:50+00:00",
+ "last_run": "2026-12-10T20:13:51+00:00",
  "links_seen": [
   "https://www.inegi.org.mx/contenidos/masiva/denue/denue_01_csv.zip#mx_denue_01_csv.zip",
   "https://www.inegi.org.mx/contenidos/masiva/denue/denue_02_csv.zip#mx_denue_02_csv.zip",
