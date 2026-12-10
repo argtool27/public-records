@@ -1,0 +1,11 @@
+{
+ "errors": [
+  "2026-12-10T16:18:53+00:00 https://www.inegi.org.mx/contenidos/masiva/denue/denue_00_csv.zip#mx_denue_00_csv.zip: the site answered with a web page, not the file (moved?)"
+ ],
+ "files": {},
+ "last_run": "2026-12-10T16:18:53+00:00",
+ "links_seen": [
+  "https://www.inegi.org.mx/contenidos/masiva/denue/denue_00_csv.zip#mx_denue_00_csv.zip"
+ ],
+ "source": "Mexico: INEGI DENUE national directory of economic units (all establishments, with legal name, activity, size and address)"
+}
