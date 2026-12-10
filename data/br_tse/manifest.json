@@ -1,0 +1,61 @@
+{
+ "errors": [],
+ "files": {
+  "https://cdn.tse.jus.br/estatistica/sead/odsele/bem_candidato/bem_candidato_2022.zip": {
+   "last_checked": "2026-12-10T03:22:32+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_553bcf4c24_bem_candidato_2022.zip",
+     "bytes": 5384270,
+     "fetched": "2026-12-10T03:22:32+00:00",
+     "sha256": "553bcf4c242efaf4625745cab39f54d982c3958abce438c266be63397a320e2d",
+     "stored": true
+    }
+   ]
+  },
+  "https://cdn.tse.jus.br/estatistica/sead/odsele/bem_candidato/bem_candidato_2024.zip": {
+   "last_checked": "2026-12-10T03:22:45+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_9cb7b504d5_bem_candidato_2024.zip",
+     "bytes": 44228225,
+     "fetched": "2026-12-10T03:22:45+00:00",
+     "sha256": "9cb7b504d568e0d489134160672fe039a8881550895faa11105662d2c987de65",
+     "stored": true
+    }
+   ]
+  },
+  "https://cdn.tse.jus.br/estatistica/sead/odsele/consulta_cand/consulta_cand_2022.zip": {
+   "last_checked": "2026-12-10T03:22:50+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_8ee8d0130b_consulta_cand_2022.zip",
+     "bytes": 5003300,
+     "fetched": "2026-12-10T03:22:50+00:00",
+     "sha256": "8ee8d0130be66f0329d8f5de955ddc979a4224ec4a879878b8545900584c0f18",
+     "stored": true
+    }
+   ]
+  },
+  "https://cdn.tse.jus.br/estatistica/sead/odsele/consulta_cand/consulta_cand_2024.zip": {
+   "last_checked": "2026-12-10T03:23:02+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_5ec3a65d28_consulta_cand_2024.zip",
+     "bytes": 78531905,
+     "fetched": "2026-12-10T03:23:02+00:00",
+     "sha256": "5ec3a65d28ce66db784096efe18b2f9296a8d8f583edc469d04fab2c628c8a07",
+     "stored": true
+    }
+   ]
+  }
+ },
+ "last_run": "2026-12-10T03:23:02+00:00",
+ "links_seen": [
+  "https://cdn.tse.jus.br/estatistica/sead/odsele/bem_candidato/bem_candidato_2022.zip",
+  "https://cdn.tse.jus.br/estatistica/sead/odsele/bem_candidato/bem_candidato_2024.zip",
+  "https://cdn.tse.jus.br/estatistica/sead/odsele/consulta_cand/consulta_cand_2022.zip",
+  "https://cdn.tse.jus.br/estatistica/sead/odsele/consulta_cand/consulta_cand_2024.zip"
+ ],
+ "source": "Brazil: TSE candidates and their declared assets (2022 and 2024 elections)"
+}
