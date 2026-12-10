@@ -1,5 +1,5 @@
 {
- "last_run": "2026-12-10T14:54:30+00:00",
+ "last_run": "2026-12-10T16:32:59+00:00",
  "months": {
   "2023-01-01": {
    "camara_events": 5,
@@ -233,13 +233,13 @@
   },
   "2026-11-01": {
    "camara_events": 294,
-   "fetched": "2026-12-10T14:54:30+00:00",
+   "fetched": "2026-12-10T16:32:59+00:00",
    "senado_bytes": 6473063
   },
   "2026-12-01": {
-   "camara_events": 180,
-   "fetched": "2026-12-10T14:53:54+00:00",
-   "senado_bytes": 3773513
+   "camara_events": 181,
+   "fetched": "2026-12-10T16:32:17+00:00",
+   "senado_bytes": 3783786
   }
  },
  "source": "Brazil: Chamber of Deputies events and Senate committee agendas"
