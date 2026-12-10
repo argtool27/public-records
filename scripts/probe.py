@@ -25,6 +25,13 @@ def show(name, url, pat=None, raw=0):
 import urllib.parse as _up
 Q3 = "SELECT ?s ?p ?o WHERE { ?s a <http://datos.cplt.cl/ontologias/infoprobidad/AccionDerecho> . ?s ?p ?o } LIMIT 40"
 show("CL sparql accion", "https://datos.cplt.cl/sparql?format=json&query=" + _up.quote(Q3), raw=6000)
+# round 15: InfoProbidad shareholding properties
+import urllib.parse as _up2
+Q4 = "SELECT ?p ?o WHERE { <http://datos.cplt.cl/datos/infoprobidad/accionDerecho_003af77c831740a182529812bcdc68d0> ?p ?o }"
+show("CL sparql accion props", "https://datos.cplt.cl/sparql?format=json&query=" + _up2.quote(Q4), raw=4000)
+Q5 = "SELECT ?s ?p WHERE { ?s ?p <http://datos.cplt.cl/datos/infoprobidad/accionDerecho_003af77c831740a182529812bcdc68d0> } LIMIT 10"
+show("CL sparql accion in", "https://datos.cplt.cl/sparql?format=json&query=" + _up2.quote(Q5), raw=2000)
+
 # round 14: Paraguay DNCP supplier register (partners, representatives)
 for u in ("https://www.contrataciones.gov.py/datos/api/v3/doc/parties?ruc=80000519", "https://www.contrataciones.gov.py/datos/api/v3/doc/proveedores/80000519",
           "https://www.contrataciones.gov.py/datos/api/v3/doc/suppliers/80000519", "https://www.contrataciones.gov.py/proveedores/80000519.html",
