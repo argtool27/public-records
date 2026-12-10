@@ -13,8 +13,10 @@ concurrency:
 permissions:
   contents: write
 
+# Records (documents) and company registers are built side by side; each uploads only the files whose content changed,
+# several at a time; the last job writes the combined manifest once both have finished.
 jobs:
-  build:
+  records:
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
@@ -25,11 +27,11 @@ jobs:
           path: /tmp/ocrcache
           key: ocr-${{ github.run_id }}
           restore-keys: ocr-
-      - name: Build
+      - name: Build records
         env:
           GH_TOKEN: ${{ github.token }}
-        run: cd scripts && python3 build_app.py /tmp/app && python3 build_companies.py /tmp/app
-      - name: Publish as release files
+        run: cd scripts && python3 build_app.py /tmp/app
+      - name: Upload changed record files
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -41,24 +43,83 @@ jobs:
           old = json.load(open("/tmp/old_manifest.json"))
           new = json.load(open("/tmp/app/manifest.json"))
           prev = {p["zip"]: p.get("sha") for m in old.get("months", []) for p in m.get("parts", [])}
-          prev.update({s["zip"]: s.get("sha") for s in old.get("companies", {}).get("shards", [])})
-          comp = json.load(open("/tmp/app/companies.json"))
           for m in new["months"]:
               for p in m["parts"]:
                   if prev.get(p["zip"]) != p["sha"]:
                       print(p["zip"])
+          PY
+          mkdir -p /tmp/flat
+          while read z; do [ -n "$z" ] && cp "/tmp/app/z/$z" /tmp/flat/; done < /tmp/changed.txt
+          for z in /tmp/app/z/*.zip; do n=$(basename "$z"); echo "$have" | grep -qx "$n" || cp "$z" /tmp/flat/; done
+          cp /tmp/app/docs.json /tmp/app/always.json /tmp/flat/
+          ls /tmp/flat | wc -l
+          up() { for i in 1 2 3 4 5; do gh release upload app-data "$1" --clobber && return 0; sleep $((i * 20)); done; return 1; }
+          export -f up
+          ls /tmp/flat/*.zip 2>/dev/null | xargs -r -P 4 -I{} bash -c 'up "{}"'
+          up /tmp/flat/docs.json; up /tmp/flat/always.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: records-manifest
+          path: /tmp/app/manifest.json
+
+  companies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build company registers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: cd scripts && python3 build_companies.py /tmp/co
+      - name: Upload changed company files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view app-data >/dev/null 2>&1 || gh release create app-data --title "App data (rebuilt every hour)" --notes "Derived search data."
+          curl -sSfL -o /tmp/old_manifest.json https://github.com/argtool27/public-records/releases/download/app-data/manifest.json || echo '{}' > /tmp/old_manifest.json
+          have=$(gh release view app-data --json assets --jq '.assets[].name' || true)
+          python3 - <<'PY' > /tmp/changed.txt
+          import json
+          old = json.load(open("/tmp/old_manifest.json"))
+          prev = {s["zip"]: s.get("sha") for s in old.get("companies", {}).get("shards", [])}
+          comp = json.load(open("/tmp/co/companies.json"))
           for s in comp["shards"]:
               if prev.get(s["zip"]) != s["sha"]:
                   print(s["zip"])
-          new["companies"] = comp
-          json.dump(new, open("/tmp/app/manifest.json", "w"), ensure_ascii=False)
           PY
           mkdir -p /tmp/flat
-          cp /tmp/app/manifest.json /tmp/app/docs.json /tmp/app/always.json /tmp/flat/
-          while read z; do [ -n "$z" ] && cp "/tmp/app/z/$z" /tmp/flat/; done < /tmp/changed.txt
-          for z in /tmp/app/z/*.zip; do n=$(basename "$z"); echo "$have" | grep -qx "$n" || cp "$z" /tmp/flat/; done
+          while read z; do [ -n "$z" ] && cp "/tmp/co/z/$z" /tmp/flat/; done < /tmp/changed.txt
+          for z in /tmp/co/z/*.zip; do n=$(basename "$z"); echo "$have" | grep -qx "$n" || cp "$z" /tmp/flat/; done
           ls /tmp/flat | wc -l
-          # one file at a time with a pause and retries (GitHub refuses bursts); the manifest goes last so it never names a missing file
-          up() { for i in 1 2 3 4 5; do gh release upload app-data "$1" --clobber && return 0; sleep $((i * 30)); done; return 1; }
-          for f in /tmp/flat/*.zip; do [ -e "$f" ] || continue; up "$f"; sleep 1; done
-          for f in docs.json always.json manifest.json; do up "/tmp/flat/$f"; done
+          up() { for i in 1 2 3 4 5; do gh release upload app-data "$1" --clobber && return 0; sleep $((i * 20)); done; return 1; }
+          export -f up
+          ls /tmp/flat/*.zip 2>/dev/null | xargs -r -P 4 -I{} bash -c 'up "{}"'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: companies-manifest
+          path: /tmp/co/companies.json
+
+  publish:
+    needs: [records, companies]
+    if: ${{ always() && (needs.records.result == 'success' || needs.companies.result == 'success') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: /tmp/parts
+      - name: Write the combined manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -sSfL -o /tmp/old_manifest.json https://github.com/argtool27/public-records/releases/download/app-data/manifest.json || echo '{}' > /tmp/old_manifest.json
+          python3 - <<'PY'
+          import json, os
+          old = json.load(open("/tmp/old_manifest.json"))
+          rec = "/tmp/parts/records-manifest/manifest.json"
+          co = "/tmp/parts/companies-manifest/companies.json"
+          new = json.load(open(rec)) if os.path.exists(rec) else {k: v for k, v in old.items() if k != "companies"}
+          new["companies"] = json.load(open(co)) if os.path.exists(co) else old.get("companies", {})
+          json.dump(new, open("/tmp/manifest.json", "w"), ensure_ascii=False)
+          print(len(new.get("months", [])), "months;", len(new["companies"].get("shards", [])), "company files")
+          PY
+          for i in 1 2 3 4 5; do gh release upload app-data /tmp/manifest.json --clobber -R ${{ github.repository }} && break; sleep $((i * 20)); done
