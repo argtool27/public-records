@@ -50,6 +50,8 @@ SOURCES = {
                            "https://www.dgcp.gob.do/new_dgcp/documentos/da/Lista%20de%20Proveedores%20del%20Estado%20Inhabilitados,%20DGCP,%202010%20-%202026.csv"], "pages": []},
     "bs_judgments": {"title": "Bahamas: Supreme Court and Court of Appeal judgments and rulings (courts.bs)",
                      "pages": ["https://courts.bs/judgments/"], "ext": r"https?://courts\.bs/wp-content/uploads/20(?:2[3-9])/\d\d/[^\s\"'<>]+\.pdf"},
+    "pe_osce": {"title": "Peru: OECE/OSCE Registro Nacional de Proveedores - partners/shareholders, legal representatives and boards of state suppliers; sanctions and penalties",
+                "direct": ["https://osce-gob-pe.atlassian.net/wiki/rest/api/content/106889267/child/attachment/att106892503/download#conformacion_juridica.csv", "https://osce-gob-pe.atlassian.net/wiki/rest/api/content/106889267/child/attachment/att106893225/download#representantes.csv", "https://osce-gob-pe.atlassian.net/wiki/rest/api/content/106889267/child/attachment/att106893226/download#organos.csv", "https://osce-gob-pe.atlassian.net/wiki/rest/api/content/106889267/child/attachment/att106893229/download#sancionadas.csv", "https://osce-gob-pe.atlassian.net/wiki/rest/api/content/106889267/child/attachment/att106893230/download#penalidades.csv", "https://osce-gob-pe.atlassian.net/wiki/rest/api/content/106889267/child/attachment/att106893224/download#sancionados_multa.csv", "https://osce-gob-pe.atlassian.net/wiki/rest/api/content/106889267/child/attachment/att106893227/download#inhabilitaciones_judiciales.csv"], "pages": []},
     "py_ruc": {"title": "Paraguay: DNIT taxpayer register (RUC, with equivalences)",
                "pages": ["https://www.dnit.gov.py/web/portal-institucional/listado-de-ruc-con-sus-equivalencias"],
                "ext": r"/documents/[^\s\"']*ruc\d\.zip"},
@@ -105,6 +107,8 @@ def main(sid):
         if cfg.get("ext"):  # links like /documents/…/ruc0.zip/<uuid>: name the file after its .zip part
             path = re.sub(r"(\.zip)/[^/]*$", r"\1", path)
         name = re.sub(r"[^A-Za-z0-9._-]+", "_", path.rsplit("/", 1)[-1] or "file")[:120]
+        if "#" in u:  # direct links whose path has no useful name carry it after '#'
+            name = re.sub(r"[^A-Za-z0-9._-]+", "_", u.rsplit("#", 1)[1])[:120]
         f = tmp / name
         try:
             sha = download(u, f)
