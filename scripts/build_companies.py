@@ -593,10 +593,38 @@ class Shards:
         self.pe.setdefault((country, prefix(rec["n"])), []).append(rec)
 
 
+OSCE_ROLES = {"SOCIO_ACCIONISTA_TITULAR": "Partner / shareholder / owner", "REPRESENTANTE": "Legal representative", "REPRESENTANTE_LEGAL": "Legal representative",
+              "ORGANO_ADMINISTRACION": "Board / management", "ORGANOS_ADMINISTRACION": "Board / management"}
+
+
+def peru_osce_people(tmp):
+    """Peru: OECE/OSCE Registro Nacional de Proveedores - people declared by state suppliers: partners, shareholders or
+    owners, legal representatives and members of management bodies, by supplier RUC. ID numbers are not kept."""
+    people = {}
+    a = _latest("pe_osce-files", r"conformacion_juridica\.csv$")
+    if not a:
+        return people
+    with open(fetch(a["url"], tmp / "pe_osce.csv"), encoding="latin-1", errors="replace", newline="") as fh:
+        for r in csv.DictReader(fh, delimiter="|"):
+            ruc = (r.get("RUC") or "").strip(); name = (r.get("NOMBRE_RAZONODENOMINACIONSOCIAL") or "").strip()
+            if not ruc or not name:
+                continue
+            t = (r.get("TIPO_CONF_JURIDICA") or "").strip().upper()
+            role = OSCE_ROLES.get(t, t.replace("_", " ").capitalize())
+            d = (r.get("FECHA_INICIO_VIGENCIA") or "").strip()
+            since = f"{d[:4]}-{d[4:6]}-{d[6:8]}" if len(d) == 8 and d.isdigit() else ""
+            people.setdefault(ruc, []).append((name, role, since))
+    return people
+
+
 def peru(sh, tmp):
     a = latest_asset("pe_sunat_ruc-files", "padron_reducido_ruc")
     if not a:
         return 0
+    try:
+        osce = peru_osce_people(tmp)
+    except Exception as e:
+        print("osce", e); osce = {}
     z = zipfile.ZipFile(fetch(a["url"], tmp / "pe.zip"))
     name = [n for n in z.namelist() if n.lower().endswith(".txt")][0]
     n = 0
@@ -612,9 +640,17 @@ def peru(sh, tmp):
             addr = ", ".join(x for x in [" ".join(x for x in [g(5), g(6)] if x), ("Nro. " + g(9)) if g(9) else "", ("Int. " + g(10)) if g(10) else "",
                                          ("Dpto. " + g(12)) if g(12) else "", ("Mz. " + g(13)) if g(13) else "", ("Lote " + g(11)) if g(11) else "",
                                          ("Km " + g(14)) if g(14) else "", " ".join(x for x in [g(7), g(8)] if x)] if x)
-            sh.company("Peru", {"id": "PE" + f[0], "n": f[1].strip(), "t": f[0], "s": " · ".join(x.capitalize() for x in [g(2), g(3)] if x),
-                                "k": "", "a": addr + (f" (ubigeo {g(4)})" if g(4) else ""),
-                                "x": "https://e-consultaruc.sunat.gob.pe/cl-ti-itmrconsruc/FrameCriterioBusquedaWeb.jsp"})
+            rec = {"id": "PE" + f[0], "n": f[1].strip(), "t": f[0], "s": " · ".join(x.capitalize() for x in [g(2), g(3)] if x),
+                   "k": "", "a": addr + (f" (ubigeo {g(4)})" if g(4) else ""),
+                   "x": "https://e-consultaruc.sunat.gob.pe/cl-ti-itmrconsruc/FrameCriterioBusquedaWeb.jsp", "src": "SUNAT taxpayer register (padrón reducido)"}
+            ps = list(dict.fromkeys(osce.get(f[0], [])))
+            if ps:
+                rec["o"] = "; ".join(f"{pn} ({pr}{', since ' + d if d else ''})" for pn, pr, d in ps[:80])
+                rec["src"] += "; OECE state-supplier register (RNP)"
+                for pn, pr, d in ps:
+                    sh.person("Peru", {"n": pn, "r": pr + (f", since {d}" if d else ""), "co": f[1].strip(), "t": f"RUC {f[0]}",
+                                       "x": "https://www.datosabiertos.gob.pe/dataset/personas-declaradas-en-la-conformaci%C3%B3n-jur%C3%ADdica-de-proveedores-en-el-registro-nacional-de"})
+            sh.company("Peru", rec)
             n += 1
     return n
 
