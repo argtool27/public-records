@@ -1614,6 +1614,20 @@ def main():
     tmp = pathlib.Path("/tmp/cobuild")
     tmp.mkdir(parents=True, exist_ok=True)
     sh, counts, errors = Shards(), {}, []
+    only = {c.strip() for c in os.environ.get("ONLY", "").split(",") if c.strip()}
+    if only:  # a fast build of some countries; the apps keep every other country's live files
+        g = globals()
+        for name, country, pair in (("peru", "Peru", False), ("argentina", "Argentina", True), ("argentina_bo", "Argentina", False),
+                                    ("argentina_afip", "Argentina", False), ("chile", "Chile", False), ("chile_probidad", "Chile", False),
+                                    ("chile_cmf", "Chile", True), ("brazil", "Brazil", True), ("brazil_cvm", "Brazil", True),
+                                    ("colombia", "Colombia", False), ("paraguay", "Paraguay", False), ("mexico", "Mexico", False),
+                                    ("mexico_denue", "Mexico", False), ("ecuador", "Ecuador", False), ("uruguay", "Uruguay", False),
+                                    ("dominican_republic", "Dominican Republic", False)):
+            if country not in only and name in g:
+                g[name] = (lambda *a, _p=pair, **k: (0, 0) if _p else 0)
+        _ocds = g["ocds_suppliers"]
+        g["ocds_suppliers"] = lambda sh_, country, *a, **k: _ocds(sh_, country, *a, **k) if country in only else 0
+        print("fast build of", sorted(only))
     try:
         counts["Peru companies"] = peru(sh, tmp)
     except Exception as e:

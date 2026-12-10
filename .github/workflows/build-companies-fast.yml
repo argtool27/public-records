@@ -1,0 +1,45 @@
+name: Build some company registers (fast)
+
+# Rebuilds only the countries named, in about 10-25 minutes instead of a full build's hour or more.
+# Its files go to the app-data-co release and its manifest to fast_companies.json there, for loading into the apps.
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Comma-separated countries, e.g. Peru,Argentina"
+        required: true
+
+concurrency:
+  group: build-companies-fast-${{ inputs.only }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: People in Argentine company notices (Boletín Oficial, second section)
+        if: ${{ contains(inputs.only, 'Argentina') }}
+        continue-on-error: true
+        run: |
+          git clone -q --depth 1 --filter=blob:none --sparse https://github.com/argtool27/boletin-oficial-archive /tmp/bo
+          cd /tmp/bo && git sparse-checkout set --no-cone 'data/index/**/*_segunda.json' 'data/text/**/*_segunda.txt.gz'
+          cd "$GITHUB_WORKSPACE/scripts" && python3 bo_people.py /tmp/bo /tmp/bo_people.jsonl.gz
+      - name: Build the countries named
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
+          ONLY: ${{ inputs.only }}
+        run: cd scripts && python3 build_companies.py /tmp/co
+      - name: Upload their files and manifest
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
+        run: |
+          up() { for i in 1 2 3 4 5; do gh release upload app-data-co "$1" --clobber && return 0; sleep $((i * 20)); done; return 1; }
+          export -f up
+          ls /tmp/co/z/*.zip | xargs -r -P 4 -I{} bash -c 'up "{}"'
+          cp /tmp/co/companies.json /tmp/fast_companies.json && up /tmp/fast_companies.json
+          python3 -c "import json;m=json.load(open('/tmp/co/companies.json'));print(m.get('counts'));print(m.get('errors'))"
