@@ -55,6 +55,9 @@ def plan(live_f, out):
     fetch("manifest.json", out / "manifest.full.json")
     new = split(json.loads((out / "manifest.full.json").read_text()))
     live = json.loads(pathlib.Path(live_f).read_text()) if live_f != "none" and os.path.exists(live_f) else {}
+    if PART != "companies" and live.get("ix"):  # keep each dataset's live search index until the build brings a new one for it
+        new["ix"] = {**live["ix"], **(new.get("ix") or {})}
+        (out / "manifest.full.json").write_text(json.dumps(new, ensure_ascii=False))
     have = {}
     ixparts = lambda man: [f for k in (man.get("ix") or {}).values() for f in k.get("shards", []) + k.get("meta", [])]
     for m in live.get("months", []) + [{"parts": live.get("companies", {}).get("shards", [])}, {"parts": ixparts(live)}]:
