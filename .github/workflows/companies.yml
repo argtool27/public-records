@@ -11,7 +11,7 @@ on:
         default: ""
 
 concurrency:
-  group: collect-companies-${{ github.event_name }}
+  group: collect-companies-${{ github.event_name }}-${{ inputs.only }}
   cancel-in-progress: false
 
 permissions:
