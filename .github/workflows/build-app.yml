@@ -122,6 +122,13 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+      - name: People in Argentine company notices (Boletín Oficial, second section)
+        continue-on-error: true
+        run: |
+          # only the second-section text and index files of the gazette archive
+          git clone -q --depth 1 --filter=blob:none --sparse https://github.com/argtool27/boletin-oficial-archive /tmp/bo
+          cd /tmp/bo && git sparse-checkout set --no-cone 'data/index/**/*_segunda.json' 'data/text/**/*_segunda.txt.gz'
+          cd "$GITHUB_WORKSPACE/scripts" && python3 bo_people.py /tmp/bo /tmp/bo_people.jsonl.gz
       - name: Build company registers
         env:
           GH_TOKEN: ${{ github.token }}

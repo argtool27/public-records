@@ -66,6 +66,30 @@ def release_assets(tag):
 IVA = {"AC": "VAT registered", "NI": "not VAT registered", "EX": "VAT exempt", "NA": "VAT not applicable", "XN": "VAT exempt", "AN": "VAT not applicable"}
 
 
+def argentina_bo(sh, tmp):
+    """Argentina: people named in company notices of the Boletín Oficial (second section) since 2023, read by bo_people.py
+    from the gazette archive: partners and founders, presidents, directors, managers, auditors, liquidators. Each links to
+    its notice; ID numbers are not kept. Names are read automatically from the notice text, so check the notice."""
+    path = pathlib.Path(os.environ.get("BO_PEOPLE", "/tmp/bo_people.jsonl.gz"))
+    if not path.exists():
+        return 0
+    n = 0
+    for line in gzip.open(path, "rt", encoding="utf-8"):
+        d = json.loads(line)
+        c = d.get("cuit") or ""
+        t = f"{c[:2]}-{c[2:10]}-{c[10:]}" if len(c) == 11 else ""
+        url = d.get("url") or f"https://www.boletinoficial.gob.ar/seccion/segunda/{d['date'].replace('-', '')}"
+        kind = (d.get("cat") or "").split(" - ")[-1].strip().capitalize()
+        g = IGJ_BY_CUIT.get(c) if c else None
+        for name, roles in d.get("people") or []:
+            role = " / ".join(roles) + f" (Boletín Oficial notice {d['date']}{': ' + kind if kind else ''})"
+            sh.person("Argentina", {"n": name, "r": role, "co": d["co"], "t": t, "x": url})
+            n += 1
+            if g is not None and name.upper() not in (g.get("o") or "").upper():
+                g["o"] = "; ".join(x for x in (g.get("o"), f"{name} ({' / '.join(roles)}, Boletín Oficial {d['date']})") if x)
+    return n
+
+
 def argentina_afip(sh, tmp):
     """AFIP's list of every tax ID (CUIT) with its name; legal entities are the CUITs starting 30, 33 and 34. Names are cut at 30 characters by AFIP."""
     a = [x for x in release_assets("ar_afip-files") if "apellidoNombreDenominacion" in x["name"]]
@@ -1491,7 +1515,7 @@ def main():
         counts["Argentina companies (IGJ register)"], counts["Argentina officers and partners (IGJ)"] = c, p
     except Exception as e:
         errors.append(f"argentina: {e!r}"[:300])
-    for label, fn in (("Argentina companies (AFIP tax register)", argentina_afip), ("Chile companies (SII and Register of Companies and Partnerships)", chile),
+    for label, fn in (("Argentina people in Boletín Oficial company notices", argentina_bo), ("Argentina companies (AFIP tax register)", argentina_afip), ("Chile companies (SII and Register of Companies and Partnerships)", chile),
                       ("Colombia companies (chambers of commerce, RUES)", colombia), ("Paraguay companies (DNIT taxpayer register and DNCP state suppliers)", paraguay)):
         try:
             counts[label] = fn(sh, tmp)
