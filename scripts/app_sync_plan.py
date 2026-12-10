@@ -24,7 +24,7 @@ BASE = "https://github.com/argtool27/public-records/releases/download/app-data/"
 
 def fetch(name, dest):
     dest.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(["curl", "-sSfL", "--retry", "3", "-o", str(dest), BASE + name], check=True)
+    subprocess.run(["curl", "-sSfL", "--retry", "3", "-o", str(dest), BASE + name.replace(" ", ".")], check=True)  # GitHub stores spaces in asset names as dots
 
 
 PART = os.environ.get("APP_PART", "records")
