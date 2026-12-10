@@ -78,6 +78,23 @@ def plan(live_f, out):
             if p.get("url"):
                 have[(p["zip"], p["sha"])] = p["url"]
     upload, keep, used = [], {}, set()
+    # a dataset's search index is all or nothing: if any of its new files cannot be fetched (a later build replaced them),
+    # keep the live index for that dataset this time
+    for key, v in list((new.get("ix") or {}).items()):
+        files = v.get("shards", []) + v.get("meta", [])
+        try:
+            for p in files:
+                if (p["zip"], p["sha"]) not in have:
+                    dest = out / "z" / p["zip"]
+                    if not dest.exists():
+                        fetch(p["zip"], dest)
+        except subprocess.CalledProcessError as e:
+            print(f"index for {key} not complete in the release ({e}); keeping the live one", file=sys.stderr)
+            if live.get("ix", {}).get(key):
+                new["ix"][key] = live["ix"][key]
+            else:
+                new["ix"].pop(key)
+    (out / "manifest.full.json").write_text(json.dumps(new, ensure_ascii=False))
     for m in new["months"] + [{"parts": new.get("companies", {}).get("shards", [])}, {"parts": ixparts(new)}]:
         for p in m["parts"]:
             k = (p["zip"], p["sha"])
@@ -86,7 +103,8 @@ def plan(live_f, out):
                 used.add(have[k])
             else:
                 dest = out / "z" / p["zip"]
-                fetch(p["zip"], dest)
+                if not dest.exists():
+                    fetch(p["zip"], dest)
                 upload.append({"name": p["zip"], "path": str(dest.resolve()), "bytes": dest.stat().st_size})
     always_sha = ""
     if PART != "companies":  # the big always-loaded text file is an asset too, so the page itself stays small and opens fast
