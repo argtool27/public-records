@@ -22,13 +22,12 @@ def show(name, url, pat=None, raw=0):
 
 
 
-# round 4: ECSC API, DGCP API endpoints
-for u in ("https://api.eccourts.org/judgments/search", "https://api.eccourts.org/judgments/search?page=1", "https://api.eccourts.org/v1/search?s=bvi",
-          "https://api.eccourts.org/v1/judgments", "https://api.eccourts.org/v1/judgments?page=1&per_page=2", "https://api.eccourts.org/judgments?page=1"):
-    show("ECSC api " + u[25:], u, raw=1200)
-show("DO dgcp js endpoints", "https://datosabiertos.dgcp.gob.do/assets/index-CKs3MOBf.js", r'["\'`](/?api-dgcp/v1/[a-zA-Z0-9_/-]{2,60}|/v1/[a-zA-Z0-9_/-]{2,60})')
-for ep in ("proveedores/1/socios", "socios?page=1&limit=2", "proveedores-socios?page=1&limit=2", "contratos?page=1&limit=2", "procesos?page=1&limit=2"):
-    show("DO dgcp " + ep, "https://datosabiertos.dgcp.gob.do/api-dgcp/v1/" + ep, raw=900)
+# round 5: ECSC CMS
+show("ECSC cms types", "https://cms.eccourts.org/wp-json/wp/v2/types", r'"rest_base":"([^"]+)"')
+show("ECSC cms judgments", "https://cms.eccourts.org/wp-json/wp/v2/judgments?per_page=2", raw=2500)
+show("ECSC cms judgment", "https://cms.eccourts.org/wp-json/wp/v2/judgment?per_page=2", raw=2500)
+show("ECSC cms search judg", "https://api.eccourts.org/v1/search?s=judgment", raw=1500)
+show("ECSC app js judgments", "https://www.eccourts.org/js/app.c6aef834.js", r'(judgments?[A-Za-z/_?=&.-]{0,60})')
 
 CK = "https://catalogodatos.gub.uy/api/3/action/package_search?rows=20&q="
 for q in ("rupe", "empresas", "sociedades", "personas juridicas", "contribuyentes", "beneficiarios"):

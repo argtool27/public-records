@@ -39,6 +39,7 @@ jobs:
           - { id: do_rnc, cmd: "python3 files_from_pages.py do_rnc" }
           - { id: do_dgcp, cmd: "python3 files_from_pages.py do_dgcp" }
           - { id: bs_judgments, cmd: "python3 files_from_pages.py bs_judgments" }
+          - { id: do_dgcp_api, cmd: "python3 do_dgcp_api.py" }
     steps:
       - uses: actions/checkout@v4
       - name: Collect ${{ matrix.source.id }}
