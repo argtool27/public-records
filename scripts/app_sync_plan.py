@@ -23,12 +23,13 @@ BASE = "https://github.com/argtool27/public-records/releases/download/app-data/"
 
 
 CO_BASE = "https://github.com/argtool27/public-records/releases/download/app-data-co/"
+IX_BASE = "https://github.com/argtool27/public-records/releases/download/app-data-ix/"
 
 
 def fetch(name, dest):
     dest.parent.mkdir(parents=True, exist_ok=True)
     url = name.replace(" ", ".")  # GitHub stores spaces in asset names as dots
-    bases = [CO_BASE, BASE] if name.startswith(("co__", "pe__")) else [BASE]  # company files moved to their own release (1,000-file limit)
+    bases = [CO_BASE, BASE] if name.startswith(("co__", "pe__")) else [IX_BASE] if name.startswith(("ix__", "im__")) else [BASE]  # company files moved to their own release (1,000-file limit)
     for i, b in enumerate(bases):
         r = subprocess.run(["curl", "-sSfL", "--retry", "3", "-o", str(dest), b + url])
         if r.returncode == 0:
@@ -43,6 +44,7 @@ def split(new):
     """Keep only this app's part of the build manifest."""
     if PART == "companies":
         new["months"], new["always"] = [], []
+        new.pop("ix", None)
     elif new.get("companies"):
         new["companies"] = {"counts": new["companies"].get("counts", {}), "errors": new["companies"].get("errors", []), "shards": []}
     return new
@@ -54,12 +56,13 @@ def plan(live_f, out):
     new = split(json.loads((out / "manifest.full.json").read_text()))
     live = json.loads(pathlib.Path(live_f).read_text()) if live_f != "none" and os.path.exists(live_f) else {}
     have = {}
-    for m in live.get("months", []) + [{"parts": live.get("companies", {}).get("shards", [])}]:
+    ixparts = lambda man: [f for k in (man.get("ix") or {}).values() for f in k.get("shards", []) + k.get("meta", [])]
+    for m in live.get("months", []) + [{"parts": live.get("companies", {}).get("shards", [])}, {"parts": ixparts(live)}]:
         for p in m.get("parts", []):
             if p.get("url"):
                 have[(p["zip"], p["sha"])] = p["url"]
     upload, keep, used = [], {}, set()
-    for m in new["months"] + [{"parts": new.get("companies", {}).get("shards", [])}]:
+    for m in new["months"] + [{"parts": new.get("companies", {}).get("shards", [])}, {"parts": ixparts(new)}]:
         for p in m["parts"]:
             k = (p["zip"], p["sha"])
             if k in have:
@@ -113,6 +116,13 @@ def finish(out, urls_f):
         if all(p["url"] for p in parts):
             months.append(dict(m, parts=parts, files=[p["url"] for p in parts]))
     new["months"] = months
+    if new.get("ix"):
+        ix = {}
+        for k, v in new["ix"].items():
+            v = dict(v, shards=[dict(f, url=urls.get(f["zip"])) for f in v["shards"]], meta=[dict(f, url=urls.get(f["zip"])) for f in v["meta"]])
+            if all(f["url"] for f in v["shards"] + v["meta"]):
+                ix[k] = v
+        new["ix"] = ix
     if new.get("companies"):
         sh = [dict(p, url=urls.get(p["zip"])) for p in new["companies"].get("shards", [])]
         new["companies"]["shards"] = [p for p in sh if p["url"]]

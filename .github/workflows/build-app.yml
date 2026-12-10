@@ -30,7 +30,7 @@ jobs:
       - name: Build records
         env:
           GH_TOKEN: ${{ github.token }}
-        run: cd scripts && python3 build_app.py /tmp/app
+        run: cd scripts && python3 build_app.py /tmp/app && python3 build_index.py /tmp/app
       - name: Remove release files no manifest uses (GitHub allows 1,000 per release)
         env:
           GH_TOKEN: ${{ github.token }}
@@ -78,6 +78,30 @@ jobs:
           export -f up
           ls /tmp/flat/*.zip 2>/dev/null | xargs -r -P 4 -I{} bash -c 'up "{}"'
           up /tmp/flat/docs.json; up /tmp/flat/always.json
+      - name: Upload changed search-index files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # the word index and result summaries live in their own release (GitHub allows 1,000 files per release)
+          gh release view app-data-ix >/dev/null 2>&1 || gh release create app-data-ix --title "App data: search index" --notes "Word index and result summaries for the records app, replaced on each build."
+          rid=$(gh api "repos/${{ github.repository }}/releases/tags/app-data-ix" --jq .id)
+          gh api --paginate "repos/${{ github.repository }}/releases/$rid/assets?per_page=100" --jq '.[]|[.id,.name]|@tsv' > /tmp/ixhave.tsv || true
+          curl -sSfL -o /tmp/old_ix.json https://github.com/argtool27/public-records/releases/download/app-data/manifest.json || echo '{}' > /tmp/old_ix.json
+          python3 - <<'PY'
+          import json
+          old = json.load(open("/tmp/old_ix.json")).get("ix", {})
+          new = json.load(open("/tmp/app/ix.json"))
+          have = {l.split("\t")[1].strip(): l.split("\t")[0] for l in open("/tmp/ixhave.tsv") if "\t" in l}
+          prev = {f["zip"]: f["sha"] for k in old.values() for f in k.get("shards", []) + k.get("meta", [])}
+          cur = {f["zip"]: f["sha"] for k in new.values() for f in k["shards"] + k["meta"]}
+          open("/tmp/ixup.txt", "w").write("\n".join(z for z, s in cur.items() if prev.get(z) != s or z not in have))
+          open("/tmp/ixdel.txt", "w").write("\n".join(i for n, i in have.items() if n not in cur))
+          print(len(cur), "index files;", sum(1 for z, s in cur.items() if prev.get(z) != s or z not in have), "to upload;", sum(1 for n in have if n not in cur), "to delete")
+          PY
+          xargs -r -P 8 -I{} gh api -X DELETE "repos/${{ github.repository }}/releases/assets/{}" < /tmp/ixdel.txt || true
+          up() { for i in 1 2 3 4 5; do gh release upload app-data-ix "/tmp/app/ix/$1" --clobber && return 0; sleep $((i * 20)); done; return 1; }
+          export -f up
+          xargs -r -P 6 -I{} bash -c 'up "{}"' < /tmp/ixup.txt
       - uses: actions/upload-artifact@v4
         with:
           name: records-manifest
