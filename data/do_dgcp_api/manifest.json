@@ -1,0 +1,24 @@
+{
+ "contratos": {
+  "current": [
+   "do_dgcp_api_contratos_2026-12-10_p1.jsonl.gz"
+  ],
+  "last_complete": "2026-12-10T12:42:20+00:00",
+  "page": null,
+  "parts": [
+   {
+    "asset": "do_dgcp_api_contratos_2026-12-10_p1.jsonl.gz",
+    "fetched": "2026-12-10T12:42:20+00:00",
+    "rows": 5399
+   }
+  ],
+  "started": "2026-12-10T12:39:49+00:00"
+ },
+ "proveedores": {
+  "limit": 100,
+  "page": 1,
+  "parts": [],
+  "started": "2026-12-10T12:33:14+00:00"
+ },
+ "source": "Dominican Republic: DGCP open data (state suppliers and contracts)"
+}
