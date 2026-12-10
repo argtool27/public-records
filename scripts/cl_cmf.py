@@ -49,6 +49,7 @@ def main():
         for mercado, tipo in LISTS:
             try:
                 t = get(f"{BASE}consulta.php?mercado={mercado}&Estado=VI&entidad={tipo}", timeout=90)
+                t = t.decode("utf-8", "replace") if isinstance(t, bytes) else t
             except Exception as e:
                 print("list", tipo, e); continue
             for m in re.finditer(r'href="(entidad\.php\?[^"]*?rut=(\d+)[^"]*)"[^>]*>(.*?)</a>', t, re.S):
@@ -64,7 +65,8 @@ def main():
         try:
             for tab in TABS:
                 u = re.sub(r"pestania=\d+", f"pestania={tab}", x["url"])
-                rec["tabs"][str(tab)] = tables(get(u, timeout=60))
+                pg = get(u, timeout=60)
+                rec["tabs"][str(tab)] = tables(pg.decode("utf-8", "replace") if isinstance(pg, bytes) else pg)
                 time.sleep(0.7)
         except Stop:
             break
