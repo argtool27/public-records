@@ -27,9 +27,34 @@ person to companies), searchable in the app and summarisable.
 10. Guyana and Suriname: gazette company notices, regulator licence holders, EITI beneficial owners, court rulings.
 11. Cross-source name matching: one company or person shown once, with every record that names them.
 
+## Legal records (as comprehensive as possible, every country; shown in each company's and person's profile)
+Matched by tax ID where the source has one, otherwise by exact name with the match shown as "name match".
+Only official sources; no captcha or login circumvention (where a court search is captcha-protected, use published
+judgments, gazette edicts and official bulletins instead).
+- Brazil: DataJud (CNJ) case metadata; national court communications bulletin (Comunica/DJEN, searchable by party);
+  CEIS, CNEP and CEPIM sanctions registers; TCU disqualified bidders; CADE decisions.
+- Mexico: DOF edicts and concursos mercantiles; SAT 69-B (fake invoicing) and Article 69 lists; SCJN judgments;
+  public-procurement sanctioned suppliers (Función Pública).
+- Colombia: Supersociedades insolvency and liquidation lists; SECOP fines and sanctions; Constitutional Court and other
+  high-court judgments; national process search (CPNU) if automated access is allowed; SIC competition sanctions.
+- Argentina: Boletín Oficial edicts, bankruptcies and insolvency (second section); CSJN judgments; CNV sanctions;
+  procurement sanctions (ONC); BCRA sanctions.
+- Peru: OSCE Tribunal sanctions and debarred suppliers; INDECOPI insolvency and competition decisions; El Peruano
+  judicial edicts; SUNAFIL sanctions; Constitutional Tribunal and Supreme Court judgments.
+- Chile: Superintendencia de Insolvencia bulletin (liquidations, reorganisations); CMF sanctions; published court
+  judgments; Tribunal de Contratación Pública; TDLC competition rulings.
+- Paraguay: CSJ judgments; DNCP sanctions; gazette edicts.
+- Ecuador: SATJE case search if automated access is allowed; Supercias interventions and liquidations; SERCOP
+  sanctions; Constitutional Court judgments.
+- Panama, Uruguay, Honduras, Nicaragua, Venezuela: gazette edicts, published judgments, procurement sanctions.
+- Guyana and Suriname: court judgments (Suriname collecting), gazette notices, regulator enforcement notices.
+- International (non-US): UN Security Council, EU, UK sanctions lists; World Bank and Inter-American Development Bank
+  debarment lists.
+
 ## App
 - Full company page: every field from every source, people linked, related records, Summarise.
 - Person page: every company a person is linked to, with roles and dates.
+- "Legal and sanctions" section on each company and person page, included in Summarise.
 
 ## Other
 - Boletín Oficial archive: fix plan for the throttled collection.
