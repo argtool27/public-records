@@ -15,6 +15,7 @@ import json
 import pathlib
 import re
 import subprocess
+import functools
 import sys
 import time
 import unicodedata
@@ -49,6 +50,7 @@ def fetch(url, path):
     return path
 
 
+@functools.lru_cache(maxsize=None)  # one GitHub request per release per build: GitHub allows 1,000 an hour
 def release_assets(tag):
     """The files of a release, or [] if it does not exist. Any other failure (rate limit, network) is retried, then raised,
     so a register is reported as an error rather than silently coming out empty."""
