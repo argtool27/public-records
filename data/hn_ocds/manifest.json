@@ -1,0 +1,61 @@
+{
+ "errors": [],
+ "files": {
+  "https://data.open-contracting.org/en/publication/122/download?name=2023.jsonl.gz#hn_oncae_2023.jsonl.gz": {
+   "last_checked": "2026-12-10T13:22:48+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_d7bf9f3933_hn_oncae_2023.jsonl.gz",
+     "bytes": 24489838,
+     "fetched": "2026-12-10T13:22:48+00:00",
+     "sha256": "d7bf9f3933c4c05edfb6605662b3da510a2a629c9e8188e288778ab124dfec89",
+     "stored": true
+    }
+   ]
+  },
+  "https://data.open-contracting.org/en/publication/122/download?name=2024.jsonl.gz#hn_oncae_2024.jsonl.gz": {
+   "last_checked": "2026-12-10T13:22:27+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_9ab8971efc_hn_oncae_2024.jsonl.gz",
+     "bytes": 29003197,
+     "fetched": "2026-12-10T13:22:27+00:00",
+     "sha256": "9ab8971efc2f1443ed2a5c5f732e6223910a38e0f345fab36994d5da5763402d",
+     "stored": true
+    }
+   ]
+  },
+  "https://data.open-contracting.org/en/publication/122/download?name=2025.jsonl.gz#hn_oncae_2025.jsonl.gz": {
+   "last_checked": "2026-12-10T13:22:01+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_0327f64962_hn_oncae_2025.jsonl.gz",
+     "bytes": 27679762,
+     "fetched": "2026-12-10T13:22:01+00:00",
+     "sha256": "0327f649623deef4707b15dfe609d234a6e6dbd51573004df90fc9c0166fa791",
+     "stored": true
+    }
+   ]
+  },
+  "https://data.open-contracting.org/en/publication/122/download?name=2026.jsonl.gz#hn_oncae_2026.jsonl.gz": {
+   "last_checked": "2026-12-10T13:21:31+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-10_aa68f90548_hn_oncae_2026.jsonl.gz",
+     "bytes": 16780926,
+     "fetched": "2026-12-10T13:21:31+00:00",
+     "sha256": "aa68f90548be9580a7aa1fb04f1d05d4356af13950eb65e60a423f025370c202",
+     "stored": true
+    }
+   ]
+  }
+ },
+ "last_run": "2026-12-10T13:22:48+00:00",
+ "links_seen": [
+  "https://data.open-contracting.org/en/publication/122/download?name=2026.jsonl.gz#hn_oncae_2026.jsonl.gz",
+  "https://data.open-contracting.org/en/publication/122/download?name=2025.jsonl.gz#hn_oncae_2025.jsonl.gz",
+  "https://data.open-contracting.org/en/publication/122/download?name=2024.jsonl.gz#hn_oncae_2024.jsonl.gz",
+  "https://data.open-contracting.org/en/publication/122/download?name=2023.jsonl.gz#hn_oncae_2023.jsonl.gz"
+ ],
+ "source": "Honduras: ONCAE HonduCompras procurement data (OCDS), via the Open Contracting Partnership data registry"
+}
