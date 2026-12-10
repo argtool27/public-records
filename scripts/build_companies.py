@@ -561,15 +561,17 @@ def write(sh, out):
             if cur:
                 groups.append(cur)
             for g in groups:
-                recs = [r for pp in g for r in data[(country, pp)]]
-                raw = json.dumps(recs, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-                name = f"{kind}__{country}__{g[0]}-{g[-1]}.zip"
-                p = out / "z" / name
-                p.parent.mkdir(parents=True, exist_ok=True)
-                with zipfile.ZipFile(p, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-                    z.writestr(name[:-4] + ".json", raw)
-                shards.append({"kind": kind, "country": country, "prefixes": g, "zip": name, "sha": hashlib.sha256(raw).hexdigest()[:16],
-                               "bytes": p.stat().st_size, "records": len(recs)})
+                allrecs = [r for pp in g for r in data[(country, pp)]]
+                parts = [allrecs[i:i + BUCKET] for i in range(0, len(allrecs), BUCKET)] or [[]]
+                for pi, recs in enumerate(parts):  # one very common prefix (e.g. "co" for comercial) can exceed a file's size limit
+                    raw = json.dumps(recs, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+                    name = f"{kind}__{country}__{g[0]}-{g[-1]}" + (f"_{pi + 1}" if len(parts) > 1 else "") + ".zip"
+                    p = out / "z" / name
+                    p.parent.mkdir(parents=True, exist_ok=True)
+                    with zipfile.ZipFile(p, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+                        z.writestr(name[:-4] + ".json", raw)
+                    shards.append({"kind": kind, "country": country, "prefixes": g, "zip": name, "sha": hashlib.sha256(raw).hexdigest()[:16],
+                                   "bytes": p.stat().st_size, "records": len(recs)})
     return shards
 
 
