@@ -135,6 +135,14 @@ DIRECT = {"br_anp": ("Brazil: ANP authorised fuel distributors and gas facilitie
     "https://www.contrataciones.gov.py/buscador/sanciones.csv?incluir_no_vigentes=1"]),
           "cl_sma": ("Chile: environmental sanction proceedings (Superintendencia del Medio Ambiente, SNIFA open data)", [
     "https://drive.google.com/uc?export=download&id=1hPEwmUFZpmD7xFbJy-kjhhzjplnUB1mH"]),
+          "br_cvm_extra": ("Brazil: CVM sanction proceedings and registers of portfolio managers, auditors, advisers and funds (dados.cvm.gov.br)", [
+    "https://dados.cvm.gov.br/dados/PROCESSO/SANCIONADOR/DADOS/processo_sancionador.zip",
+    "https://dados.cvm.gov.br/dados/ADM_CART/CAD/DADOS/cad_adm_cart.zip",
+    "https://dados.cvm.gov.br/dados/AUDITOR/CAD/DADOS/cad_auditor.zip",
+    "https://dados.cvm.gov.br/dados/AGENTE_AUTON/CAD/DADOS/cad_agente_auton.zip",
+    "https://dados.cvm.gov.br/dados/CONSULTOR_VLMOB/CAD/DADOS/cad_consultor_vlmob.zip",
+    "https://dados.cvm.gov.br/dados/FI/CAD/DADOS/cad_fi.csv",
+    "https://dados.cvm.gov.br/dados/INTERMED/CAD/DADOS/cad_intermed.zip"]),
           "br_pep": ("Brazil: politically exposed persons (CGU, Portal da Transparência)", [
     "https://portaldatransparencia.gov.br/download-de-dados/pep/202611", "https://portaldatransparencia.gov.br/download-de-dados/pep/202610"]),
           "uy_open": ("Uruguay: sanctions on companies, politically exposed persons, industrial companies, state-enterprise companies (open data catalogue)", [
