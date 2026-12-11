@@ -1,0 +1,38 @@
+{
+ "collections": {
+  "faltas_administrativas_graves": {
+   "items": 585,
+   "last_run": "2026-12-11T09:33:10+00:00",
+   "read": 585
+  }
+ },
+ "last_run": "2026-12-11T09:33:10+00:00",
+ "providers": [
+  "QUERÉTARO",
+  "SESEA_Morelos",
+  "SESEA_Guanajuato",
+  "SESEA_QUINTANA_ROO",
+  "SESEA_Chihuahua",
+  "SESEA_Veracruz",
+  "SESEA_Guerrero",
+  "SESEA_Yucatan",
+  "SESEA_Puebla",
+  "SESEA_Jalisco",
+  "SESEA_EdoMex",
+  "SESEA_Tlaxcala",
+  "SESEA_BCS",
+  "SESEA_Michoacan",
+  "SESEA_DURANGO",
+  "SESEA_SINALOA",
+  "SESEA_Tamaulipas",
+  "SESEA_BC",
+  "SESEA_CAMPECHE",
+  "SESEA_Zacatecas",
+  "SESEA_NuevoLeon",
+  "SESEA_Aguascalientes",
+  "IFT",
+  "Colima"
+ ],
+ "source": "Mexico: Plataforma Digital Nacional, Sistema 3 (sanctioned public servants and private parties), v2 API",
+ "url": "https://www.plataformadigitalnacional.org/sancionados"
+}
