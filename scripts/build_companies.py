@@ -279,6 +279,34 @@ def brazil_tse(sh, tmp):
     return n
 
 
+def paraguay_sanciones(sh, tmp):
+    """Paraguay: every sanction the procurement authority (DNCP) has imposed on state suppliers, current and historical:
+    debarments and warnings, with dates, the legal ground and the tender concerned. Companies and individuals as published."""
+    import collections, csv
+    a = sorted((x for x in release_assets("py_sanciones-files") if x["name"].endswith(".gz")), key=lambda x: x["name"])
+    if not a:
+        return 0
+    X = "https://www.contrataciones.gov.py/buscador/sanciones.html"
+    KIND = {"INHA": "Debarment", "AMO": "Warning"}
+    by = collections.defaultdict(list)
+    for r in csv.DictReader(io.TextIOWrapper(gzip.open(fetch(a[-1]["url"], tmp / "py_sanciones.csv.gz"), "rb"), encoding="utf-8", errors="replace"), delimiter=";"):
+        if len((r.get("razon_social") or "").strip()) >= 3:
+            by[((r.get("ruc") or "").strip(), r["razon_social"].strip())].append(r)
+    for (ruc, name), rs in by.items():
+        rs.sort(key=lambda r: r.get("fecha_desde") or "", reverse=True)
+        line = lambda r: "; ".join(x for x in (KIND.get(r.get("tipo_sancion"), r.get("tipo_sancion") or "Sanction"), ("from " + r["fecha_desde"]) if r.get("fecha_desde") else "", ("to " + r["fecha_hasta"]) if r.get("fecha_hasta") else "",
+                                               (r.get("estado_inhabilitacion") or ""), ("ground " + r["incisos"]) if r.get("incisos") else "", ("tender " + r["nro_licitacion"] + " " + (r.get("nombre_licitacion") or "")[:160]) if r.get("nro_licitacion") else "") if x)
+        if ruc.startswith("80"):
+            rid = "PYSAN" + re.sub(r"\D", "", ruc)
+            sh.company("Paraguay", {"id": rid, "n": name, "t": "RUC " + ruc, "e": "Sanctioned state supplier", "s": f"{len(rs)} sanction{'s' if len(rs) != 1 else ''} by the DNCP, latest: {line(rs[0])}"[:220], "k": "", "a": "", "x": X,
+                                    "src": "Paraguay sanctions on state suppliers (DNCP)"})
+            sh.detail("Paraguay", rid, {"kv": [[r.get("fecha_desde") or "undated", line(r)] for r in rs[:60]]})
+        else:
+            for r in rs[:20]:
+                sh.person("Paraguay", {"n": name.title(), "r": f"SANCTIONED state supplier (DNCP): {line(r)}" + (f"; RUC/ID {ruc}" if ruc else ""), "co": "DNCP sanctions on state suppliers", "x": X})
+    return len(by)
+
+
 def argentina_afip(sh, tmp):
     """AFIP's list of every tax ID (CUIT) with its name; legal entities are the CUITs starting 30, 33 and 34. Names are cut at 30 characters by AFIP."""
     a = [x for x in release_assets("ar_afip-files") if "apellidoNombreDenominacion" in x["name"]]
@@ -1839,7 +1867,7 @@ def main():
         for name, country, pair in (("peru", "Peru", False), ("argentina", "Argentina", True), ("argentina_bo", "Argentina", False),
                                     ("argentina_rns", "Argentina", False), ("argentina_ddjj", "Argentina", False), ("argentina_afip", "Argentina", False), ("chile", "Chile", False), ("chile_probidad", "Chile", False),
                                     ("chile_cmf", "Chile", True), ("brazil", "Brazil", True), ("brazil_cvm", "Brazil", True), ("brazil_tse", "Brazil", False),
-                                    ("colombia", "Colombia", False), ("paraguay", "Paraguay", False), ("mexico", "Mexico", False),
+                                    ("colombia", "Colombia", False), ("paraguay", "Paraguay", False), ("paraguay_sanciones", "Paraguay", False), ("mexico", "Mexico", False),
                                     ("mexico_denue", "Mexico", False), ("ecuador", "Ecuador", False), ("uruguay", "Uruguay", False),
                                     ("dominican_republic", "Dominican Republic", False)):
             if country not in only and name in g:
@@ -1857,7 +1885,7 @@ def main():
     except Exception as e:
         errors.append(f"argentina: {e!r}"[:300])
     for label, fn in (("Argentina people in Boletín Oficial company notices", argentina_bo), ("Argentina national company register (RNS, all provinces)", argentina_rns), ("Argentina officials: asset declarations and declared company holdings (Oficina Anticorrupción)", argentina_ddjj), ("Argentina companies (AFIP tax register)", argentina_afip), ("Chile companies (SII and Register of Companies and Partnerships)", chile),
-                      ("Colombia companies (chambers of commerce, RUES)", colombia), ("Paraguay companies (DNIT taxpayer register and DNCP state suppliers)", paraguay)):
+                      ("Colombia companies (chambers of commerce, RUES)", colombia), ("Paraguay companies (DNIT taxpayer register and DNCP state suppliers)", paraguay), ("Paraguay sanctioned and debarred state suppliers (DNCP)", paraguay_sanciones)):
         try:
             counts[label] = fn(sh, tmp)
         except Exception as e:

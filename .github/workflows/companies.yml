@@ -32,6 +32,7 @@ jobs:
           - { id: uy_open, cmd: "python3 socrata_sets.py uy_open" }
           - { id: sanctions, cmd: "python3 socrata_sets.py sanctions" }
           - { id: br_pep, cmd: "python3 socrata_sets.py br_pep" }
+          - { id: py_sanciones, cmd: "python3 socrata_sets.py py_sanciones" }
           - { id: ar_justicia, cmd: "python3 socrata_sets.py ar_justicia" }
           - { id: uy_empresas, cmd: "python3 socrata_sets.py uy_empresas" }
           - { id: br_sancoes, cmd: "python3 socrata_sets.py br_sancoes" }
