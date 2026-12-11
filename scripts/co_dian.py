@@ -20,7 +20,7 @@ COLS = {
     "E": {"doc": ["NIT_EXPORTADOR", "NIT_EXPORTADOR_", "NIT EXPORTADOR", "NIT"], "dtype": ["TIPO_IDENT", "TIPO_IDENTIFICACION"], "name": ["RAZON_SOCIAL_EXPORTADOR", "RAZON SOCIAL EXPORTADOR", "RAZON_SOCIAL"],
           "addr": ["DIREC_EXPORTADOR", "DIRECCION_EXPORTADOR"], "hs": ["SUBPARTIDA", "POSICION_ARANCELARIA", "SUBPARTIDA_ARANCELARIA"], "v": ["VALOR_FOB_USD", "FOB_USD", "VALOR FOB USD", "VALOR_FOB_DOLARES"],
           "kg": ["PESO_NETO_KGS", "PESO_NETO", "PESO NETO KGS"], "ctry": ["PAIS_DESTINO_FINAL", "PAIS_DESTINO", "COD_PAIS_DESTINO_ALF"], "office": ["ADUANA_SALIDA", "ADUANA_DESPACHO", "COD_ADUANA_SALIDA"],
-          "partner": ["RAZON_SOCIAL_DESTINATARIO", "NOMBRE_DESTINATARIO"], "broker": ["RAZON_SOCIAL_DECLARANTE"], "mode": ["MODO_TRANSPORTE"], "region": ["REGION_DE_ORIGEN", "REGION_ORIGEN", "DEPARTAMENTO_ORIGEN"], "carrier": [], "cls": [], "pctry": ["CIUDAD_DESTINATARIO"],
+          "partner": ["RAZON_SOCIAL_DESTINATARIO", "NOMBRE_DESTINATARIO"], "broker": ["RAZON_SOCIAL_DECLARANTE"], "mode": ["MODO_TRANSPORTE"], "region": ["REGION_DE_ORIGEN", "REGION_ORIGEN", "DEPARTAMENTO_ORIGEN"], "carrier": [], "cls": [], "pctry": ["PAIS_DESTINO_FINAL", "PAIS_DESTINO"], "pcity": ["CIUDAD_DESTINATARIO"],
           "decl": ["NUMERO_FORMULARIO", "NUM_SOLICITUD_AUTO_EMBARQUE", "NUMERO_DECLARACION"], "date": ["FECHA_DECLARACION_EXPORTACION", "FECHA_PROCESO"], "regime": ["MODALIDAD_EXPORTACION"]},
     "I": {"doc": ["NIT_IMPORTADOR", "NIT_IMPORTADOR_", "NIT IMPORTADOR", "NIT"], "dtype": ["TIPO_IDENTIFICAC_IMPORTAD", "TIPO_IDENT", "TIPO_IDENTIFICACION", "TIPO_IDENT_IMPORTADOR"], "name": ["NOMBRE_IMPORTADOR", "RAZON_SOCIAL_IMPORTADOR", "RAZON SOCIAL IMPORTADOR", "RAZON_SOCIAL"],
           "addr": ["DIREC_IMPORTADOR", "DIRECCION_IMPORTADOR"], "hs": ["SUBPARTIDA", "POSICION_ARANCELARIA", "SUBPARTIDA_ARANCELARIA"], "v": ["VALOR_FOB_USD", "FOB_USD", "VALOR FOB USD", "VALOR_FOB_DOLARES"],
@@ -97,8 +97,8 @@ def summarise(flow, ym, path):
         a["regime"][str(g(r, "regime")).strip()] += v
         p = str(g(r, "partner")).strip()
         if p:
-            pc = str(g(r, "pctry")).strip()
-            a["par"][p + (f" ({pc})" if pc else "")] += v
+            pc = ", ".join(x for x in (str(g(r, "pcity")).strip().title() if pos.get("pcity") is not None else "", str(g(r, "ctry" if flow == "E" else "pctry")).strip() if flow == "E" else str(g(r, "pctry")).strip()) if x)
+            a["par"][p + (f" ({pc})" if pc else "")] += v   # the counterparty with its country (and city, for consignees)
         cr = str(g(r, "carrier")).strip()
         if cr:
             a["car"][cr] += v
