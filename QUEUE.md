@@ -122,3 +122,26 @@ In order. Every item is official public data that links to a company or a person
 - "Reporting on leaks": published journalism built on hacked or leaked material (e.g. Guacamaya leaks coverage in
   Mexico, Chile, Peru, Colombia), linked to the companies and people named. Reporting only: never the raw stolen dumps.
 
+
+## North lane audit (Mexico, Colombia, Andes, Central America, Caribbean), 2026-12-11
+Collecting or loaded now: Colombia PEPs, SIRI, Superfinanciera entities and officers, conflict declarations, ANH contracts,
+top 10,000, SECOP II suppliers and consortia, chamber boards, fiscal findings (sets copeople, cosecop); DIAN customs 2001 on
+(co_dian, trade set); co_regs (SECOP II fines, SIC sanctions, sanctioned accountants, asset declarations, Cuentas Claras 2019,
+ANH production and royalties by field and operator, Supersociedades NIIF filings, Fogacoop, biofuel producers).
+Overlooked registers still to collect, in order:
+1. Mexico: Directorio de Proveedores y Contratistas Sancionados (Secretaría Anticorrupción); PDN S3 sanctioned public servants and
+   individuals (plataformadigitalnacional.org is reachable from GitHub); CNE/CRE fuel permits (datos.gob.mx dataset "petroliferos")
+   and hydrocarbon import/export permits (dataset comercio_exterior_hidrocarburos_importaciones_exportaciones_2026); mining
+   concessions (Cartografía Minera); CNBV Padrón de Entidades Supervisadas and CNBV sanctions; CONDUSEF SIPRES; IFECOM concursos.
+   Blocker: datos.gob.mx, cre.gob.mx, funcionpublica and economia.gob.mx refuse or time out from GitHub's runners (403 / no answer);
+   do not route around it: use only hosts that answer, or files the user downloads.
+2. Dominican Republic (datos.gob.do answers): DGCP Proveedores del Estado 2005-2026 and Proveedores Inhabilitados 2010-2026;
+   DGM Listado General de Derechos Mineros and Registro Público de Derechos Mineros; MEM concessions 1958-2026; Superintendencia
+   de Bancos sanctions statistics; MICM certified MSMEs.
+3. Panama (datosabiertos.gob.pa answers): SMV investment companies and registered entities; ASEP concessions (in operation,
+   granted, in process).
+4. Colombia, more: Supersociedades full NIIF statements (cash flow, OCI), MinTrabajo sanctions, SIMIT (no: individuals' traffic fines).
+5. Ecuador, Guatemala (catalogue APIs refuse GitHub: 403), Costa Rica (522), Honduras (timeout), El Salvador (no DNS): check
+   each regulator's own site (Supercias, SRI, ARCOM, MEM Ecuador; Guatecompras; SUGEF/SUGEVAL; ONCAE) case by case.
+6. Peru: SMV filings (directors, shareholders), INGEMMET concessions, OSINERGMIN registers, visitor logs (datosabiertos.gob.pe did
+   not resolve from GitHub: retry, or use gob.pe/datosabiertos).
