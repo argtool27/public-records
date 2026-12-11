@@ -259,29 +259,108 @@ def top10000(folder):
     COUNTS["Colombia's 10,000 largest companies (Supersociedades)"] = len(ents)
 
 
-# ---- SECOP II suppliers with legal representative ----
+# ---- SECOP II suppliers with legal representative, and consortia with their members ----
+NP = lambda x: clean(x).lower() in ("no provisto", "no definido", "no definida", "no aplica")
+SKIP = re.compile(r"tel[eé]fono|fax|correo|email|e-mail", re.I)   # contact details are left out, as elsewhere in the app
+
+
+def v(r, k):
+    x = clean(r.get(k))
+    return "" if NP(x) else x
+
+
 def secop(folder):
-    rs = rows(folder, "secop_proveedores")
+    """Registered suppliers that are not individuals (individual suppliers are people, not companies, and number over a
+    million: they are not loaded), with their legal representative."""
     n = 0
-    for r in rs:
-        name = clean(r.get("nombre") or r.get("Nombre") or r.get("NOMBRE") or "")
-        if not name:
+    for r in rows(folder, "secop_proveedores"):
+        typ = v(r, "Tipo Empresa")
+        if typ.startswith("Persona Natural") or not v(r, "Nombre"):
             continue
-        g = lambda *ks: next((clean(r.get(k)) for k in ks if clean(r.get(k))), "")
-        doc = re.sub(r"\D", "", g("nit", "NIT", "numero_documento", "documento"))
-        rid = "COSP" + H(doc or bc._pkey(name))
-        rep = g("nombre_representante_legal", "representante_legal", "Nombre Representante Legal")
-        kv = [[k.replace("_", " ").capitalize(), clean(v)] for k, v in r.items() if clean(v) and not re.search(r"correo|email|telefono|tel[eé]fono|celular", k, re.I)]
-        SH.company(C, {"id": rid, "n": name, "t": ("NIT " + doc) if doc else "", "s": "Registered SECOP II supplier" + (": " + g("tipo_empresa", "tipo_de_empresa", "tipo_entidad") if g("tipo_empresa", "tipo_de_empresa", "tipo_entidad") else ""),
-                       "k": ("Legal representative: " + rep) if rep else "", "a": ", ".join(x for x in (g("municipio", "ciudad"), g("departamento")) if x), "x": DS + "qmzu-gj57", "src": "SECOP II registered suppliers"})
-        SH.detail(C, rid, {"kv": kv})
+        name, doc = v(r, "Nombre"), re.sub(r"\D", "", v(r, "NIT"))
+        rid = "COSP" + (v(r, "Codigo") or H(doc + name))
+        rep, rdoc = v(r, "Nombre representante legal"), re.sub(r"\s", "", v(r, "Número doc representante legal"))
+        place = ", ".join(x for x in (v(r, "Municipio"), v(r, "Departamento"), v(r, "Pais")) if x)
+        SH.company(C, {"id": rid, "n": name, "t": ("NIT " + doc) if doc else "", "e": typ, "s": "Registered SECOP II supplier" + ("" if v(r, "Esta Activa") != "No" else " (inactive)") + (f" since {day(v(r, 'Fecha Creación'))[:10]}" if v(r, "Fecha Creación") else "")
+                       + (f"; main category {v(r, 'Descripcion Categoria Principal')}" if v(r, "Descripcion Categoria Principal") else "") + ("; SME" if v(r, "EsPyme") == "SI" else ""),
+                       "k": ("Legal representative: " + rep + (f" ({v(r, 'Tipo doc representante legal')} {rdoc})" if rdoc else "")) if rep else "", "a": ", ".join(x for x in (v(r, "Direccion"), place) if x),
+                       "h": v(r, "Sitio web"), "x": DS + "qmzu-gj57", "src": "SECOP II registered suppliers (Colombia Compra Eficiente)"})
         if rep:
-            rdoc = g("numero_doc_representante_legal", "identificacion_representante_legal", "documento_representante_legal")
-            person({"n": rep, "r": "Legal representative of a SECOP II supplier" + (f"; {g('tipo_doc_representante_legal')} {rdoc}".rstrip() if rdoc else ""), "co": name, "t": ("NIT " + doc) if doc else "", "x": DS + "qmzu-gj57"},
+            person({"n": rep, "r": "Legal representative of a registered SECOP II supplier" + (f"; {v(r, 'Tipo doc representante legal').lower()} {rdoc}" if rdoc else ""), "co": name, "t": ("NIT " + doc) if doc else "", "x": DS + "qmzu-gj57"},
                    re.sub(r"\D", "", rdoc), "SECOP supplier representative")
         n += 1
     if n:
         COUNTS["Colombia SECOP II registered suppliers with legal representatives"] = n
+
+
+def secop_grupos(folder):
+    """Consortia and temporary unions registered in SECOP II, with each member and its share; each member company is also
+    given the consortia it belongs to."""
+    groups = {}
+    for r in rows(folder, "secop_grupos"):
+        g = groups.setdefault(v(r, "Codigo grupo"), {"r": r, "m": []})
+        g["m"].append(r)
+    for code, g in groups.items():
+        r = g["r"]; name = v(r, "Nombre Grupo")
+        if not name:
+            continue
+        rid = "COSG" + code
+        mem = [(v(m, "Nombre Participante"), re.sub(r"\D", "", v(m, "NIT Participante")), v(m, "Participacion"), v(m, "Es Lider del Grupo") == "Verdadero", v(m, "Tipo Empresa Participante")) for m in g["m"] if v(m, "Nombre Participante")]
+        rep = v(r, "Nombre representante legal grupo")
+        SH.company(C, {"id": rid, "n": name, "t": ("NIT " + re.sub(r"\D", "", v(r, "NIT Grupo"))) if re.sub(r"\D", "", v(r, "NIT Grupo")) else "", "e": v(r, "Tipo Empresa Grupo") or "Consortium",
+                       "s": f"{v(r, 'Tipo Empresa Grupo') or 'Group'} registered in SECOP II" + (f" on {day(v(r, 'Fecha Creación Grupo'))[:10]}" if v(r, "Fecha Creación Grupo") else "") + ("" if v(r, "Esta activo") != "No" else " (inactive)") + f": {len(mem)} members",
+                       "k": ("Legal representative: " + rep) if rep else "", "a": ", ".join(x for x in (v(r, "Dirección grupo"), v(r, "Minucipio grupo"), v(r, "Departamento grupo")) if x),
+                       "o": "; ".join(f"{nm} ({(p + '%') if p else 'member'}{', leader' if ld else ''})" for nm, d, p, ld, t in mem)[:900], "x": DS + "ceth-n4bn", "src": "SECOP II supplier groups (consortia and temporary unions)"})
+        SH.detail(C, rid, {"gm": [[nm, ("NIT " + d) if d else "", t, (p + "%") if p else "", "Leader" if ld else ""] for nm, d, p, ld, t in mem]})
+        if rep:
+            rd = re.sub(r"\s", "", v(r, "Numero doc representante legal grupo"))
+            person({"n": rep, "r": f"Legal representative of the {(v(r, 'Tipo Empresa Grupo') or 'group').lower()}" + (f"; {v(r, 'Tipo doc representante legal grupo').lower()} {rd}" if rd else ""), "co": name, "x": DS + "ceth-n4bn"})
+        for nm, d, p, ld, t in mem:
+            person({"n": nm, "r": f"Member of the {(v(r, 'Tipo Empresa Grupo') or 'group').lower()} {name}" + (f" ({p}%)" if p else "") + (", group leader" if ld else "") + (f"; NIT {d}" if d else ""), "co": name, "t": ("NIT " + d) if d else "", "x": DS + "ceth-n4bn"})
+    COUNTS["Colombia SECOP II consortia and temporary unions, with members"] = len(groups)
+
+
+def juntas(folder):
+    """Boards and officers of companies whose registration was cancelled, published by three chambers of commerce."""
+    n = 0
+    for kind, x in (("juntas_1", "pfx5-fg9b"), ("juntas_2", "n7wu-anhk")):
+        for r in rows(folder, kind):
+            nm = v(r, "nombre")
+            if not nm:
+                continue
+            person({"n": nm, "r": "; ".join(y for y in (v(r, "cargo").capitalize() + " (chamber of commerce register)", ("appointed " + day(v(r, "fecha"))) if v(r, "fecha") else "",
+                                                       ("registration cancelled " + day(v(r, "feccancelacion"))) if v(r, "feccancelacion") else "", ("ID " + v(r, "numid")) if v(r, "numid") else "",
+                                                       (f"book {v(r, 'idlibro')} no. {v(r, 'numreg')}" if v(r, "numreg") else ""), ("registration " + v(r, "matricula")) if v(r, "matricula") else "") if y),
+                    "co": v(r, "razonsocial"), "x": DS + x}, re.sub(r"\D", "", v(r, "numid")), "company board (chamber of commerce)"); n += 1
+    seen = {}
+    for r in rows(folder, "juntas_3"):
+        k = v(r, "matricula")
+        e = seen.setdefault(k, {"r": r, "docs": []})
+        if v(r, "origendocumento"): e["docs"].append(v(r, "origendocumento"))
+    for k, e in seen.items():
+        r = e["r"]; nid = re.sub(r"\D", "", v(r, "identificacion"))
+        rid = "COCC" + H(k + nid)
+        SH.company(C, {"id": rid, "n": v(r, "nombre"), "t": ("NIT " + nid) if nid else "", "s": "; ".join(y for y in (("registered " + day(v(r, "fecmatricula"))) if v(r, "fecmatricula") else "", ("constituted " + day(v(r, "fecconstitucion"))) if v(r, "fecconstitucion") else "",
+                       ("dissolved " + day(v(r, "fecdisolucion"))) if v(r, "fecdisolucion") else "", ("liquidated " + day(v(r, "fecliquidacion"))) if v(r, "fecliquidacion") else "", ("cancelled " + day(v(r, "feccancelacion"))) if v(r, "feccancelacion") else "",
+                       ("last renewed " + v(r, "ultanoren")) if v(r, "ultanoren") else "") if y), "k": "Documents registered: " + "; ".join(dict.fromkeys(e["docs"]))[:300], "a": v(r, "dircom"),
+                       "x": DS + "uqv9-4rwc", "src": "Cámara de Comercio del Oriente Antioqueño: cancelled registrations"}); n += 1
+    COUNTS["Colombia boards and cancelled registrations (chambers of commerce)"] = n
+
+
+def resp_fiscal(folder):
+    n = 0
+    for r in rows(folder, "resp_fiscal"):
+        nm = v(r, "Razón Social de la Entidad")
+        if not nm:
+            continue
+        d = re.sub(r"\D", "", v(r, "Número de Identificación"))
+        rid = "CORF" + H(d + nm + v(r, "Fecha de resolución de la sanción o decisión (acto administrativo)"))
+        k = lambda s2: next((v(r, kk) for kk in r if kk and kk.strip().startswith(s2)), "")
+        SH.company(C, {"id": rid, "n": nm, "t": (v(r, "Identificación") + " " + d) if d else "", "s": f"{k('Tipo de Sanción')}: {k('Monto de la multa')} ({day(k('Fecha de resolución de la sanción'))[:10]})",
+                       "k": k("Descripción o detalle")[:220], "x": DS + "jr8e-e8tu", "src": "Fiscal liability findings (" + (k("Fuente") or "Contraloría") + ")"})
+        SH.detail(C, rid, {"kv": [[kk.strip(), v(r, kk)] for kk in r if kk and v(r, kk)]})
+        n += 1
+    COUNTS["Colombia fiscal liability findings against companies"] = n
 
 
 # ---- flags on politically exposed persons ----
@@ -357,6 +436,7 @@ def flags(peps, icij_dir, sanc_dir):
 META = {"sd": {"title": "Legal representatives, board, statutory auditors and compliance officers", "src": "Superintendencia Financiera: officers of supervised entities (datos.gov.co h44k-fvv7)", "cols": ["Name", "Post", "From", "To", "ID type", "ID number"]},
         "hc": {"title": "Hydrocarbon contracts", "src": "Agencia Nacional de Hidrocarburos: contracts with contractors' shares, operator, basin and stage (datos.gov.co 2tv8-sxwz)",
                "cols": ["Contract", "Type", "Signed", "Status", "Current stage", "Area", "Basin", "Role", "Operator", "All contractors (shares)"]},
+        "gm": {"title": "Members of the consortium or temporary union", "src": "SECOP II supplier groups (datos.gov.co ceth-n4bn)", "cols": ["Member", "Tax ID", "Type", "Share", "Leader"]},
         "tp": {"title": "Headline accounts (Supersociedades ranking of the 10,000 largest companies)", "src": "Supersociedades via datos.gov.co (6cat-2gcs). Figures in trillions of pesos (billones), as published",
                "cols": ["Year", "Supervisor", "Operating revenue", "Profit (loss)", "Total assets", "Total liabilities", "Equity"]}}
 
@@ -367,19 +447,22 @@ def main():
     sanc_dir = sys.argv[4] if len(sys.argv) > 4 else ""
     errors = []
     peps = {}
-    for fn in (pep, siri, sfc, hidrocarburos, top10000, secop, conflictos):
+    part = os.environ.get("PART", "people")   # people: PEPs, sanctions, regulators, declarations; secop: SECOP suppliers and consortia
+    fns = (secop, secop_grupos) if part == "secop" else (pep, siri, sfc, hidrocarburos, top10000, juntas, resp_fiscal, conflictos)
+    for fn in fns:
         try:
             r = fn(folder)
             if fn is pep:
                 peps = r
         except Exception as ex:
             errors.append(f"{fn.__name__}: {ex!r}"[:300])
-    fl = flags(peps, icij_dir, sanc_dir)
+    fl = flags(peps, icij_dir, sanc_dir) if part == "people" else {}
     bc.DT_META.clear(); bc.DT_META.update({C: META}); bc.DT_RAW = 2_000_000
     shards = bc.write(SH, out)
+    pre, setname = ("cs_", "cosecop") if part == "secop" else ("cp_", "copeople")
     for x in shards:
-        (out / "z" / x["zip"]).rename(out / "z" / ("cp_" + x["zip"])); x["zip"], x["set"] = "cp_" + x["zip"], "copeople"
-    (out / "copeople.json").write_text(json.dumps({"counts": dict(COUNTS), "errors": errors, "shards": shards}, ensure_ascii=False))
+        (out / "z" / x["zip"]).rename(out / "z" / (pre + x["zip"])); x["zip"], x["set"] = pre + x["zip"], setname
+    (out / f"{setname}.json").write_text(json.dumps({"counts": dict(COUNTS), "errors": errors, "shards": shards}, ensure_ascii=False))
     print(json.dumps({"counts": COUNTS, "flags": fl, "errors": errors, "shards": len(shards), "mb": round(sum(s["bytes"] for s in shards) / 1e6, 1)}, ensure_ascii=False))
 
 
