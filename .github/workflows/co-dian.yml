@@ -1,0 +1,36 @@
+name: Colombia customs declarations by trader (DIAN monthly files)
+
+on:
+  schedule:
+    - cron: "40 7 * * 1"
+  workflow_dispatch:
+    inputs:
+      years: { description: "JSON list of year ranges, e.g. [\"2026-2026\"]", required: false }
+
+permissions:
+  contents: write
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 3   # DIAN's server is slow (about 0.5 MB/s a file): a few downloads at a time
+      matrix:
+        years: ${{ fromJSON(inputs.years || '["2026-2026","2025-2025","2024-2024","2023-2023","2022-2022","2021-2021","2020-2020","2019-2019","2018-2018","2017-2017","2016-2016","2015-2015","2014-2014","2013-2013","2012-2012","2011-2011","2010-2010","2009-2009","2008-2008","2007-2007","2006-2006","2005-2005","2004-2004","2003-2003","2002-2002","2001-2001"]') }}
+    concurrency:
+      group: co-dian-${{ matrix.years }}
+      cancel-in-progress: false
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collect
+        continue-on-error: true
+        env:
+          MINUTES: "340"
+          YEARS: ${{ matrix.years }}
+          GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
+          B2_KEY_ID: ${{ secrets.B2_KEY_ID }}
+          B2_APP_KEY: ${{ secrets.B2_APP_KEY }}
+          B2_BUCKET: ${{ secrets.B2_BUCKET }}
+        run: cd scripts && python3 -u co_dian.py
