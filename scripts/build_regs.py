@@ -1,0 +1,252 @@
+"""Build the "regs" set for Panama and the Dominican Republic from the regulator files in the do_regs and pa_regs releases:
+
+  Dominican Republic: mining concessions (MEM, 1958 on), the general list of mining rights and the applications entered in
+                      the public register of mining rights (DGM), one record per holder with every right.
+  Panama:             SMV registered issuers (bonds, shares, funds) year by year, with instruments, law firm and contact
+                      persons; SMV investment companies with their administrators and contacts; ASEP generation
+                      concessions in operation, granted and in process (company, project, resource, MW, place).
+
+The files are spreadsheet exports: each parser finds the header row itself. Phone numbers and emails are left out.
+Usage: python3 build_regs.py OUT_DIR do_regs=DIR pa_regs=DIR"""
+import collections, csv, glob, gzip, hashlib, json, os, pathlib, re, sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import build_companies as bc  # noqa: E402
+
+H = lambda s: hashlib.sha1(s.encode()).hexdigest()[:12]
+SH = bc.Shards(); COUNTS = collections.Counter()
+PHONE = re.compile(r"tel|correo|e-?mail|phone", re.I)
+
+
+def read(path):
+    raw = gzip.open(path, "rb").read()
+    try:
+        txt = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        l1 = raw.decode("latin-1")
+        txt = raw.decode("cp850", errors="replace") if len(re.findall("[\x82\xa1\xa2\xa4\xa5\xad\xb5\x8d\x8b]", l1)) > len(re.findall("[\xe0-\xfa]", l1)) else l1   # some exports are DOS code page 850
+    txt = txt.replace("\ufffd", "").replace("\ufeff", "").replace("\u00ef\u00bb\u00bf", "")
+    txt = re.sub(r"(^|[;,\n])[^\w\s;,\"']{1,3}(\d)", r"\1\2", txt)   # a stray BOM or accent byte before row numbers in some files
+    delim = ";" if txt.count(";") > txt.count(",") else ","
+    return list(csv.reader(txt.splitlines(), delimiter=delim))
+
+
+def clean(x):
+    x = re.sub(r"\s+", " ", x or "").strip()
+    return "" if x.lower() in ("n/a", "na", "no aplica", "-", "null") else x
+
+
+def latest(folder, pat):
+    f = sorted(glob.glob(os.path.join(folder, pat)))
+    return f[-1] if f else None
+
+
+def table(rows, must):
+    """rows from the first row that holds every word in must (case-insensitive), as dicts"""
+    for i, r in enumerate(rows):
+        line = " ".join(r).lower()
+        if all(m in line for m in must):
+            head = [clean(c) for c in r]
+            out = []
+            for x in rows[i + 1:]:
+                if not any(clean(c) for c in x):
+                    continue
+                out.append({head[j] or f"col{j}": clean(x[j]) for j in range(min(len(head), len(x)))})
+            return out
+    return []
+
+
+# ---- Dominican Republic ----
+def do_mining(folder):
+    C = "Dominican Republic"
+    hold = {}
+    def ent(name):
+        k = bc._pkey(name)
+        return hold.setdefault(k, {"n": name, "rows": [], "kinds": collections.Counter(), "min": collections.Counter(), "prov": collections.Counter(), "status": collections.Counter()}) if k else None
+    f = latest(folder, "do_regs_concesiones-de-exploracion*")
+    if f:
+        for r in table(read(f), ["titular", "estado"]):
+            e = ent(r.get("TITULAR", ""))
+            if not e:
+                continue
+            kind = r.get("CONCESIONES", "") or "Concesión"
+            e["rows"].append([r.get("CÓDIGO", ""), r.get("NOMBRE", ""), kind.capitalize(), r.get("RECURSOS MINERALES", ""), r.get("ESTADO", "").capitalize(), r.get("FECHA DE SOLICITUD", ""), r.get("FECHA DE OTORGAMIENTO", ""),
+                             r.get("FECHA DE VENCIMIENTO CON PRORROGA", "") or r.get("FECHA DE VENCIMIENTO", ""), r.get("ÁREA (HA)", ""), r.get("PROVINCIA(S)", ""), r.get("MUNICIPIO(S)", ""), "MEM concessions list"])
+            e["kinds"][kind.capitalize()] += 1; e["status"][r.get("ESTADO", "").capitalize()] += 1
+            for m in re.split(r",\s*", r.get("RECURSOS MINERALES", "")): e["min"][m.strip().capitalize()] += 1
+            e["prov"][r.get("PROVINCIA(S)", "")] += 1
+    for pat, src in (("do_regs_listado-general-derechos-mineros*", "DGM general list of mining rights"), ("do_regs_informe-de-solicitudes-inscritas*", "DGM public register: applications entered")):
+        f = latest(folder, pat)
+        if not f:
+            continue
+        for r in table(read(f), ["titular", "tipo de solicitud"]):
+            e = ent(r.get("Titular", ""))
+            if not e:
+                continue
+            code = next((v for k, v in r.items() if k.lower().startswith("c") and "digo" in k.lower()), "")
+            when = " ".join(x for x in (r.get("Mes de Cambio", "") or r.get("Mes de Solicidtud", "") or r.get("Mes de Solicitud", ""), r.get("Año", "") or r.get("Ao", "")) if x)
+            area = next((v for k, v in r.items() if "rea" in k.lower()), "")
+            e["rows"].append([code, r.get("Nombre", ""), r.get("Tipo de Solicitud", ""), r.get("Recursos Minerales", ""), r.get("Estado", "").capitalize(), when, "", "", area, r.get("Provincia(s)", ""), r.get("Municipio(s)", ""), src])
+            e["kinds"][r.get("Tipo de Solicitud", "")] += 1
+            if r.get("Estado"): e["status"][r["Estado"].capitalize()] += 1
+            for m in re.split(r",\s*", r.get("Recursos Minerales", "")):
+                if m.strip() and m.strip().lower() != "n/a": e["min"][m.strip().capitalize()] += 1
+            e["prov"][r.get("Provincia(s)", "")] += 1
+    for k, e in hold.items():
+        rid = "DOMN" + H(k)
+        SH.company(C, {"id": rid, "n": e["n"], "e": "Company or organisation" if bc.CO_WORDS.search(e["n"]) or re.search(r"\b(S\.?\s?R\.?\s?L|C\.? ?X ?A|S\.?A\.?S?|E\.?I\.?R\.?L|INC|LTD)\b", e["n"], re.I) else "",
+                       "s": f"{len(e['rows'])} mining rights or applications: " + "; ".join(f"{k2} ({n})" for k2, n in e["kinds"].most_common(3)) + (" · " + ", ".join(f"{s} {n}" for s, n in e["status"].most_common(3)) if e["status"] else ""),
+                       "k": "Minerals: " + ", ".join(m for m, _ in e["min"].most_common(5)), "a": ", ".join(p for p, _ in e["prov"].most_common(3) if p),
+                       "x": "https://datos.gob.do/organization/direccion-general-de-mineria", "src": "Dominican Republic mining rights (DGM register, MEM concessions)"})
+        SH.detail(C, rid, {"mt": sorted(e["rows"], key=lambda x: x[5], reverse=True)[:300]})
+    COUNTS["Dominican Republic mining rights holders (DGM, MEM)"] = len(hold)
+
+
+# ---- Panama ----
+def pa_smv(folder):
+    C = "Panama"
+    iss = {}
+    def ent(name):
+        name = clean(re.sub(r"\s*\(\d+\)\s*", " ", name))
+        k = bc._pkey(name)
+        if not re.search(r"[A-Za-z]{3}", name):
+            return None
+        return iss.setdefault(k, {"n": name, "years": {}, "inst": collections.Counter(), "shares": [], "firm": "", "contacts": [], "addr": "", "web": "", "kind": "Issuer", "admin": "", "res": ""}) if k else None
+    for f in sorted(glob.glob(os.path.join(folder, "pa_regs_smv-de-emisores-registrados-*"))):
+        y = re.search(r"-(\d{4})_", f).group(1)
+        for r in read(f):
+            cells = [clean(c) for c in r]
+            if len(cells) >= 3 and re.search(r"[A-Za-z]{3}", cells[1]) and not re.search(r"[A-Za-z]", cells[0]):
+                e = ent(cells[1])
+                if e:
+                    e["years"][y] = cells[2]; e["inst"][cells[2]] += 1
+    for f in sorted(glob.glob(os.path.join(folder, "pa_regs_smv-de-emisores-con-acciones-registradas-*"))):
+        y = re.search(r"-(\d{4})_", f).group(1)
+        for r in read(f):
+            cells = [clean(c) for c in r]
+            if len(cells) >= 4 and re.search(r"[A-Za-z]{3}", cells[1]) and not re.search(r"[A-Za-z]", cells[0]):
+                e = ent(cells[1])
+                if e:
+                    e["shares"].append([y, cells[2], cells[3], cells[4] if len(cells) > 4 else ""]); e["years"].setdefault(y, cells[2])
+    PH = re.compile(r"^[\d\s()/+.-]{6,}$")
+    for f in sorted(glob.glob(os.path.join(folder, "pa_regs_smv-de-*nformativo-de-emisores-*"))):
+        y = re.search(r"-(\d{4})_", f).group(1)
+        for r in read(f):
+            cells = [clean(c) for c in r]
+            cells = [c for c in cells if c and re.search(r"[A-Za-z]", c) and c.lower() not in ("n/d", "no aplica", "n/a")]   # drop row numbers and blanks: layouts differ by year
+            if len(cells) < 3 or cells[0].lower().startswith(("emisor", "nombre", "superintendencia", "rep")):
+                continue
+            e = ent(cells[0])
+            if not e:
+                continue
+            e["years"].setdefault(y, cells[1])
+            for c in cells[2:]:
+                if PH.match(c) or "@" in c:
+                    continue   # phone numbers and emails are left out
+                if re.match(r"(www\.|https?://)", c, re.I) or re.search(r"\.(com|net|org|pa|co)(\.|/|$)", c, re.I):
+                    e["web"] = c
+                elif re.search(r"\b(calle|ave|avenida|edif|torre|p\.?h\.?|corregimiento|urbani|v[ií]a|piso|oficina|plaza|costa del este|sector|boulevard|bulevar)\b", c, re.I):
+                    e["addr"] = c
+                elif re.search(r"&|abogados|asociados|\bLLP\b|law|legal", c, re.I) and len(c.split()) <= 8:
+                    e["firm"] = c
+                elif re.match(r"^[A-Za-zÁÉÍÓÚÑáéíóúñ'.\- ]{5,60}$", c) and 2 <= len(c.split()) <= 6 and (y, c) not in e["contacts"]:
+                    e["contacts"].append((y, c))
+    for f in sorted(glob.glob(os.path.join(folder, "pa_regs_smv-de-informativo-de-sociedades-de-inversion-*"))):
+        y = re.search(r"-(\d{4})_", f).group(1)
+        for r in table(read(f), ["social", "registro"]):
+            e = ent(next((v for k, v in r.items() if "social" in k.lower()), ""))
+            if not e:
+                continue
+            e["kind"] = "Investment company"; e["years"].setdefault(y, "Sociedad de inversión")
+            for k, v in r.items():
+                kl = k.lower()
+                if "registro" in kl and v: e["res"] = v
+                elif "administrador" in kl and v: e["admin"] = v
+                elif "contacto" in kl and v and (y, v) not in e["contacts"]: e["contacts"].append((y, v))
+                elif "abogados" in kl and v: e["firm"] = v
+    for k, e in iss.items():
+        rid = "PASM" + H(k)
+        ys = sorted(e["years"])
+        SH.company(C, {"id": rid, "n": e["n"], "e": "Company or organisation", "s": f"{e['kind']} registered with the Superintendencia del Mercado de Valores ({ys[0]}–{ys[-1]}): " + "; ".join(dict.fromkeys(v for v in e["years"].values() if v))[:160],
+                       "k": "; ".join(x for x in (("Law firm: " + e["firm"]) if e["firm"] else "", ("Administrator: " + e["admin"]) if e["admin"] else "", e["res"]) if x)[:220], "a": e["addr"], "h": e["web"],
+                       "o": "; ".join(f"{c} (contact {min(ys2)}{'–' + max(ys2) if len(ys2) > 1 else ''})" for c, ys2 in {c: {yy for yy, cc in e["contacts"] if cc == c} for _, c in e["contacts"]}.items())[:600], "x": "https://www.datosabiertos.gob.pa/organization/superintendencia-del-mercado-de-valores", "src": "Panama SMV: registered issuers and investment companies"})
+        d = {"kv": [["Registered in", ", ".join(f"{y}: {v}" for y, v in sorted(e["years"].items()))], ["Law firm", e["firm"]], ["Investment administrator", e["admin"]], ["Registration resolution", e["res"]], ["Address", e["addr"]], ["Website", e["web"]]]}
+        d["kv"] = [x for x in d["kv"] if x[1]]
+        if e["shares"]: d["sv"] = e["shares"]
+        SH.detail(C, rid, d)
+        byname = {}
+        for y, c in e["contacts"]:
+            byname.setdefault(c, set()).add(y)
+        for c, ys2 in byname.items():
+            y = min(ys2) if len(ys2) == 1 else f"{min(ys2)}–{max(ys2)}"
+            SH.person(C, {"n": c, "r": f"Contact person for the SMV ({y})" + (f"; investment administrator {e['admin']}" if e["admin"] and e["admin"].lower() != "autoadministrada" else ""), "co": e["n"], "x": "https://www.datosabiertos.gob.pa/organization/superintendencia-del-mercado-de-valores"})
+        if e["admin"] and e["admin"].lower() != "autoadministrada":
+            SH.person(C, {"n": e["admin"], "r": "Investment administrator (SMV register of investment companies)", "co": e["n"], "x": "https://www.datosabiertos.gob.pa/organization/superintendencia-del-mercado-de-valores"})
+    COUNTS["Panama issuers and investment companies registered with the SMV"] = len(iss)
+
+
+def pa_asep(folder):
+    C = "Panama"
+    cos = {}
+    for f in sorted(glob.glob(os.path.join(folder, "pa_regs_*asep*")) + glob.glob(os.path.join(folder, "pa_regs_https-www-asep*")) + glob.glob(os.path.join(folder, "pa_regs_concesiones-en-tramite*"))):
+        rows = read(f)
+        tag = "in operation" if "operacion" in f else ("granted" if "otorgadas" in f else ("in process" if "tramite" in f else "list"))
+        yr = re.search(r"(20\d\d)", os.path.basename(f).split("_2026-12")[0])
+        src = f"ASEP concessions {tag}" + (f" ({yr.group(1)})" if yr else "")
+        t = table(rows, ["empresa"]) or table(rows, ["concesionario"])
+        if not t:
+            t = table(rows, ["nombre"])
+        for r in t:
+            name = next((v for k, v in r.items() if k.lower().startswith("empresa") or "concesionario" in k.lower()), "")
+            if not name or not re.search(r"[A-Za-z]{3}", name):
+                continue
+            key = bc._pkey(name)
+            e = cos.setdefault(key, {"n": clean(name), "rows": [], "mw": 0.0, "res": collections.Counter(), "prov": collections.Counter()})
+            g = lambda *ws: next((v for k, v in r.items() if any(w in k.lower() for w in ws)), "")
+            mw = g("(mw)", "mw", "capacidad")
+            try:
+                e["mw"] += float(mw.replace(",", ""))
+            except ValueError:
+                pass
+            e["rows"].append([g("proyecto", "nombre"), g("recurso", "tipo"), mw, g("provi"), g("distrito"), g("corregimiento"), g("inicio", "fecha"), g("condici", "estado"), src])
+            if g("recurso", "tipo"): e["res"][g("recurso", "tipo").capitalize()] += 1
+            if g("provi"): e["prov"][g("provi").title()] += 1
+    for k, e in cos.items():
+        rid = "PAEP" + H(k)
+        seen = {}
+        for x in e["rows"]:
+            seen.setdefault((x[0], x[8]), x)
+        rows = list(seen.values())
+        SH.company(C, {"id": rid, "n": e["n"], "e": "Company or organisation", "s": f"Holder of {len({x[0] for x in rows})} ASEP generation concessions" + (f", {e['mw']:,.0f} MW in the lists held" if e["mw"] else ""),
+                       "k": "Resources: " + ", ".join(r for r, _ in e["res"].most_common(3)), "a": ", ".join(p for p, _ in e["prov"].most_common(3)), "x": "https://www.datosabiertos.gob.pa/organization/autoridad-nacional-de-los-servicios-publicos",
+                       "src": "Panama ASEP: electricity generation concessions", "et": "power"})
+        SH.detail(C, rid, {"ep": rows[:200]})
+    COUNTS["Panama electricity generation concession holders (ASEP)"] = len(cos)
+
+
+META = {"Dominican Republic": {"mt": {"title": "Mining rights and applications", "src": "Dirección General de Minería: general list of mining rights and applications entered in the public register; Ministerio de Energía y Minas: concessions 1958 on (datos.gob.do)",
+                                       "cols": ["Code", "Name", "Type", "Minerals", "Status", "Applied / changed", "Granted", "Expires", "Area (ha)", "Provinces", "Municipalities", "Source list"]}},
+        "Panama": {"sv": {"title": "Registered shares and participation units", "src": "SMV: issuers with registered shares, year by year (datosabiertos.gob.pa)", "cols": ["Year", "Type", "Registration resolution", "Registered amount (USD)"]},
+                   "ep": {"title": "Generation concessions", "src": "ASEP: hydro and other generation concessions in operation, granted and in process (datosabiertos.gob.pa)", "cols": ["Project", "Resource", "MW", "Province", "District", "Corregimiento", "Start of operation", "Condition", "List"]}}}
+
+
+def main():
+    out = pathlib.Path(sys.argv[1])
+    inputs = dict(a.split("=", 1) for a in sys.argv[2:])
+    errors = []
+    for fn, key in ((do_mining, "do_regs"), (pa_smv, "pa_regs"), (pa_asep, "pa_regs")):
+        if key in inputs:
+            try:
+                fn(inputs[key])
+            except Exception as ex:
+                errors.append(f"{fn.__name__}: {ex!r}"[:300])
+    bc.DT_META.clear(); bc.DT_META.update(META); bc.DT_RAW = 2_000_000
+    shards = bc.write(SH, out)
+    for x in shards:
+        (out / "z" / x["zip"]).rename(out / "z" / ("rg_" + x["zip"])); x["zip"], x["set"] = "rg_" + x["zip"], "regs"
+    (out / "regs.json").write_text(json.dumps({"counts": dict(COUNTS), "errors": errors, "shards": shards}, ensure_ascii=False))
+    print(json.dumps({"counts": COUNTS, "errors": errors, "shards": len(shards), "mb": round(sum(s["bytes"] for s in shards) / 1e6, 1)}, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()
