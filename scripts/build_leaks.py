@@ -36,7 +36,9 @@ def main():
     ents = {}
     for r in rd(folder, "nodes-entities.csv"):
         codes = [c for c in r["country_codes"].split(";") if c]
-        country = JUR.get(r["jurisdiction"]) or next((REGION[c] for c in codes if c in LATAM), None)
+        country = JUR.get(r["jurisdiction"]) or ("Other offshore jurisdictions" if any(c in LATAM for c in codes) else None)
+        if country == "Uruguay":
+            country = "Other offshore jurisdictions"
         if not country or not r["name"].strip():
             continue
         ents[r["node_id"]] = {"c": country, "n": r["name"].strip(), "r": r, "off": [], "lk": [REGION.get(c) or c for c in codes]}
@@ -70,9 +72,9 @@ def main():
                 continue
             seen.add(k); offs.append(f"{nm} ({role})")
             sh.person(e["c"], {"n": nm, "r": role + (f", {d1}" if d1 else "") + (f" to {d2}" if d2 else "") + (f"; linked to {ctry}" if ctry else ""), "co": e["n"], "x": f"https://offshoreleaks.icij.org/nodes/{a}"})
-            counts["people"] += 1
+            counts[e["c"]] += 1
         dates = "; ".join(f"{lab} {r[k]}" for lab, k in (("incorporated", "incorporation_date"), ("inactive", "inactivation_date"), ("struck off", "struck_off_date")) if r.get(k))
-        rec = {"id": "ICIJ" + nid, "n": e["n"], "s": "; ".join(x for x in (r.get("status", ""), dates) if x), "k": "; ".join(x for x in (r.get("company_type", ""), ("agent: " + r["service_provider"]) if r.get("service_provider") else "") if x),
+        rec = {"id": "ICIJ" + nid, "n": e["n"], "s": "; ".join(x for x in (r.get("status", ""), dates) if x), "k": "; ".join(x for x in ((r.get("jurisdiction_description") or "") if e["c"].startswith("Other") else "", r.get("company_type", ""), ("agent: " + r["service_provider"]) if r.get("service_provider") else "") if x),
                "a": (r.get("address") or "")[:200], "o": "; ".join(offs[:40])[:1800], "h": ("Linked to: " + ", ".join(dict.fromkeys(e["lk"]))) if e["lk"] else "",
                "x": f"https://offshoreleaks.icij.org/nodes/{nid}", "src": "ICIJ Offshore Leaks Database: " + r.get("sourceID", "")}
         if r.get("former_name"):
@@ -83,7 +85,7 @@ def main():
     for x in shards:
         (out / "z" / x["zip"]).rename(out / "z" / ("lk_" + x["zip"]))
         x["zip"], x["set"] = "lk_" + x["zip"], "leaks"
-    (out / "leaks.json").write_text(json.dumps({"counts": dict(counts), "shards": shards}, ensure_ascii=False))
+    (out / "leaks.json").write_text(json.dumps({"counts": {f"{c} offshore entities and officers (ICIJ Offshore Leaks)": n for c, n in counts.items()}, "shards": shards}, ensure_ascii=False))
     print(json.dumps({"entities": len(ents), "links": n_rel, "top": counts.most_common(14), "shards": len(shards), "mb": round(sum(s["bytes"] for s in shards) / 1e6, 1)}))
 
 
