@@ -374,12 +374,66 @@ def uruguay_customs(sh, folder):
     return len(ents)
 
 
+def uruguay_bcu(sh, folder):
+    """Uruguay: institutions in the registers of the financial regulator (BCU, Superintendencia de Servicios Financieros):
+    shareholders with stakes, board, management, statutory auditors, activities, relevant events and filings."""
+    import gzip, glob
+    f = sorted(glob.glob(os.path.join(folder, "uy_bcu_institutions.jsonl.gz")))
+    if not f:
+        return 0
+    FILE = "https://www.bcu.gub.uy/_layouts/15/BCU.Registros/handler/FilesHandler.ashx?op=GetDocumentFile&NombreArchivo="
+    n = 0
+    for line in gzip.open(f[-1], "rt", encoding="utf-8"):
+        r = json.loads(line)
+        sec, T = {}, r["tables"]
+        for i, t in enumerate(T[:-1]):
+            if len(t) == 1 and t[0] and isinstance(t[0][0], str) and not T[i + 1][0][0].startswith("No se encontraron"):
+                sec[t[0][0]] = T[i + 1]
+        split = lambda c: (re.match(r"(\d\d/\d\d/\d{4})\s+(.*)", c) or [None, "", c])
+        def people(key):
+            out = []
+            for row in sec.get(key, []):
+                m = split(row[0]); nm = re.sub(r"\s+N/A\b", "", m[2]).strip()
+                if "," in nm:
+                    a, b = nm.split(",", 1); nm = f"{b.strip()} {a.strip()}"
+                d = m[1]; out.append([nm, row[1] if len(row) > 1 else "", f"{d[6:]}-{d[3:5]}-{d[:2]}" if d else ""])
+            return out
+        board, mgmt, synd = people("Directorio"), people("Administración"), people("Sindicatura")
+        holders = [[x[0], x[1] if len(x) > 1 else ""] for x in sec.get("Accionistas o Socios", [])]
+        acts = [re.sub(r"^\d+\s+\d+\s+", "", x[0]) + (f" (since {x[1]}, {x[2].lower()})" if len(x) > 2 else "") for x in sec.get("Actividades", [])]
+        ev = [[f"{x[0][6:]}-{x[0][3:5]}-{x[0][:2]}", x[1], (FILE + x[-1]["file"]) if isinstance(x[-1], dict) else ""] for x in sec.get("Fecha de referencia", []) if len(x) >= 2]
+        fil = [[f"{x[0][6:]}-{x[0][3:5]}-{x[0][:2]}", x[1], x[2] if len(x) > 2 and isinstance(x[2], str) else "", (FILE + x[-1]["file"]) if isinstance(x[-1], dict) else ""] for x in sec.get("Fecha", []) if len(x) >= 2]
+        rid = f"UYBCU{r['id']}"
+        offs = [f"{a} ({b})" for a, b, _ in board + synd] + [f"{a} ({b})" for a, b, _ in mgmt[:20]]
+        sh.company("Uruguay", {"id": rid, "n": r["name"], "t": "", "e": "Company or organisation", "s": f"{r['status']}; " + "; ".join(acts[:2]) if acts else r["status"], "a": r["address"],
+                               "k": ("Shareholders: " + "; ".join(f"{a} {b}" for a, b in holders[:6]))[:200] if holders else "", "o": "; ".join(offs)[:1500], "x": r["url"], "src": "BCU financial regulator registers"})
+        kv = [[k, v] for k, v in (("Trade name", r["fantasy"]), ("Status", r["status"]), ("Website", r["web"]), ("External auditor", r["auditor"]), ("Activities registered", "; ".join(acts))) if v]
+        d = {"kv": kv}
+        if holders: d["hs"] = holders[:100]
+        if board or synd: d["bd"] = (board + synd)[:100]
+        if mgmt: d["mg"] = mgmt[:100]
+        if ev: d["ev"] = sorted(ev, reverse=True)[:150]
+        if fil: d["fl"] = sorted(fil, reverse=True)[:150]
+        sh.detail("Uruguay", rid, d)
+        for a, b, dt_ in board + synd + mgmt:
+            sh.person("Uruguay", {"n": a, "r": b + (f" since {dt_}" if dt_ else ""), "co": r["name"], "x": r["url"]})
+        for a, b in holders:
+            sh.person("Uruguay", {"n": a, "r": f"Shareholder or partner, {b}" if b else "Shareholder or partner", "co": r["name"], "x": r["url"]})
+        n += 1
+    return n
+
+
 META = {"Brazil": {"ac": {"title": "Aircraft", "src": "ANAC Registro Aeronáutico Brasileiro (RAB) open data; owners' CPF numbers are not kept", "cols": RAB_COLS},
                    "cc": {"title": "Fuel storage and loading contracts approved by ANP", "src": "ANP: storage-space and loading contracts between distributors", "cols": ["Contract", "Role", "Counterparty", "Facility (municipality/state)", "Volume (m3)", "Approval act", "ANP process"]},
                    "gas": {"title": "Natural-gas facility authorisations", "src": "ANP: authorisations to build and operate natural-gas facilities", "cols": ["Authorisation", "Facility type", "Facility", "Section", "Capacity / length", "Act", "Granted"]}},
         "Mexico": {"nt": {"title": "Company notices published", "src": "PSM, Sistema Electrónico de Publicaciones de Sociedades Mercantiles (Secretaría de Economía); search the number at psm.economia.gob.mx to open the notice", "cols": ["Date", "Notice", "Type as published", "Publication number"]},
                    "ntx": {"title": "Notice texts collected so far", "src": "PSM notice documents; individuals' RFC numbers removed", "cols": ["Date", "Notice", "Text"]}},
-        "Uruguay": {"cu": {"title": "Customs declarations by year", "src": "Dirección Nacional de Aduanas, daily DUA files published under Ley 19.438 art. 43. Values are customs values in US dollars; product names are the customs chapter, with the 8-digit NCM code", "cols": ["Year", "Flow", "Declarations", "Customs value (USD)", "Net weight (kg)", "Main products (value)", "Main countries of origin or destination (value)"]}},
+        "Uruguay": {"hs": {"title": "Shareholders or partners", "src": "BCU, Superintendencia de Servicios Financieros: register of the institution", "cols": ["Shareholder", "Stake"]},
+                    "bd": {"title": "Board and statutory auditors", "src": "BCU register of the institution", "cols": ["Name", "Post", "Since"]},
+                    "mg": {"title": "Management and responsible officers", "src": "BCU register of the institution", "cols": ["Name", "Post", "Since"]},
+                    "ev": {"title": "Relevant events (including sanctions)", "src": "BCU register: hechos relevantes; the link opens the document on the BCU site", "cols": ["Date", "Summary", "Document"]},
+                    "fl": {"title": "Periodic filings (financial statements and reports)", "src": "BCU register: información periódica; the link opens the filed document on the BCU site", "cols": ["Period", "Filing", "Product", "Document"]},
+                    "cu": {"title": "Customs declarations by year", "src": "Dirección Nacional de Aduanas, daily DUA files published under Ley 19.438 art. 43. Values are customs values in US dollars; product names are the customs chapter, with the 8-digit NCM code", "cols": ["Year", "Flow", "Declarations", "Customs value (USD)", "Net weight (kg)", "Main products (value)", "Main countries of origin or destination (value)"]}},
         "Colombia": {"fn": {"title": "Fines and penalties imposed by public bodies", "src": "SECOP I register of fines and sanctions on contractors (Colombia Compra Eficiente, via datos.gov.co). These are contract penalties by Colombian public bodies, not international sanctions", "cols": ["Final on", "Public body", "Amount (COP)", "Resolution", "Contract", "Municipality", "Process"]},
                      "mt": {"title": "Mining titles and areas", "src": "ANM RUCOM (authorised operators) and National Mining Register annotations, via datos.gov.co", "cols": ["File", "Role", "Minerals", "Municipalities", "Departments", "Modality", "Legal status", "Latest annotation", "Annotations"]},
                      "rc": {"title": "RUCOM certificates", "src": "ANM RUCOM: certified mineral traders, consumers and processing plants", "cols": ["Filing", "Type", "Minerals", "Status"]}}}
@@ -394,7 +448,8 @@ def main():
                            ("Brazil fuel distributors and gas facilities (ANP)", "br_anp", brazil_anp), ("Brazil road cargo transport companies (ANTT RNTRC)", "br_rntrc", brazil_rntrc),
                            ("Mexico companies with published notices (PSM)", "mx_psm", mexico_psm),
                            ("Colombia contractors fined or penalised by public bodies (SECOP)", "co_fines", colombia_fines),
-                           ("Uruguay importers and exporters (customs declarations)", "uy_dua", uruguay_customs)):
+                           ("Uruguay importers and exporters (customs declarations)", "uy_dua", uruguay_customs),
+                           ("Uruguay financial institutions, issuers and state companies (BCU registers)", "uy_bcu", uruguay_bcu)):
         if key not in inputs:
             continue
         try:
