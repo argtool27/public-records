@@ -19,6 +19,21 @@ SETS = {
         "anotaciones": "si2v-pbq5",      # National Mining Register annotations on titles
         "regalias": "r85m-vv6c",         # royalties paid and volumes by project
     }),
+    "co_people": ("Colombia: PEPs, disciplinary sanctions, supervised entities, directors, declarations (datos.gov.co)", {
+        "pep": "3qxn-uc22",              # politically exposed persons (Función Pública)
+        "siri": "iaeu-rcn6",             # Procuraduría SIRI: disciplinary and criminal sanctions on individuals
+        "sfc_entidades": "sr9n-792w",    # entities supervised by the Superfinanciera, with legal representative
+        "sfc_directivos": "h44k-fvv7",   # directors of public entities supervised by the Superfinanciera
+        "conflictos": "83qu-fqy5",       # conflict-of-interest declarations of officials
+        "hidrocarburos": "2tv8-sxwz",    # ANH hydrocarbon contracts: contractor, operator, basin, stage
+        "top10000": "6cat-2gcs",         # Supersociedades: the 10,000 largest companies
+        "secop_proveedores": "qmzu-gj57",  # SECOP II registered suppliers with legal representative
+        "secop_grupos": "ceth-n4bn",     # SECOP II supplier groups (consortia) and their members
+        "juntas_1": "pfx5-fg9b",         # chamber of commerce: cancelled registrations and boards
+        "juntas_2": "n7wu-anhk",         # Aguachica chamber: boards
+        "juntas_3": "uqv9-4rwc",         # Oriente Antioqueño chamber: boards
+        "resp_fiscal": "jr8e-e8tu",      # fiscal liability findings
+    }),
     "co_sanciones": ("Colombia: fines and sanctions on state contractors (SECOP)", {
         "multas_secop1": "4n4q-k399",   # fines and sanctions imposed on contractors, SECOP I
     }),
