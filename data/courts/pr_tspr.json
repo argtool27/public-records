@@ -1,9 +1,9 @@
 {
- "last_run": "2026-12-11T14:25:32+00:00",
- "new_last_run": 0,
- "newest": "2026-12-02",
- "oldest": "2010-11-16",
- "records": 835,
+ "last_run": "2026-12-11T20:16:27+00:00",
+ "new_last_run": 274,
+ "newest": "2026-12-10",
+ "oldest": "2025-01-07",
+ "records": 274,
  "source": "pr_tspr",
  "uploaded": true,
  "years_done": [
