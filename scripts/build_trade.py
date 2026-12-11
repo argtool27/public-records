@@ -80,7 +80,81 @@ def brazil_rab(sh, path):
     return len(ents)
 
 
-META = {"Brazil": {"ac": {"title": "Aircraft", "src": "ANAC Registro Aeronáutico Brasileiro (RAB) open data; owners' CPF numbers are not kept", "cols": RAB_COLS}}}
+def colombia_rucom(sh, folder):
+    """Colombia: ANM's RUCOM register of authorised mining operators (title holders, formalisation subcontracts,
+    legalisation requests, special reserve areas) and certified mineral traders, consumers and processing plants, with
+    the latest National Mining Register annotations on each title. One record per holder or trader."""
+    import gzip, glob
+    def rows(kind):
+        f = sorted(glob.glob(os.path.join(folder, f"co_rucom_{kind}_*.csv.gz")))
+        return csv.DictReader(gzip.open(f[-1], "rt", encoding="utf-8", errors="replace")) if f else []
+    ann = {}
+    for r in rows("anotaciones"):
+        c = (r.get("CODIGO_EXPEDIENTE") or "").strip()
+        d = (r.get("FECHA_ANOTACION") or "").strip()
+        ymd = (d[6:10] + "-" + d[0:2] + "-" + d[3:5]) if re.match(r"\d\d/\d\d/\d{4}$", d) else d
+        e = ann.setdefault(c, {"n": 0, "last": ("", ""), "status": "", "mod": ""})
+        e["n"] += 1; e["status"] = r.get("ESTADO_JURIDICO", "").strip(); e["mod"] = r.get("MODALIDAD", "").strip()
+        if ymd > e["last"][0]:
+            e["last"] = (ymd, (r.get("TIPO_DE_ANOTACION") or "").strip())
+    ents = {}
+    def ent(name):
+        name = re.sub(r"\s+", " ", name or "").strip()
+        if not name:
+            return None
+        k = bc._pkey(name)
+        return ents.setdefault(k, {"n": name, "tit": {}, "rc": [], "min": {}, "dep": {}})
+    for kind, role, codef in (("titulos", "Title holder", "CODIGO_EXPEDIENTE"), ("subcontratos", "Formalisation subcontract", "CODIGO_EXPEDIENTE"),
+                              ("legalizacion", "Legalisation / formalisation request", "CODIGO_EXPEDIENTE"), ("reserva_especial", "Special reserve area beneficiary", "CODIGO_EXPEDIENTE")):
+        for r in rows(kind):
+            e = ent(r.get("NOMBRE_PERSONA"))
+            if e is None:
+                continue
+            code = (r.get(codef) or "").strip()
+            t = e["tit"].setdefault((code, role), {"min": [], "mun": set(), "dep": set(), "title": (r.get("TITULO_MINERO") or "").strip()})
+            m = (r.get("MINERAL") or "").strip()
+            if m and m not in t["min"]:
+                t["min"].append(m)
+            if r.get("MUNICIPIO"): t["mun"].add(r["MUNICIPIO"].strip().title())
+            if r.get("DEPARTAMENTO"): t["dep"].add(r["DEPARTAMENTO"].strip().title()); e["dep"][r["DEPARTAMENTO"].strip().title()] = 1
+            if m: e["min"][m] = e["min"].get(m, 0) + 1
+    for kind, typ in (("comercializadores", "Certified trader / consumer"), ("plantas", "Certified processing plant")):
+        seen = {}
+        for r in rows(kind):
+            e = ent(r.get("NOMBRE_PERSONA"))
+            if e is None:
+                continue
+            k = (id(e), r.get("NUMERO_RADICADO", ""))
+            m = (r.get("MINERAL") or "").strip()
+            if k in seen:
+                if m and m not in seen[k][2]:
+                    seen[k][2] += "; " + m
+                continue
+            row = [r.get("NUMERO_RADICADO", "").strip(), typ, m, (r.get("ESTADO_SOLICITUD") or "").strip()]
+            seen[k] = row; e["rc"].append(row)
+            if m: e["min"][m] = e["min"].get(m, 0) + 1
+    top = lambda d, n: [k for k, _ in sorted(d.items(), key=lambda kv: -kv[1])[:n]]
+    for k, e in ents.items():
+        rid = "COMN" + hashlib.sha1(k.encode()).hexdigest()[:12]
+        tit = []
+        for (code, role), t in sorted(e["tit"].items()):
+            a = ann.get(t["title"] or code, {})
+            last = a.get("last", ("", ""))
+            tit.append([code, role + (f" (title {t['title']})" if t["title"] else ""), "; ".join(t["min"])[:200], ", ".join(sorted(t["mun"]))[:120], ", ".join(sorted(t["dep"])),
+                        a.get("mod", ""), a.get("status", ""), (f"{last[1]} ({last[0]})" if last[0] else ""), str(a.get("n", "") or "")])
+        roles = sorted({r for (_, r) in e["tit"]} | {x[1] for x in e["rc"]})
+        sh.company("Colombia", {"id": rid, "n": e["n"], "t": "", "s": "; ".join(roles)[:160] + (f" · {len(e['tit'])} titles/areas" if e["tit"] else ""),
+                                "k": "; ".join(top(e["min"], 2))[:120], "a": ", ".join(list(e["dep"])[:4]),
+                                "x": "https://www.anm.gov.co/rucom", "src": "ANM RUCOM and National Mining Register"})
+        kv = [["Roles", "; ".join(roles)], ["Minerals", "; ".join(top(e["min"], 8))], ["Departments", ", ".join(e["dep"])],
+              ["Titles and areas", str(len(e["tit"]))], ["RUCOM certificates", str(len(e["rc"]))]]
+        sh.detail("Colombia", rid, {"kv": [x for x in kv if x[1] and x[1] != "0"], "mt": tit[:200], "rc": e["rc"][:100]})
+    return len(ents)
+
+
+META = {"Brazil": {"ac": {"title": "Aircraft", "src": "ANAC Registro Aeronáutico Brasileiro (RAB) open data; owners' CPF numbers are not kept", "cols": RAB_COLS}},
+        "Colombia": {"mt": {"title": "Mining titles and areas", "src": "ANM RUCOM (authorised operators) and National Mining Register annotations, via datos.gov.co", "cols": ["File", "Role", "Minerals", "Municipalities", "Departments", "Modality", "Legal status", "Latest annotation", "Annotations"]},
+                     "rc": {"title": "RUCOM certificates", "src": "ANM RUCOM: certified mineral traders, consumers and processing plants", "cols": ["Filing", "Type", "Minerals", "Status"]}}}
 
 
 def main():
@@ -88,7 +162,7 @@ def main():
     inputs = dict(a.split("=", 1) for a in sys.argv[2:])
     sh, counts, errors = bc.Shards(), {}, []
     bc.DT_META.clear(); bc.DT_META.update(META)
-    for label, key, fn in (("Brazil aircraft owners and operators (ANAC RAB)", "br_rab", brazil_rab),):
+    for label, key, fn in (("Brazil aircraft owners and operators (ANAC RAB)", "br_rab", brazil_rab), ("Colombia mining title holders and mineral traders (ANM RUCOM)", "co_rucom", colombia_rucom)):
         if key not in inputs:
             continue
         try:
