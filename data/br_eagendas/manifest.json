@@ -4,7 +4,7 @@
  ],
  "files": {
   "https://dadosabertos-download.cgu.gov.br/dados_e-agendas/dados_e-agendas.zip": {
-   "last_checked": "2026-12-10T13:00:36+00:00",
+   "last_checked": "2026-12-11T09:31:20+00:00",
    "versions": [
     {
      "asset": "2026-12-09_e870190d7f_dados_e-agendas.zip",
@@ -16,7 +16,7 @@
    ]
   }
  },
- "last_run": "2026-12-11T08:05:57+00:00",
+ "last_run": "2026-12-11T09:31:20+00:00",
  "links_seen": [
   "https://dadosabertos-download.cgu.gov.br/dados_e-agendas/dados_e-agendas.zip"
  ],
