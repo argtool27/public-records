@@ -1,0 +1,24 @@
+name: Argentina securities-market agents (CNV)
+
+on:
+  schedule:
+    - cron: "41 6 * * 2"
+  workflow_dispatch:
+
+concurrency:
+  group: ar-cnv
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collect
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
+        run: cd scripts && python3 ar_cnv.py
