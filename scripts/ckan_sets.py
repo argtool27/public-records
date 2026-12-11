@@ -13,9 +13,11 @@ SETS = {
         ("proveedores del estado", r"^Proveedores del Estado"), ("proveedores inhabilitados", r"Inhabilitad"),
         ("derechos mineros", r"Derechos Mineros"), ("concesiones exploracion explotacion", r"^Concesiones de Exploraci"),
         ("sanciones superintendencia de bancos", r"Sanciones"), ("mipymes certificadas", r"[Mm]ipymes certificadas|MIPYMES")]),
-    "pa_regs": ("Panama: securities regulator (SMV) registers and investment companies, public-service concessions (ASEP)", "https://www.datosabiertos.gob.pa", [
+    "pa_regs": ("Panama: SMV registers and investment companies, ASEP concessions, licences and broadcasting concessionaires, ARAP fisheries sanction processes, CGR works contracts, AMPYME business register, MiAmbiente fines", "https://www.datosabiertos.gob.pa", [
         ("SMV sociedades de inversion", r"Sociedades de Inversi"), ("SMV registro", r"SMV.*(Registro|Licencia|Emisor|Casas de Valores|Corredor)"),
-        ("ASEP concesiones", r"ASEP.*[Cc]oncesi")]),
+        ("ASEP concesiones", r"ASEP.*[Cc]oncesi"), ("ASEP licencias operacion", r"ASEP.*Licencia"), ("ASEP concesionarios radio television", r"ASEP.*Concesionarios"),
+        ("ARAP procesos administrativos sancionatorios", r"ARAP.*[Ss]ancionatorio"), ("CGR contratos ordenes de compra obras", r"CGR.*Contratos y .rdenes"),
+        ("AMPYME registro empresas", r"AMPYME.*Registro"), ("MiAmbiente multas sanciones", r"MiAmbiente.*Multas")]),
 }
 
 
