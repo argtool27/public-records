@@ -182,7 +182,7 @@ def main():
             todo.append(ym)
         y, m = int(ym[:4]), int(ym[5:7])
         ym = f"{y - (m == 1)}-{(m - 2) % 12 + 1:02d}"
-    budget_index = DEADLINE - 60 * 33  # leave most of the run for documents (5 per 10 minutes is the site's limit)
+    budget_index = time.time() + 60 * 25  # index for 25 minutes, then documents for the rest of the run
     for ym in todo:
         if time.time() > budget_index:
             break

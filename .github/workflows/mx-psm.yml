@@ -1,0 +1,34 @@
+name: Mexico PSM company notices (continuous)
+
+on:
+  schedule:
+    - cron: "5 */6 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: mx-psm
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collect (one job at a time, within the site's limit of 5 documents per 10 minutes)
+        continue-on-error: true
+        env:
+          MINUTES: "340"
+          GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
+        run: cd scripts && python3 mx_psm.py
+      - name: Save
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data || true
+          git commit -q -m "Update mx_psm ($(date -u +%Y-%m-%dT%H:%MZ))" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && break; sleep 10; done

@@ -33,7 +33,6 @@ jobs:
           - { id: br_senado, cmd: "python3 legal_sources.py br_senado" }
           - { id: mx_leyes, cmd: "python3 legal_sources.py mx_leyes" }
           - { id: co_normas, cmd: "python3 socrata_sets.py co_normas" }
-          - { id: mx_psm, cmd: "python3 mx_psm.py" }
           - { id: co_sanciones, cmd: "python3 socrata_sets.py co_sanciones" }
           - { id: pa_ocds, cmd: "python3 files_from_pages.py pa_ocds" }
           - { id: bo_ocds, cmd: "python3 files_from_pages.py bo_ocds" }
