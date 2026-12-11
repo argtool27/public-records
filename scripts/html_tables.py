@@ -1,0 +1,125 @@
+"""Keep the tables and lists published on regulators' web pages (Central America financial regulators: Costa Rica SUGEF,
+Honduras CNBS, Nicaragua SIBOIF). Each page is fetched as published and its <table> elements (rows of cell texts, with
+any link in a cell) and its lists of links are stored in data/<set>/<page_id>.json, with the fetch time. Re-read in full
+each run. Usage: python3 html_tables.py <set>
+"""
+import html
+import json
+import re
+import sys
+from html.parser import HTMLParser
+
+from common import DATA, Stop, get, load, now, save
+
+SETS = {
+    "ca_regs": ("Central America: financial regulators' registers of supervised institutions and sanctions (SUGEF, CNBS, SIBOIF)", {
+        "cr_sugef_entidades": "https://www.sugef.fi.cr/entidades_supervisadas/lista_entidades_supervisadas_por_SUGEF.aspx",
+        "cr_sugef_sanciones": "https://www.sugef.fi.cr/informacion_relevante/Sanciones/index.aspx",
+        "hn_cnbs_bancos": "https://www.cnbs.gob.hn/supervision/intendencia-bancos/instituciones",
+        "hn_cnbs_bancos_representacion": "https://www.cnbs.gob.hn/supervision/intendencia-bancos/instituciones/oficinas-representacion",
+        "hn_cnbs_bancos_auditores": "https://www.cnbs.gob.hn/supervision/intendencia-bancos/instituciones/auditores-externos",
+        "hn_cnbs_bancos_centrales_riesgo": "https://www.cnbs.gob.hn/supervision/intendencia-bancos/instituciones/centrales-riesgos-privadas",
+        "hn_cnbs_tarjetas": "https://www.cnbs.gob.hn/supervision/intendencia-bancos/emisores-tarjetas-no-bancarios",
+        "hn_cnbs_seguros": "https://www.cnbs.gob.hn/supervision/intendencia-seguros/instituciones",
+        "hn_cnbs_seguros_comercializadores": "https://www.cnbs.gob.hn/supervision/intendencia-seguros/instituciones-comercializadores-seguros",
+        "hn_cnbs_seguros_auxiliares": "https://www.cnbs.gob.hn/supervision/intendencia-seguros/instituciones-auxiliares-seguros-externos",
+        "hn_cnbs_reaseguro_corredores": "https://www.cnbs.gob.hn/supervision/intendencia-seguros/instituciones-sociedades-corredores-reaseguro/corredores-reaseguro",
+        "hn_cnbs_reaseguro_sociedades": "https://www.cnbs.gob.hn/supervision/intendencia-seguros/instituciones-sociedades-corredores-reaseguro/sociedades-reaseguro",
+        "hn_cnbs_valores_emisores": "https://www.cnbs.gob.hn/supervision/intendencia-valores/emisores",
+        "hn_cnbs_valores_instituciones": "https://www.cnbs.gob.hn/supervision/intendencia-valores/instituciones",
+        "hn_cnbs_almacenes": "https://www.cnbs.gob.hn/supervision/intendencia-almacenes/instituciones",
+        "ni_siboif_instituciones": "https://www.superintendencia.gob.ni/consultas/instituciones",
+        "ni_siboif_sanciones": "https://www.superintendencia.gob.ni/nosotros/informacion-publica/sanciones",
+        "ni_siboif_peritos": "https://www.superintendencia.gob.ni/noticias/registro-de-peritos-valuadores-repev-siboif",
+    }),
+}
+
+
+class P(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.tables, self.stack, self.links, self.headings = [], [], [], []
+        self.cell, self.href, self.in_a, self.a_text, self.h = None, None, False, "", None
+        self.skip = 0
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag in ("script", "style"):
+            self.skip += 1
+        elif tag == "table":
+            self.stack.append([])
+        elif tag == "tr" and self.stack:
+            self.stack[-1].append([])
+        elif tag in ("td", "th") and self.stack and self.stack[-1]:
+            self.cell = {"t": "", "h": tag == "th", "l": None}
+        elif tag == "a":
+            self.in_a, self.a_text, self.href = True, "", a.get("href")
+            if self.cell is not None and self.href:
+                self.cell["l"] = self.href
+        elif tag in ("h1", "h2", "h3", "h4"):
+            self.h = ""
+        elif tag == "br" and self.cell is not None:
+            self.cell["t"] += " "
+
+    def handle_endtag(self, tag):
+        if tag in ("script", "style"):
+            self.skip = max(0, self.skip - 1)
+        elif tag in ("td", "th") and self.cell is not None:
+            if self.stack and self.stack[-1]:
+                self.stack[-1][-1].append(self.cell)
+            self.cell = None
+        elif tag == "table" and self.stack:
+            t = self.stack.pop()
+            rows = [[{"t": re.sub(r"\s+", " ", c["t"]).strip(), **({"h": True} if c["h"] else {}), **({"l": c["l"]} if c["l"] else {})} for c in r] for r in t if r]
+            if rows:
+                self.tables.append(rows)
+        elif tag == "a" and self.in_a:
+            self.in_a = False
+            t = re.sub(r"\s+", " ", self.a_text).strip()
+            if self.href and t:
+                self.links.append({"t": t, "l": self.href})
+        elif tag in ("h1", "h2", "h3", "h4") and self.h is not None:
+            self.headings.append(re.sub(r"\s+", " ", self.h).strip()); self.h = None
+
+    def handle_data(self, d):
+        if self.skip:
+            return
+        if self.cell is not None:
+            self.cell["t"] += d
+        if self.in_a:
+            self.a_text += d
+        if self.h is not None:
+            self.h += d
+
+
+def main(sid):
+    title, pages = SETS[sid]
+    man = load(f"{sid}/manifest.json", {"source": title})
+    n = 0
+    try:
+        for pid, url in pages.items():
+            try:
+                raw = get(url, pause=3, timeout=120)
+            except Stop:
+                raise
+            except Exception as e:
+                print(pid, "failed", str(e)[:120]); continue
+            try:
+                txt = raw.decode("utf-8")
+            except UnicodeDecodeError:
+                txt = raw.decode("latin-1")
+            p = P()
+            p.feed(txt)
+            out = {"id": pid, "url": url, "fetched": now(), "headings": p.headings[:80], "tables": p.tables, "links": p.links[:2000], "title": (re.search(r"<title>(.*?)</title>", txt, re.S | re.I) or [None, ""])[1].strip()}
+            (DATA / sid).mkdir(parents=True, exist_ok=True)
+            (DATA / sid / f"{pid}.json").write_text(json.dumps(out, ensure_ascii=False))
+            print(f"{pid}: {len(p.tables)} tables ({sum(len(t) for t in p.tables)} rows), {len(p.links)} links")
+            n += 1
+    except Stop as e:
+        print("stopped:", e)
+    man.update({"last_run": now(), "pages": n})
+    save(f"{sid}/manifest.json", man)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])
