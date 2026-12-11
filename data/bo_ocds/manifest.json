@@ -1,0 +1,35 @@
+{
+ "errors": [
+  "2026-12-11T01:22:18+00:00 https://data.open-contracting.org/en/publication/20/download?name=2026.jsonl.gz#bo_agetic_2026.jsonl.gz: HTTP Error 404: Not Found",
+  "2026-12-11T01:22:19+00:00 https://data.open-contracting.org/en/publication/20/download?name=2025.jsonl.gz#bo_agetic_2025.jsonl.gz: HTTP Error 404: Not Found",
+  "2026-12-11T01:22:19+00:00 https://data.open-contracting.org/en/publication/20/download?name=2024.jsonl.gz#bo_agetic_2024.jsonl.gz: HTTP Error 404: Not Found",
+  "2026-12-11T01:22:19+00:00 https://data.open-contracting.org/en/publication/20/download?name=2023.jsonl.gz#bo_agetic_2023.jsonl.gz: HTTP Error 404: Not Found",
+  "2026-12-11T01:22:20+00:00 https://data.open-contracting.org/en/publication/20/download?name=2022.jsonl.gz#bo_agetic_2022.jsonl.gz: HTTP Error 404: Not Found",
+  "2026-12-11T01:22:20+00:00 https://data.open-contracting.org/en/publication/20/download?name=2021.jsonl.gz#bo_agetic_2021.jsonl.gz: HTTP Error 404: Not Found"
+ ],
+ "files": {
+  "https://data.open-contracting.org/en/publication/20/download?name=2020.jsonl.gz#bo_agetic_2020.jsonl.gz": {
+   "last_checked": "2026-12-11T01:22:29+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-11_07e17618df_bo_agetic_2020.jsonl.gz",
+     "bytes": 2248,
+     "fetched": "2026-12-11T01:22:29+00:00",
+     "sha256": "07e17618df44b407dcbf975f789cad305383286f7a2956fb26ac887cc6ad5063",
+     "stored": true
+    }
+   ]
+  }
+ },
+ "last_run": "2026-12-11T01:22:29+00:00",
+ "links_seen": [
+  "https://data.open-contracting.org/en/publication/20/download?name=2026.jsonl.gz#bo_agetic_2026.jsonl.gz",
+  "https://data.open-contracting.org/en/publication/20/download?name=2025.jsonl.gz#bo_agetic_2025.jsonl.gz",
+  "https://data.open-contracting.org/en/publication/20/download?name=2024.jsonl.gz#bo_agetic_2024.jsonl.gz",
+  "https://data.open-contracting.org/en/publication/20/download?name=2023.jsonl.gz#bo_agetic_2023.jsonl.gz",
+  "https://data.open-contracting.org/en/publication/20/download?name=2022.jsonl.gz#bo_agetic_2022.jsonl.gz",
+  "https://data.open-contracting.org/en/publication/20/download?name=2021.jsonl.gz#bo_agetic_2021.jsonl.gz",
+  "https://data.open-contracting.org/en/publication/20/download?name=2020.jsonl.gz#bo_agetic_2020.jsonl.gz"
+ ],
+ "source": "Bolivia: SICOES procurement data (AGETIC, OCDS), via the Open Contracting Partnership data registry"
+}
