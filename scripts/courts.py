@@ -17,6 +17,7 @@ Usage: python3 courts.py <source_id>
   jm_supreme Jamaica, Supreme Court: judgments list (case number, parties, judge, date) and each judgment's PDF.
   pr_tspr    Puerto Rico, Supreme Court: opinions (TSPR) from 2010, with PDFs.
   sv_corrupcion El Salvador: judgments on corruption offences (2020 on), with PDFs.
+  us_doj     US Department of Justice press releases on the region's corruption cases, with attached plea agreements and DPAs.
   us_courts  United States federal dockets naming Latin American companies and people (CourtListener). Its API needs a
              token for use from servers, so this is not scheduled; the records are gathered with the CourtListener connector.
 
@@ -603,6 +604,75 @@ def sv_corrupcion():
     st.close()
 
 
+# ---------------------------------------------------------------- United States, DOJ press releases and released case documents
+DOJ_TERMS = ["Odebrecht", "Braskem", "Petrobras", "Petroleo Brasileiro", "PDVSA", "Petroleos de Venezuela", "Petroecuador", "Pemex", "Petroleos Mexicanos",
+             "Ecopetrol", "Embraer", "Vitol", "Trafigura", "Gunvor", "Glencore Brazil", "Sargeant Marine", "Freepoint", "Stericycle Latin America",
+             "Corficolombiana", "Grupo Aval", "Alex Saab", "Saab Moran", "Banco Master", "Lava Jato", "Martinelli", "Honduras bribery", "Guatemala bribery",
+             "Ecuador bribery", "Mexico bribery", "Venezuela bribery", "Brazil bribery", "Colombia bribery", "Panama bribery", "Peru bribery", "Bolivia bribery",
+             "Dominican Republic bribery", "Garcia Luna", "Juan Orlando Hernandez", "Telefonica Venezolana", "Millicom Guatemala", "Tigo Guatemala"]
+
+
+def us_doj():
+    """US Department of Justice press releases on corruption cases tied to Latin America and the Caribbean (justice.gov's public
+    press-release API), with the documents attached to them (plea agreements, informations, deferred prosecution agreements,
+    statements of facts) and their text; originals archived."""
+    st = Store("us_doj")
+    for term in DOJ_TERMS:
+        page = 0
+        while left() > 300 and page < 6:
+            try:
+                j = jget(f"https://www.justice.gov/api/v1/press_releases.json?keyword={urllib.parse.quote(term)}&pagesize=50&page={page}", timeout=90)
+            except Stop:
+                break
+            except Exception as e:
+                print("doj", term, str(e)[:150]); break
+            res = (j or {}).get("results") or []
+            for x in res:
+                url = x.get("url") or ""
+                rid = "DOJ" + str(x.get("uuid") or re.sub(r"\W", "", url)[-40:])
+                body = x.get("body") or ""
+                ts = x.get("date") or x.get("created")
+                try:
+                    date = __import__("datetime").datetime.utcfromtimestamp(int(ts)).date().isoformat()
+                except Exception:
+                    date = str(ts or "")[:10]
+                links = [l if l.startswith("http") else "https://www.justice.gov" + l for l in re.findall(r'href="([^"]+(?:/file/\d+/dl[^"]*|/dl\?inline|\.pdf))"', body)]
+                old = st.recs.get(rid, {})
+                text = strip_html(body)
+                st.put({"id": rid, "country": "United States", "court": ", ".join(c.get("name", "") for c in (x.get("component") or []) if isinstance(c, dict)) or "U.S. Department of Justice",
+                        "kind": "DOJ press release", "date": date, "title": flat(x.get("title") or ""), "summary": text[:1200], "text": text[:TEXT_MAX], "url": url,
+                        "matched_terms": sorted(set(old.get("matched_terms", [])) | {term}), "attachments": links,
+                        "fields": {k: v for k, v in x.items() if k not in ("body",)}})
+            page += 1
+            if len(res) < 50:
+                break
+        print("doj", term, page)
+    # documents attached to the releases (plea agreements, DPAs, charging documents), a batch per run
+    docs = 0
+    for r in sorted(st.recs.values(), key=lambda x: x.get("date") or "", reverse=True):
+        if left() < 240 or docs > 400:
+            break
+        have = {a.get("url") for a in r.get("documents", [])}
+        for u in r.get("attachments", []):
+            if u in have or left() < 240:
+                continue
+            try:
+                b = get(u, timeout=180)
+                d = {"url": u}
+                if b[:4] == b"%PDF":
+                    tx = flat(pdf_text(b))
+                    d.update({"text": tx[:TEXT_MAX], "chars": len(tx), "archive": st.original((r.get("date") or "undated")[:7], re.sub(r"\W+", "_", u.split("justice.gov", 1)[-1])[-120:] + ".pdf", b)})
+                r.setdefault("documents", []).append(d); docs += 1
+            except Stop:
+                break
+            except Exception as e:
+                r.setdefault("documents", []).append({"url": u, "error": str(e)[:120]})
+        if r.get("documents"):
+            r["text"] = (r.get("text") or "")[:TEXT_MAX // 2] + "".join(f"\n\nAttached document ({d['url']}):\n{d.get('text', '')[:TEXT_MAX // 2]}" for d in r["documents"] if d.get("text"))[:TEXT_MAX]
+            r["archive"] = next((d["archive"] for d in r["documents"] if d.get("archive")), r.get("archive", ""))
+    st.close()
+
+
 # ---------------------------------------------------------------- United States, federal courts (CourtListener / RECAP)
 US_QUERIES = ["Odebrecht", "Novonor", "Braskem", "Petrobras", "Petroleo Brasileiro", "Americanas", "Banco Master", "Vorcaro", "Saab Moran", "Petroleos de Venezuela",
               "PDVSA", "Citgo", "Crystallex", "Pemex", "Petroleos Mexicanos", "Garcia Luna", "Embraer", "Eletrobras", "JBS", "J&F Investimentos", "Vale S.A.",
@@ -663,7 +733,7 @@ def us_courts_api():
 
 if __name__ == "__main__":
     sid = sys.argv[1]
-    fn = {"br_stj": br_stj, "co_cc": co_cc, "ar_saij": ar_saij, "br_tcu": br_tcu, "us_courts": us_courts, "jm_supreme": jm_supreme, "pr_tspr": pr_tspr, "sv_corrupcion": sv_corrupcion}.get(sid)
+    fn = {"br_stj": br_stj, "co_cc": co_cc, "ar_saij": ar_saij, "br_tcu": br_tcu, "us_courts": us_courts, "jm_supreme": jm_supreme, "pr_tspr": pr_tspr, "sv_corrupcion": sv_corrupcion, "us_doj": us_doj}.get(sid)
     try:
         fn() if fn else wp_pdfs(sid)
     except Exception as e:
