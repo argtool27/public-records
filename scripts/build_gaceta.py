@@ -53,7 +53,7 @@ def main():
         sh.company(C, {"id": rid, "n": e["n"], "t": ("RUC " + e["ruc"]) if e["ruc"] else "", "s": f"{len(ev)} notice{'s' if len(ev) != 1 else ''} in the official gazette, latest {ev[0][0]}",
                        "k": "; ".join(f"{t} ({c})" for t, c in types.most_common(4))[:160], "h": ev[0][2][:300], "x": ev[0][5], "src": SRC})
         sh.detail(C, rid, {"kv": [[f"{x[0]}{(' to ' + x[4]) if x[4] != x[0] else ''}: {x[1]}", x[2]] for x in ev[:40]]})
-    bc.DT_META.clear()
+    bc.DT_META.clear(); bc.DT_RAW = 20_000_000
     shards = bc.write(sh, out)
     for x in shards:
         (out / "z" / x["zip"]).rename(out / "z" / ("gz_" + x["zip"])); x["zip"], x["set"] = "gz_" + x["zip"], "gaceta"
