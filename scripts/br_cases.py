@@ -55,8 +55,11 @@ def bcb(out):
                 if (tipo, num) in seen:
                     continue
                 seen.add((tipo, num))
-                d = json.loads(get(f"https://www.bcb.gov.br/api/conteudo/app/normativos/exibenormativo?p1={urllib.parse.quote(tipo)}&p2={num}") or "{}")
-                c = (d.get("conteudo") or [{}])[0]
+                c = {}
+                for ep, t in (("exibenormativo", tipo), ("exibeoutrasnormas", tipo.upper()), ("exibeoutrasnormas", tipo)):
+                    d = json.loads(get(f"https://www.bcb.gov.br/api/conteudo/app/normativos/{ep}?p1={urllib.parse.quote(t)}&p2={num}") or "{}")
+                    if d.get("conteudo"):
+                        c = d["conteudo"][0]; break
                 text = strip(c.get("Texto") or "") or strip(r.get("AssuntoNormativoOWSMTXT", ""))
                 out.append({"case": "Banco Master", "source": "Banco Central do Brasil", "kind": tipo, "date": (r.get("data") or "")[:10], "title": f"{r.get('title', '')}: {strip(r.get('AssuntoNormativoOWSMTXT', ''))[:240]}",
                             "url": f"https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo={urllib.parse.quote(tipo)}&numero={num}", "text": text, "term": term})
@@ -116,44 +119,45 @@ def cpi_events(out):
     return extra
 
 
-def cvm(out, term, case):
-    seen, n = set(), 0
-    for start in range(0, 400, 20):
-        h = get(f"https://www.gov.br/cvm/pt-br/search?SearchableText={urllib.parse.quote(term)}&b_start:int={start}")
-        links = [u for u in dict.fromkeys(re.findall(r'href="(https://www\.gov\.br/cvm/pt-br/[^"#?]+)"', h)) if "/assuntos/noticias/" in u and not u.endswith(("/noticias", "/noticias/"))]
-        new = [u for u in links if u not in seen]
-        if not new:
+def cvm(out, terms):
+    """Minutes of the CVM board's decisions (conteudo.cvm.gov.br/decisoes) that name a case, with their annexed documents."""
+    B = "https://conteudo.cvm.gov.br"
+    idx = get(B + "/decisoes/index.html")
+    pages = set(re.findall(r'href="(/decisoes/20\d\d/\d{8}_R\d+\.html)"', idx))
+    for y in dict.fromkeys(re.findall(r'href="(/decisoes/[^"]*?(?:202[3-6])[^"]*?\.html)"', idx)):
+        if not re.search(r"\d{8}_R", y):
+            pages |= set(re.findall(r'href="(/decisoes/20\d\d/\d{8}_R\d+\.html)"', get(B + y)))
+    for y in (2023, 2024, 2025, 2026):
+        for u in (f"/decisoes/{y}/index.html", f"/decisoes/index.html?ano={y}", f"/decisoes/pesquisa/pesquisa.html?ano={y}"):
+            pages |= set(re.findall(r'href="(/decisoes/20\d\d/\d{8}_R\d+\.html)"', get(B + u)))
+    n = 0
+    print("cvm meeting pages", len(pages))
+    for pg in sorted(pages, reverse=True):
+        if time.time() > DEADLINE:
             break
-        for u in new:
-            seen.add(u)
-            if time.time() > DEADLINE:
-                return
-            if u.lower().endswith(".pdf"):
-                text = pdf_text(u); title = urllib.parse.unquote(u.rsplit("/", 1)[-1]); date = (re.search(r"/(20\d\d)(\d\d)(\d\d)", u) or [None, "", "", ""])
-                date = "-".join(date[1:4]) if date[1] else ""
-                kind = "CVM document"
-            else:
-                pg = get(u)
-                m = re.search(r"<h1[^>]*>(.*?)</h1>", pg, re.S); title = strip(m.group(1)) if m else u.rsplit("/", 1)[-1]
-                body = pg[pg.find('id="content-core"'):] if 'id="content-core"' in pg else pg
-                text = strip(body[:200000]); dm = re.search(r"Publicado em\s*</span>\s*<span[^>]*>\s*(\d\d)/(\d\d)/(\d{4})", pg) or re.search(r"(\d\d)/(\d\d)/(\d{4})", strip(pg[:6000]))
-                date = f"{dm.group(3)}-{dm.group(2)}-{dm.group(1)}" if dm else ""
-                kind = "CVM notice"
-                for a in dict.fromkeys(re.findall(r'href="(https://www\.gov\.br/cvm/pt-br/[^"#?]+\.pdf)', body)):
-                    if a not in seen:
-                        seen.add(a); t = pdf_text(a)
-                        if t and re.search(term, t, re.I):
-                            out.append({"case": case, "source": "CVM", "kind": "CVM document", "date": date, "title": f"{title}: annex {urllib.parse.unquote(a.rsplit('/', 1)[-1])[:120]}", "url": a, "text": t}); n += 1
-            if text and re.search(term, text + title, re.I):
-                out.append({"case": case, "source": "CVM", "kind": kind, "date": date, "title": title[:300], "url": u, "text": text}); n += 1
-    print("cvm", term, n)
+        h = get(B + pg)
+        txt = strip(h)
+        d = re.search(r"/(\d{4})(\d\d)(\d\d)_R", pg); date = f"{d.group(1)}-{d.group(2)}-{d.group(3)}" if d else ""
+        for case, pat in terms.items():
+            if not re.search(pat, txt, re.I):
+                continue
+            # the items of the meeting that name the case, and the annexes linked from them
+            parts = [x for x in re.split(r"(?=<h[1-4][^>]*>)", h) if re.search(pat, strip(x), re.I)] or [h]
+            body = "\n\n".join(strip(x) for x in parts)[:300000]
+            out.append({"case": case, "source": "CVM", "kind": "CVM board decision (meeting minutes)", "date": date, "title": f"CVM board meeting of {date}: items naming {case}", "url": B + pg, "text": body}); n += 1
+            for a in dict.fromkeys(re.findall(r'href="([^"]+\.pdf)"', "".join(parts))):
+                au = a if a.startswith("http") else B + (a if a.startswith("/") else "/decisoes/" + a)
+                t = pdf_text(au)
+                if t:
+                    out.append({"case": case, "source": "CVM", "kind": "CVM document annexed to a board decision", "date": date, "title": f"{urllib.parse.unquote(au.rsplit('/', 1)[-1])[:140]} (CVM board meeting {date})", "url": au, "text": t}); n += 1
+    print("cvm", n)
 
 
 def main():
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--break-system-packages", "pypdf"], capture_output=True)
     out = []
     for fn in (lambda: bcb(out), lambda: camara_props(out, "Americanas", ["Americanas"], [2023, 2024, 2025, 2026], cpi_events(out)), lambda: camara_props(out, "Banco Master", ["Banco Master", "Vorcaro"], [2025, 2026]),
-               lambda: cvm(out, "Americanas", "Americanas"), lambda: cvm(out, "Banco Master", "Banco Master")):
+               lambda: cvm(out, {"Americanas": r"Americanas S\.?\s?/?A|Lojas Americanas", "Banco Master": r"Banco Master|Vorcaro"})):
         try:
             fn()
         except Exception as e:
