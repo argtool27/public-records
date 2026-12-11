@@ -522,6 +522,21 @@ def jm_pdfs(st):
 PR = "https://poderjudicial.pr/tribunal-supremo/decisiones-del-tribunal-supremo/decisiones-del-tribunal-supremo-{y}/"
 
 
+def pr_header(text):
+    """Parties, case number, date and subject from the fixed opening of a Puerto Rico Supreme Court opinion."""
+    head = (text or "")[:2500]
+    m = re.search(r"(?s)PUERTO RICO\s*(.*?)\s*\d{4} TSPR \d+", head)
+    out = {}
+    if m:
+        parts = re.sub(r"\b(Peticionari[oa]s?|Recurrid[oa]s?|Apelad[oa]s?|Apelantes?|Demandad[oa]s?|Demandantes?|Querellad[oa]s?|Querellantes?|Certiorari|Certificación|Apelación|Mandamus|Recurso gubernativo)\b", " ", m.group(1))
+        out["parties"] = re.sub(r"\s+", " ", parts).strip(" ,")
+    for k, pat in (("case_number", r"Número del Caso:\s*([^\n]+)"), ("subject", r"Materia:\s*([^\n]+)"), ("lower_court", r"Tribunal de Apelaciones:\s*([^\n]+)")):
+        mm = re.search(pat, head)
+        if mm:
+            out[k] = mm.group(1).strip()
+    return out
+
+
 def pr_tspr():
     """Supreme Court of Puerto Rico opinions (TSPR), from the judiciary's yearly lists, with each opinion's PDF and text;
     originals archived. 2010 on; the current and previous year are re-read each run."""
@@ -564,14 +579,19 @@ def pr_tspr():
             dm = re.search(r"(\d{1,2}) de (" + "|".join(months) + r") de (\d{4})", tx[:4000], re.I)
             if dm:
                 r["date"] = f"{dm.group(3)}-{months[dm.group(2).lower()]:02d}-{int(dm.group(1)):02d}"
-            parties = re.search(r"(?s)^(.{10,300}?)\s(?:Peticionari|Recurrid|Demandant|Querellad|Apelad|Apelant)", tx[:3000])
-            if parties:
-                r["title"] = f"{r['case']}: {parties.group(1)[:220]}"
             r["archive"] = st.original(r["date"][:7], r["pdf"].rsplit("/", 1)[-1], b)
         except Stop:
             break
         except Exception as e:
             r["fetch_error"] = str(e)[:120]
+    for r in st.recs.values():  # parties, case number and subject read from each opinion's opening
+        h = pr_header(r.get("text"))
+        if h.get("parties"):
+            r["title"] = f"{r['case']}: {h['parties'][:220]}" + (f" ({h['subject'][:80]})" if h.get("subject") else "")
+            r["parties"] = h["parties"]
+        if h.get("case_number"):
+            r["docket"] = h["case_number"]
+        r.setdefault("fields", {}).update(h)
     st.close({"years_done": sorted(done)})
 
 
