@@ -78,6 +78,8 @@ def plan(live_f, out):
     if PART != "companies" and live.get("ix"):  # keep each dataset's live search index until the build brings a new one for it
         new["ix"] = {**live["ix"], **(new.get("ix") or {})}
         (out / "manifest.full.json").write_text(json.dumps(new, ensure_ascii=False))
+    if PART != "companies" and live.get("documents") and new.get("documents", 0) < 0.8 * live["documents"] and not os.environ.get("ALLOW_SHRINK"):
+        raise SystemExit(f"the new build has {new.get('documents', 0):,} documents, against {live['documents']:,} live: looks like a partial build, so nothing is changed (set ALLOW_SHRINK=1 to accept it)")
     have = {}
     ixparts = lambda man: [f for k in (man.get("ix") or {}).values() for f in k.get("shards", []) + k.get("meta", [])]
     for m in live.get("months", []) + [{"parts": live.get("companies", {}).get("shards", [])}, {"parts": ixparts(live)}]:
@@ -115,21 +117,57 @@ def plan(live_f, out):
                 upload.append({"name": p["zip"], "path": str(dest.resolve()), "bytes": dest.stat().st_size})
     always_sha = ""
     if PART != "companies":  # the big always-loaded text file is an asset too, so the page itself stays small and opens fast
-        import hashlib
         dest = out / "z" / "always.json"
         fetch("always.json", dest)
-        always_sha = hashlib.sha256(dest.read_bytes()).hexdigest()
+        (out / "data").mkdir(parents=True, exist_ok=True)
+        fetch("docs.json", out / "data" / "docs.json")
+        always_sha = pack_always(out)  # zipped, with the largest sources' doc entries moved in so docs.json fits the page
         old_url = (live.get("always") or [""])[0]
         if live.get("always_sha") == always_sha and old_url.startswith("/_blob/"):
-            keep["always.json"] = old_url
+            keep["always.zip"] = old_url
             used.add(old_url)
         else:
-            upload.append({"name": "always.json", "path": str(dest.resolve()), "bytes": dest.stat().st_size})
+            z = out / "z" / "always.zip"
+            upload.append({"name": "always.zip", "path": str(z.resolve()), "bytes": z.stat().st_size})
             if old_url.startswith("/_blob/"):
                 have[("always.json", "old")] = old_url
     stale = sorted(set(have.values()) - used)
     (out / "plan_state.json").write_text(json.dumps({"keep": keep, "always_sha": always_sha}))
     print(json.dumps({"upload": upload, "keep": len(keep), "stale_urls": stale, "batches": batch(upload)}))
+
+
+LIMIT = 30 * 1048576  # page files and assets must each stay under 32 MiB
+
+
+def pack_always(out):
+    """Write z/always.zip ({"docs", "passages"}, deflated) and a docs.json small enough for the page.
+
+    The page's loader unzips a single-entry zip and registers a file's "docs" as records, so the doc entries of the
+    largest sources can travel with their passages instead of in data/docs.json. Returns a checksum of both inputs."""
+    import hashlib
+    import zipfile
+    a = json.loads((out / "z" / "always.json").read_text())
+    docs = json.loads((out / "data" / "docs.json").read_text())
+    enc = lambda x: json.dumps(x, ensure_ascii=False, separators=(",", ":")).encode()
+    by = {}
+    for d in docs:
+        by.setdefault(d.get("src", ""), []).append(d)
+    moved = set()
+    keep = docs
+    while len(enc(keep)) > LIMIT:
+        src = max((s for s in by if s not in moved), key=lambda s: len(enc(by[s])))
+        moved.add(src)
+        keep = [d for d in docs if d.get("src", "") not in moved]
+    a["docs"] = (a.get("docs") or []) + [d for d in docs if d.get("src", "") in moved]
+    body = enc(a)
+    with zipfile.ZipFile(out / "z" / "always.zip", "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        z.writestr("always.json", body)
+    if (out / "z" / "always.zip").stat().st_size > LIMIT:
+        raise SystemExit(f"always.zip is {(out / 'z' / 'always.zip').stat().st_size >> 20} MiB, over the upload limit: split the always file in the build")
+    (out / "data" / "docs.json").write_text(enc(keep).decode())
+    if moved:
+        print("doc entries moved into always.zip:", sorted(moved), file=sys.stderr)
+    return hashlib.sha256(body).hexdigest()
 
 
 def batch(files, limit=60 * 1048576, n=25):
@@ -169,6 +207,8 @@ def finish(out, urls_f):
         new["companies"]["shards"] = [p for p in sh if p["url"]]
     d = out / "data"
     d.mkdir(parents=True, exist_ok=True)
+    if PART != "companies" and not urls.get("always.zip"):  # the always file could not be uploaded: publishing would break the page
+        raise SystemExit("always.zip was not uploaded; nothing to publish")
     (d / "manifest.json").write_text(json.dumps(new, ensure_ascii=False, indent=1))
     if PART == "companies":
         new["documents"] = 0
@@ -179,9 +219,10 @@ def finish(out, urls_f):
                                       {"as": "data/manifest.json", "path": str((d / "manifest.json").resolve())}],
                           "remove": ["data/always.json"], "months_live": [m["month"] for m in months]}))
         return
-    fetch("docs.json", d / "docs.json")
-    if urls.get("always.json"):
-        new["always"] = [urls["always.json"]]
+    if not (d / "docs.json").exists():
+        fetch("docs.json", d / "docs.json")
+    if urls.get("always.zip"):
+        new["always"] = [urls["always.zip"]]
         new["always_sha"] = state.get("always_sha", "")
         (d / "manifest.json").write_text(json.dumps(new, ensure_ascii=False, indent=1))
     print(json.dumps({"publish": [{"as": "data/docs.json", "path": str((d / "docs.json").resolve())},
