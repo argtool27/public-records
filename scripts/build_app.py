@@ -61,7 +61,7 @@ class Out:
             if not always:
                 return
         self.n += 1
-        prefix = {"cl_lobby": "CL", "br_agendas": "BA", "br_camara": "BC", "co_secop": "CO", "mx_dof": "MX", "gy_petro": "GY", "ve_armando": "VA", "gt_cicig": "GT", "br_lavajato": "LJ", "br_cgu_pj": "PJ", "br_americanas": "AM", "br_master": "BM", "br_stj": "SJ", "co_cc": "CC", "ar_saij": "AR", "br_tcu": "TU", "bz_courts": "BZ", "gt_cc": "GC", "ky_courts": "KY", "us_courts": "US", "jm_supreme": "JM", "pr_tspr": "PR", "sv_corrupcion": "SV", "us_doj": "DJ", "sr_courts": "SR", "lk_catalog": "LK", "br_lj_mpf": "LM"}.get(key, key[:2].upper())
+        prefix = {"cl_lobby": "CL", "br_agendas": "BA", "br_camara": "BC", "co_secop": "CO", "mx_dof": "MX", "gy_petro": "GY", "ve_armando": "VA", "gt_cicig": "GT", "br_lavajato": "LJ", "br_cgu_pj": "PJ", "br_americanas": "AM", "br_master": "BM", "br_stj": "SJ", "co_cc": "CC", "co_registers": "CR", "ar_saij": "AR", "br_tcu": "TU", "bz_courts": "BZ", "gt_cc": "GC", "ky_courts": "KY", "us_courts": "US", "jm_supreme": "JM", "pr_tspr": "PR", "sv_corrupcion": "SV", "us_doj": "DJ", "sr_courts": "SR", "lk_catalog": "LK", "br_lj_mpf": "LM"}.get(key, key[:2].upper())
         h = hashlib.sha1("|".join([key, doc.get("date", ""), doc.get("title", ""), doc.get("url", ""), (text or "")[:300]]).encode("utf-8")).hexdigest()
         doc["id"] = f"{prefix}{int(h[:12], 16) % 10**11}"  # stable across builds, so citations and files never get mixed up
         while doc["id"] in self.ids:
@@ -349,6 +349,7 @@ def br_cases(o, tmp):
 COURTS = {  # source id -> (app key, label, kept whole (all years) or by month from 2023)
     "br_stj": ("br_stj", "Brazil: Superior Court of Justice (STJ) judgments", False),
     "co_cc": ("co_cc", "Colombia: Constitutional Court judgments", False),
+    "co_registers": ("co_registers", "Colombia: Council of State, JEP and other court registers", True),
     "ar_saij": ("ar_saij", "Argentina: court rulings (SAIJ, incl. the Supreme Court)", False),
     "br_tcu": ("br_tcu", "Brazil: Federal Audit Court (TCU) rulings on major cases", False),
     "bz_courts": ("bz_courts", "Belize: Senior Courts judgments", False),

@@ -7,6 +7,7 @@ Usage: python3 courts.py <source_id>
              from the STJ open-data portal, monthly files per chamber since 2023. Raw monthly files kept as published.
   co_cc      Colombia, Corte Constitucional: the court's register of every judgment (since 1992), and for judgments
              from 2023 on the judgment's full text from the court's relatoria (original page kept).
+  co_registers Colombia: other court registers on datos.gov.co (Council of State loss of office, JEP, police cases).
   ar_saij    Argentina, SAIJ (Ministry of Justice legal information system): court rulings (fallos) and rulings'
              summaries of federal and provincial courts incl. the Supreme Court (CSJN), newest first, back to 2023.
   br_tcu     Brazil, Tribunal de Contas da União: audit-court rulings (acórdãos) naming the large corruption and
@@ -26,6 +27,7 @@ requests, time budget, stops when a site asks. Records: release courts-files, <s
 originals: release courts-<source_id>, monthly zip files.
 """
 import gzip
+import hashlib
 import html
 import io
 import json
@@ -244,6 +246,56 @@ def co_cc():
         r["summary"] = flat(re.sub(r"(?s)^.*?(Referencia|Expediente|Asunto)", r"\1", text[:6000]))[:1200]
         got += 1
     print("co_cc full texts this run:", got, "left to fetch:", max(0, len(todo) - got))
+    st.close()
+
+
+# ---------------------------------------------------------------- Colombia, other court registers on datos.gov.co (Socrata)
+CO_SETS = {  # dataset id: (court, kind, date field candidates, title fields, since)
+    "r6w4-eyn9": ("Consejo de Estado", "Loss-of-office ruling against a member of Congress (pérdida de investidura)", ("fecha", "a_o_de_la_decisi_n", "ano_de_la_decision"), ("cargo_del_investigado", "decisi_n", "decision"), "1991"),
+    "pywa-cq2f": ("Consejo de Estado", "Loss-of-office case (pérdida de investidura)", ("fecha", "a_o_de_la_decisi_n", "ano_de_la_decision"), ("cargo_del_investigado", "instancia", "causales"), "1991"),
+    "du48-9apm": ("Jurisdicción Especial para la Paz (JEP)", "JEP ruling (providencia)", ("fecha_providencia",), ("asunto", "tipo_documento", "macro_caso"), "2018"),
+    "evke-icdm": ("Consejo de Estado", "Immediate legality review of an emergency measure", ("fecha",), ("acto_demandado", "autoridad_orden_nacional"), "2020"),
+    "7r8m-evfz": ("Colombian courts (cases against the National Police)", "Judgment in a case against the National Police", ("fecha_fallo_judicial",), ("tipo_de_demanda", "despacho_judicial", "cerrado_por"), "2015"),
+}
+
+
+def co_registers():
+    """Colombian court registers published as open data: Council of State rulings removing members of Congress from office,
+    JEP rulings, immediate legality reviews, judgments against the National Police. Every field kept."""
+    st = Store("co_registers")
+    for ds, (court, kind, dfs, tfs, since) in CO_SETS.items():
+        off, n = 0, 0
+        while left() > 240:
+            try:
+                rows = jget(f"https://www.datos.gov.co/resource/{ds}.json?$limit=5000&$offset={off}", timeout=120)
+            except Stop:
+                break
+            except Exception as e:
+                print("co", ds, str(e)[:120]); break
+            if not rows:
+                break
+            for i, x in enumerate(rows):
+                keys = {re.sub(r"[^a-z0-9]+", "_", k.lower()).strip("_"): v for k, v in x.items()}
+                date = ""
+                for f in dfs:
+                    v = str(keys.get(f) or "")
+                    m = re.search(r"(\d{4})-(\d\d)-(\d\d)", v) or re.search(r"(\d\d)[/-](\d\d)[/-](\d{4})", v)
+                    if m:
+                        date = f"{m.group(1)}-{m.group(2)}-{m.group(3)}" if len(m.group(1)) == 4 else f"{m.group(3)}-{m.group(2)}-{m.group(1)}"; break
+                    if re.fullmatch(r"\d{4}", v):
+                        date = v + "-01-01"; break
+                if date and date < since:
+                    continue
+                rad = next((str(keys[k]) for k in keys if re.search(r"radic|numero_de_proceso|no_", k) and keys[k]), "")
+                parts = [flat(str(keys.get(f) or ""))[:120] for f in tfs if keys.get(f)]
+                rid = "COR" + ds.replace("-", "") + "-" + hashlib.sha1(json.dumps(x, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:12]
+                st.put({"id": rid, "country": "Colombia", "court": court, "kind": kind, "date": date, "case": rad, "title": f"{court}: {kind}" + (f" ({rad})" if rad else "") + (": " + "; ".join(parts) if parts else ""),
+                        "summary": "; ".join(f"{k}: {flat(str(v))[:200]}" for k, v in x.items() if v not in (None, ""))[:1500], "url": f"https://www.datos.gov.co/d/{ds}", "fields": x})
+                n += 1
+            off += len(rows)
+            if len(rows) < 5000:
+                break
+        print("co", ds, n)
     st.close()
 
 
@@ -798,7 +850,7 @@ def us_courts_api():
 
 if __name__ == "__main__":
     sid = sys.argv[1]
-    fn = {"br_stj": br_stj, "co_cc": co_cc, "ar_saij": ar_saij, "br_tcu": br_tcu, "us_courts": us_courts, "jm_supreme": jm_supreme, "pr_tspr": pr_tspr, "sv_corrupcion": sv_corrupcion, "us_doj": us_doj}.get(sid)
+    fn = {"br_stj": br_stj, "co_cc": co_cc, "ar_saij": ar_saij, "br_tcu": br_tcu, "us_courts": us_courts, "jm_supreme": jm_supreme, "pr_tspr": pr_tspr, "sv_corrupcion": sv_corrupcion, "us_doj": us_doj, "co_registers": co_registers}.get(sid)
     try:
         fn() if fn else wp_pdfs(sid)
     except Exception as e:
