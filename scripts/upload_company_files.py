@@ -17,8 +17,8 @@ def assets(tag):
     r = gh("api", f"repos/{REPO}/releases/tags/{tag}", "--jq", ".id")
     if r.returncode != 0:
         return None
-    out = gh("api", "--paginate", f"repos/{REPO}/releases/{r.stdout.strip()}/assets?per_page=100", "--jq", ".[].name")
-    return set(out.stdout.split("\n")) - {""}
+    out = gh("api", "--paginate", f"repos/{REPO}/releases/{r.stdout.strip()}/assets?per_page=100", "--jq", '.[]|.name+"\t"+(.digest // "")')
+    return {l.split("\t")[0]: l.split("\t")[1][7:23] if "\t" in l else "" for l in out.stdout.split("\n") if l}   # name -> first 16 hex of its sha256
 
 
 def main():
@@ -29,14 +29,15 @@ def main():
         old = {}
     prev = {s["zip"]: s.get("sha") for s in (old.get("companies") or {}).get("shards", [])}
     comp = json.load(open(co / "companies.json"))
-    where, count = {}, {}
+    where, count, digest = {}, {}, {}
     for tag in RELS:
         a = assets(tag)
         if a is None:
             count[tag] = None; continue
         count[tag] = len(a)
-        for n in a:
-            where.setdefault(n, tag)
+        for n, d in a.items():
+            if n not in where:
+                where[n] = tag; digest[n] = d
     todo = []
     for s in comp["shards"]:
         z = s["zip"]; stored = z.replace(" ", ".")          # GitHub stores spaces in asset names as dots
@@ -44,8 +45,8 @@ def main():
         if not p.exists():
             continue                                          # a kept file of a group that failed: already published
         if stored in where:
-            if prev.get(z) != s["sha"]:
-                todo.append((p, where[stored]))               # changed: replace it where it is
+            if digest.get(stored) != s["sha"] and (digest.get(stored) or prev.get(z) != s["sha"]):
+                todo.append((p, where[stored]))               # content differs from what is stored: replace it where it is
         else:
             tag = next(t for t in RELS if (count[t] or 0) < CAP)
             if count[tag] is None:
@@ -56,13 +57,14 @@ def main():
 
     def up(job):
         p, tag = job
-        for i in range(5):
+        for i in range(8):                                    # GitHub throttles bursts of uploads: back off up to several minutes
             r = gh("release", "upload", tag, str(p), "--clobber", "-R", REPO)
             if r.returncode == 0:
+                time.sleep(0.5)
                 return None
-            time.sleep(15 * (i + 1))
+            time.sleep(min(30 * (i + 1), 180))
         return f"{p.name} -> {tag}: {r.stderr.strip()[:160]}"
-    with concurrent.futures.ThreadPoolExecutor(4) as ex:
+    with concurrent.futures.ThreadPoolExecutor(3) as ex:
         bad = [b for b in ex.map(up, todo) if b]
     print("uploaded", len(todo) - len(bad), "failed", len(bad), bad[:5], flush=True)
     if bad:
