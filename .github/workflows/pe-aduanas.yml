@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        years: ["2026-2026", "2025-2025", "2024-2024", "2023-2023"]
+        years: ["2026-2026", "2025-2025", "2024-2024", "2023-2023", "2022-2022", "2021-2021", "2020-2020", "2019-2019"]
     concurrency:
       group: pe-aduanas-${{ matrix.years }}
       cancel-in-progress: false
