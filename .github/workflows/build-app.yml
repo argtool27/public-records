@@ -112,6 +112,22 @@ jobs:
           up() { for i in 1 2 3 4 5; do gh release upload app-data-ix "/tmp/app/ix/$1" --clobber && return 0; sleep $((i * 20)); done; return 1; }
           export -f up
           xargs -r -P 6 -I{} bash -c 'up "{}"' < /tmp/ixup.txt
+      - name: Publish the records manifest now (company entries kept as they are; the publish job merges again later)
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
+        run: |
+          # the companies job can run for hours; without this the records app would wait for it before seeing new records
+          curl -sSfL -o /tmp/old_manifest.json https://github.com/argtool27/public-records/releases/download/app-data/manifest.json || echo '{}' > /tmp/old_manifest.json
+          python3 - <<'PY'
+          import json
+          old = json.load(open("/tmp/old_manifest.json"))
+          new = json.load(open("/tmp/app/manifest.json"))
+          new["companies"] = old.get("companies", {})
+          json.dump(new, open("/tmp/early_manifest.json", "w"), ensure_ascii=False)
+          print(len(new.get("months", [])), "months;", new.get("documents"), "documents")
+          PY
+          cp /tmp/early_manifest.json /tmp/manifest.json
+          for i in 1 2 3 4 5; do gh release upload app-data /tmp/manifest.json --clobber -R ${{ github.repository }} && break; sleep $((i * 20)); done
       - uses: actions/upload-artifact@v4
         with:
           name: records-manifest
