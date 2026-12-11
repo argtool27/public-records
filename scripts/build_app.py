@@ -539,13 +539,16 @@ def main():
         e["docs"] += len(b["docs"])
     (out / "always.json").write_text(json.dumps({"docs": [], "passages": o.always["passages"]}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (out / "docs.json").write_text(json.dumps(o.always["docs"], ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    by_src = {}
+    by_src, newest = {}, {}
+    today = dt.date.today().isoformat()
     for b in list(o.months.values()) + [o.always]:
         for d in b["docs"]:
             by_src[d["src"]] = by_src.get(d["src"], 0) + 1
+            if (d.get("date") or "") > newest.get(d["src"], "") and d["date"] <= today:
+                newest[d["src"]] = d["date"]
     dates = [m for m in months]
     man = {"built_at": dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"), "documents": o.n,
-           "by_source": by_src, "always": ["always.json"], "months": sorted(months.values(), key=lambda e: e["month"], reverse=True),
+           "by_source": by_src, "newest_by_source": newest, "always": ["always.json"], "months": sorted(months.values(), key=lambda e: e["month"], reverse=True),
            "oldest": (min(dates) + "-01") if dates else "", "newest": dt.date.today().isoformat(), "errors": errors}
     (out / "manifest.json").write_text(json.dumps(man, indent=1, ensure_ascii=False), encoding="utf-8")
     print(json.dumps({k: v for k, v in man.items() if k != "months"}, indent=1, ensure_ascii=False))
