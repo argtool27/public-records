@@ -10,13 +10,12 @@ def ckan(base, q, n=4):
         rs = r.get("resources", [])
         big = sorted(rs, key=lambda x: -(int(x.get("size") or 0) if str(x.get("size") or "").isdigit() else 0))[:1]
         print("  ", (r.get("title") or "")[:75], "|", r.get("name", "")[:45], "|", len(rs), ",".join(sorted({(x.get("format") or "").upper() for x in rs}))[:20], "|", (big[0].get("url") if big else "")[:120])
+import time
 Q = {
- "https://datos.jus.gob.ar": ["registro nacional de sociedades", "entidades civiles", "inspeccion general de justicia", "declaraciones juradas", "concursos y quiebras", "registro de reincidencia"],
- "https://datos.gob.ar": ["declaraciones juradas patrimoniales", "proveedores del estado", "directores entidades financieras", "sanciones", "padron exportadores importadores", "concesiones mineras", "audiencias"],
- "https://datos.gob.cl": ["sociedades", "directores", "sanciones", "proveedores", "concesiones mineras", "declaraciones de intereses"],
- "https://catalogodatos.gub.uy": ["sociedades", "registro de personas juridicas", "declaraciones juradas", "empresas", "concesiones", "beneficiarios finales", "diario oficial"],
- "https://www.datos.gov.py": ["sociedades", "accionistas", "declaraciones juradas", "proveedores sancionados", "funcionarios", "empresas"],
+ "https://datos.gob.ar": ["proveedores", "sipro", "entidades financieras", "exportadores", "REPSAL", "concesiones", "sancionados", "registro de audiencias", "cnv"],
+ "https://datos.gob.cl": ["sancionatorios", "superintendencia medio ambiente", "exportadores", "lobby", "registro de proveedores", "sernageomin", "accionistas"],
+ "https://catalogodatos.gub.uy": ["proveedores", "exportadores", "zonas francas", "mineria", "ursec", "jutep"],
 }
 for base, qs in Q.items():
     for q in qs:
-        ckan(base, q)
+        ckan(base, q, 5); time.sleep(1)
