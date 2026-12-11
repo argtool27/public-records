@@ -62,6 +62,9 @@ def plan(live_f, out):
     fetch("manifest.json", out / "manifest.full.json")
     new = split(json.loads((out / "manifest.full.json").read_text()))
     live = json.loads(pathlib.Path(live_f).read_text()) if live_f != "none" and os.path.exists(live_f) else {}
+    if PART != "companies" and live.get("documents") and new.get("documents", 0) < 0.8 * live["documents"]:
+        # a build that lost sources (GitHub's API limit, a site down) must not shrink the app: nothing is changed
+        sys.exit(f"refusing to sync: the build has {new.get('documents')} documents, the app {live['documents']}; the next full build will be used")
     if PART == "companies" and live.get("companies"):
         # a register that came out empty in this build (a source or GitHub failing for a moment) keeps its live files
         key = lambda x: (x["country"], x["kind"], x.get("set", ""))  # "set": registers added outside the build (e.g. trade), kept as they are
