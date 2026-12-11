@@ -683,6 +683,61 @@ def brazil_santos(sh, tmp):
     return len(groups)
 
 
+UY_TIPOS = ("BALIZADOR", "BARCAZA", "BUQUE TANQUE", "CABLERO", "CABOTAJE", "CARGA GENERAL", "CIENTIFICO", "CONTENEDORES", "CRUCERO", "DE GUERRA", "DIQUE", "DRAGA", "EMBAR.DEPORTIVA", "FLUVIAL PASAJEROS", "GANGUL", "GRANELERO",
+            "GRÚA FLOTANTE", "LANCHA", "OFFSHORE", "PESCA CONGELADA", "PESQUERO", "PETROLERO", "PONTON", "REEFER", "REMOLCADOR", "RO-RO", "TRAFICO BAHIA")
+
+
+def uy_arribos(text):
+    """Text of an ANP 'Consulta de arribos' listing -> dicts (port, type, agent, call number, voyage, vessel, manifest, arrival, departure)."""
+    out, port = [], ""
+    rx = re.compile(r"^(" + "|".join(re.escape(t) for t in sorted(UY_TIPOS, key=len, reverse=True)) + r") (.*?)(20\d{6}) (\d+?)(\d\d/\d\d/\d{4})? (.+?) (20\d\d) (\d+?)(\d\d/\d\d/\d{4})$")
+    for l in text.splitlines():
+        l = l.strip()
+        m = re.match(r"Puerto de (.+)$", l)
+        if m:
+            port = m.group(1).strip().title()
+            continue
+        m = rx.match(l)
+        if m:
+            out.append({"port": port, "type": m.group(1).capitalize(), "agent": re.sub(r"\s+", " ", m.group(2)).strip(), "call": m.group(3), "voy": m.group(4), "dep": m.group(5) or "", "vessel": m.group(6).strip(), "man": f"{m.group(7)}/{m.group(8)}", "arr": m.group(9)})
+    return out
+
+
+def uruguay_anp_arribos(sh, tmp):
+    """Uruguay: vessel arrivals at the ports run by the port authority (ANP: Montevideo, Nueva Palmira, Fray Bentos,
+    Paysandú, Juan Lacaze, Salto, La Paloma) from its public arrivals query: vessel, type, shipping agent, call and
+    manifest numbers, arrival and departure dates. Searchable by vessel and by shipping agent."""
+    import collections
+    X = "https://www.anp.com.uy/es/inicio/puertos/montevideo/sistemas/consultas-sobre-arribos/consulta-de-arribos"
+    calls = {}
+    for f in sorted((x for x in release_assets("uy_anp_arribos-files") if x["name"].endswith(".txt.gz") and "detalle" not in x["name"]), key=lambda x: x["name"]):
+        try:
+            t = gzip.open(fetch(f["url"], tmp / "uy_anp.txt.gz"), "rt", encoding="utf-8").read()
+        except Exception:
+            continue
+        for d in uy_arribos(t):
+            calls[(d["call"], d["voy"], d["vessel"])] = d
+    if not calls:
+        return 0
+    iso = lambda d: "-".join(reversed(d.split("/"))) if d else ""
+    slug = lambda v: re.sub(r"[^A-Z0-9]", "", __import__("unicodedata").normalize("NFKD", v).encode("ascii", "ignore").decode().upper())[:28]
+    line = lambda d: "; ".join(x for x in (d["vessel"], d["type"], "port " + d["port"], "agent " + d["agent"] if d["agent"] else "", "arrival " + d["arr"], ("departure " + d["dep"]) if d["dep"] else "", "call " + d["call"] + "/" + d["voy"], "manifest " + d["man"]) if x)
+    groups = collections.defaultdict(list)
+    for d in calls.values():
+        groups[("V", d["vessel"])].append(d)
+        if len(d["agent"]) >= 3:
+            groups[("A", d["agent"])].append(d)
+    for (kind, v), ds in groups.items():
+        ds.sort(key=lambda d: iso(d["arr"]), reverse=True)
+        ports = collections.Counter(d["port"] for d in ds)
+        rid = "UYANP" + kind + slug(v)
+        sh.company("Uruguay", {"id": rid, "n": v, "e": "Vessel calling at Uruguayan ports (ANP)" if kind == "V" else "Shipping agent at Uruguayan ports (ANP)",
+                               "s": f"{len(ds)} port call{'s' if len(ds) != 1 else ''} between {iso(ds[-1]['arr'])} and {iso(ds[0]['arr'])}: " + ", ".join(f"{p} {n}" for p, n in ports.most_common(5)) + (f"; {ds[0]['type'].lower()}" if kind == "V" else ""),
+                               "k": ", ".join(t for t, _ in collections.Counter(d["type"] for d in ds).most_common(5)) if kind == "A" else "", "a": ", ".join(p for p, _ in ports.most_common(3)), "x": X, "src": "Uruguay port arrivals (ANP consulta de arribos)"})
+        sh.detail("Uruguay", rid, {"kv": [[iso(d["arr"]) + " " + d["port"], line(d)] for d in ds[:200]]})
+    return len(groups)
+
+
 def brazil_aneel(sh, tmp):
     """Brazil: the power regulator's open data (ANEEL): every sector agent (generation, transmission, distribution,
     trading) with CNPJ; every power plant with type, fuel, capacity, phase and its owners with their percentages; and the
@@ -2308,7 +2363,7 @@ def main():
                                     ("argentina_rns", "Argentina", False), ("argentina_ddjj", "Argentina", False), ("argentina_bcra", "Argentina", False), ("argentina_cnv", "Argentina", False), ("argentina_afip", "Argentina", False), ("chile", "Chile", False), ("chile_sma", "Chile", False), ("chile_contracts", "Chile", False), ("brazil_contracts", "Brazil", False), ("chile_probidad", "Chile", False),
                                     ("chile_cmf", "Chile", True), ("brazil", "Brazil", True), ("brazil_cvm", "Brazil", True), ("brazil_tse", "Brazil", False), ("brazil_aneel", "Brazil", False), ("brazil_paranagua", "Brazil", False), ("brazil_santos", "Brazil", False), ("brazil_cvm_extra", "Brazil", False),
                                     ("colombia", "Colombia", False), ("paraguay", "Paraguay", False), ("paraguay_sanciones", "Paraguay", False), ("mexico", "Mexico", False),
-                                    ("mexico_denue", "Mexico", False), ("ecuador", "Ecuador", False), ("uruguay", "Uruguay", False),
+                                    ("mexico_denue", "Mexico", False), ("ecuador", "Ecuador", False), ("uruguay", "Uruguay", False), ("uruguay_anp_arribos", "Uruguay", False),
                                     ("dominican_republic", "Dominican Republic", False)):
             if country not in only and name in g:
                 g[name] = (lambda *a, _p=pair, **k: (0, 0) if _p else 0)
@@ -2365,6 +2420,10 @@ def main():
         counts["Brazil vessel calls and shipping agencies at the Port of Santos (port authority)"] = brazil_santos(sh, tmp)
     except Exception as e:
         errors.append(f"brazil_santos: {e!r}"[:300])
+    try:
+        counts["Uruguay port arrivals: vessels and shipping agents (ANP)"] = uruguay_anp_arribos(sh, tmp)
+    except Exception as e:
+        errors.append(f"uruguay_anp_arribos: {e!r}"[:300])
     try:
         counts["Brazil power sector: agents, plants with owners, ownership chains (ANEEL)"] = brazil_aneel(sh, tmp)
     except Exception as e:
