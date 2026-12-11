@@ -30,18 +30,22 @@ def run(page, d0, d1, detail):
     for name, d, hm in (("vVIAETA", d0, "0000"), ("vVIAETAFIN", d1, "2359")):
         el = page.locator(f"[name={name}]")
         el.click()
-        el.press("Control+a")
-        el.type(d.strftime("%d%m%Y") + hm, delay=40)
+        el.press("Home")
+        page.keyboard.type(d.strftime("%d%m%Y") + hm, delay=60)
+        page.keyboard.press("Tab")
     box = page.locator("[name=vDETALLEDEARRIBOS]")
     if box.is_checked() != detail:
         box.click()
     time.sleep(1)
-    with page.expect_popup(timeout=60000) as pop:
-        page.locator("[name=BTNCONFIRMAR]").click()
-    rep = pop.value.url
-    pop.value.close()
-    if not rep or rep == "about:blank":
-        rep = URL.rsplit("/", 1)[0] + "/com.anp.sgp.consultas.ararribosprevistos"
+    page.evaluate("window.open = function () { return null }")  # the listing is fetched below instead of in a pop-up
+    page.locator("[name=BTNCONFIRMAR]").click()
+    time.sleep(6)
+    msg = re.sub(r"\s+", " ", page.inner_text("body"))[:90]
+    vals = [page.locator(f"[name={n}]").input_value() for n in ("vVIAETA", "vVIAETAFIN")]
+    print("uy_anp form", vals, "|", msg)
+    if "exito" not in msg.lower():
+        return b""
+    rep = URL.rsplit("/", 1)[0] + "/com.anp.sgp.consultas.ararribosprevistos"
     r = page.context.request.get(rep, timeout=600000)
     return r.body() if r.ok else b""
 
