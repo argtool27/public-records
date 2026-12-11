@@ -9,8 +9,10 @@ jobs:
   dump:
     runs-on: ubuntu-latest
     steps:
-      - run: |
-          for u in ${{ inputs.urls }}; do
+      - env:
+          URLS: ${{ inputs.urls }}
+        run: |
+          for u in $URLS; do
             echo "=== $u"
             if [ "${{ inputs.raw }}" != "0" ]; then curl -sSL --max-time 90 -A "Mozilla/5.0 (public-records archive; github.com/argtool27/public-records)" "$u" | head -c ${{ inputs.raw }} | fold -w 3000; echo; continue; fi
             curl -sSL --max-time 90 -A "Mozilla/5.0 (public-records archive; github.com/argtool27/public-records)" -c /tmp/c.txt -b /tmp/c.txt "$u" | tr '>' '>\n' | grep -iE '${{ inputs.grep }}' | cut -c1-400 | head -300 || echo failed
