@@ -145,3 +145,9 @@ Overlooked registers still to collect, in order:
    each regulator's own site (Supercias, SRI, ARCOM, MEM Ecuador; Guatecompras; SUGEF/SUGEVAL; ONCAE) case by case.
 6. Peru: SMV filings (directors, shareholders), INGEMMET concessions, OSINERGMIN registers, visitor logs (datosabiertos.gob.pe did
    not resolve from GitHub: retry, or use gob.pe/datosabiertos).
+7. (added 05:24/05:26) Customs and trade, remaining countries. Verify declaration-level data for Ecuador (SENAE: check
+   whether the importer RUC/name is published), Mexico (importer/exporter registers), Dominican Republic (DGA), Costa Rica,
+   Panama, Guatemala, Bolivia, Honduras, El Salvador, Nicaragua, Belize, Argentina. Load what exists. For the rest (and for
+   Venezuela, Guyana, Suriname, where none is known) build a "mirror trade" view: every counterparty located in those countries
+   that is named in the Peru, Colombia, Uruguay and Brazil customs records held, plus exporter directories, port vessel-call lists
+   and Guyana's published crude lift records.
