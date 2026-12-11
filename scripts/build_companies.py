@@ -377,7 +377,7 @@ PY_DNCP = "https://www.contrataciones.gov.py/buscador/proveedores.html"
 def paraguay_dncp(tmp):
     """Paraguay: suppliers in DNCP procurement data (OCDS, via the Open Contracting Partnership registry): legal type, address,
     sectors, the contact names each supplier gave (for companies usually owners, directors or representatives) and awards.
-    Emails and phone numbers are not kept."""
+    Emails and phone numbers are kept as the register publishes them."""
     sup = {}
     for a in sorted((x for x in release_assets("py_ocds-files") if x["name"].endswith(".jsonl.gz")), key=lambda x: x["name"]):
         try:
@@ -415,6 +415,11 @@ def paraguay_dncp(tmp):
                     if loc:
                         e["loc"] = loc
                         e["addr"] = ", ".join(x for x in [(ad.get("streetAddress") or "").strip(), loc] if x)
+                    cp = pt.get("contactPoint") or {}
+                    for fld, key in (("email", "mail"), ("telephone", "tel")):
+                        val = (cp.get(fld) or "").strip()
+                        if val and len(e.setdefault(key, set())) < 6:
+                            e[key].add(val)
                     cn = ((pt.get("contactPoint") or {}).get("name") or "").strip()
                     if cn and len(e["contacts"]) < 40:
                         for nm in re.split(r"\s*-\s+|\s+-\s*|\s*,\s+|;|/|\s+[yY]\s+(?=[A-ZÁÉÍÓÚÑ]{2,}\s)", cn):
@@ -446,6 +451,10 @@ def _py_hint(e):
         bits.append(f"Took part in {len(e['tenders'])} DNCP procurement processes (2025–26)")
     if e["cats"]:
         bits.append("Sectors: " + "; ".join(sorted(e["cats"])))
+    if e.get("tel"):
+        bits.append("Phone (DNCP register): " + "; ".join(sorted(e["tel"])))
+    if e.get("mail"):
+        bits.append("Email (DNCP register): " + "; ".join(sorted(e["mail"])))
     return " · ".join(bits)
 
 
@@ -703,7 +712,7 @@ MX_FORMS = re.compile(r"\b(S\.?\s?A\.?\s?P\.?\s?I\.?|S\.?\s?A\.?\s?B\.?|S\.?\s?A
 def mexico_denue(sh, tmp):
     """Mexico: INEGI's DENUE directory of economic units, grouped into one record per legal name (razon social) that has a
     company legal form (S.A., S. de R.L., S.C., A.C., cooperative...). Each record lists its trade names, activity, size,
-    states and up to 10 establishments. Phone numbers and emails are left out. DENUE gives no RFC, owners or directors."""
+    states and up to 10 establishments. Phone numbers, emails and websites are kept as published. DENUE gives no RFC, owners or directors."""
     import zipfile, io
     states = {}
     for a in release_assets("mx_denue-files"):
@@ -737,6 +746,10 @@ def mexico_denue(sh, tmp):
               if e is None:
                   e = cos[key] = {"n": rs, "est": [], "names": {}, "acts": {}, "states": {}, "size": {}, "since": "", "cnt": 0}
               e["cnt"] += 1
+              for fld in ("telefono", "correoelec", "www"):
+                  val = (r.get(fld) or "").strip()
+                  if val and len(e.setdefault("ct_" + fld, set())) < 5:
+                      e["ct_" + fld].add(val.lower() if fld != "telefono" else val)
               nm = r.get("nom_estab", "")
               if nm and nm.upper() != rs.upper():
                   e["names"][nm] = e["names"].get(nm, 0) + 1
@@ -761,6 +774,7 @@ def mexico_denue(sh, tmp):
         acts, states = top(e["acts"], 3), top(e["states"], 6)
         sh.company("Mexico", {"id": rid, "n": e["n"], "t": "", "s": f"{e['cnt']} establishment{'s' if e['cnt'] != 1 else ''} in DENUE",
                               "k": (acts[0] if acts else "")[:120], "a": ", ".join(states)[:160],
+                              "h": " · ".join(f"{lab}: " + "; ".join(sorted(e[k])) for lab, k in (("Phone", "ct_telefono"), ("Email", "ct_correoelec"), ("Website", "ct_www")) if e.get(k))[:300],
                               "x": "https://www.inegi.org.mx/app/mapa/denue/", "src": "INEGI DENUE directory of economic units"})
         kv = [["Trade names", "; ".join(top(e["names"], 8))[:400]], ["Activities", "; ".join(acts)[:400]],
               ["Staff size (largest establishment band)", ", ".join(top(e["size"], 3))], ["States", ", ".join(states)],
