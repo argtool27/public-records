@@ -30,7 +30,13 @@ SETS = {
         "bs_scb_fcsp": "https://scb.gov.bs/supervision/financial-and-corporate-services-providers/financial-and-corporate-services/",
         "bb_fsc_entities": "https://www.fsc.gov.bb/regulated-entities",
         "jm_fsc_entities": "https://www.fscjamaica.org/regulated-entities-individuals/",
-        "ky_cima_search": "https://www.cima.ky/search-entities-cima",
+        "jm_fsc_insurance_companies": "https://www.fscjamaica.org/entity/insurance-companies/",
+        "jm_fsc_insurance_intermediaries": "https://www.fscjamaica.org/entity/insurance-intermediaries/",
+        "jm_fsc_investment_managers": "https://www.fscjamaica.org/entity/licensed-investment-managers/",
+        "jm_fsc_pension_administrators": "https://www.fscjamaica.org/entity/licensed-pension-administrators/",
+        "jm_fsc_retirement_schemes": "https://www.fscjamaica.org/entity/registered-retirement-schemes/",
+        "jm_fsc_company_dealers": "https://www.fscjamaica.org/entity/company-dealers-and-investment-advisors/",
+        "jm_fsc_individual_dealers": "https://www.fscjamaica.org/entity/individual-dealers-and-investment-advisors/",
     }),
     "ca_regs": ("Central America: financial regulators' registers of supervised institutions and sanctions (SUGEF, CNBS, SIBOIF)", {
         "cr_sugef_entidades": "https://www.sugef.fi.cr/entidades_supervisadas/lista_entidades_supervisadas_por_SUGEF.aspx",
@@ -79,7 +85,10 @@ SETS = {
 # pages whose current list is a PDF linked from the first table: the newest link matching the pattern is fetched and its text kept
 PDF_LATEST = {"cr_sugef_entidades": r"entidades_fiscalizadas/actual/\d{4}_\d{2}\.pdf$", "hn_cnbs_remesadoras": r"RegistroRemesadoras", "hn_cnbs_actuarios": r"GPUF-REGISTRO-ACTUARIOS",
               "hn_cnbs_ajustadores": r"AUXILIARES-SEGUROS-INSCRITOS", "hn_cnbs_auditores": r"RAE_Inscritos_[AB]"}
-PDF_ALL = {"hn_cnbs_auditores"}   # every matching link, not only the newest
+PDF_LATEST.update({"bs_cbb_bank_trust": r"\.pdf", "bs_cbb_credit_unions": r"\.pdf", "bs_cbb_money_transmission": r"\.pdf", "bs_cbb_mt_providers": r"\.pdf", "bs_cbb_payment_providers": r"\.pdf",
+                   "bb_fsc_entities": r"viewPDF/documents/", "jm_fsc_entities": r"List-of-(CSPs|TSPs|TCSPs)"})
+PDF_ALL = {"hn_cnbs_auditores", "bb_fsc_entities", "jm_fsc_entities"}   # every matching link, not only the newest
+PDF_FIRST = {"bs_cbb_bank_trust", "bs_cbb_credit_unions", "bs_cbb_money_transmission", "bs_cbb_mt_providers", "bs_cbb_payment_providers"}   # the first listed document (newest)
 
 
 def pdf_text(raw):
@@ -171,8 +180,9 @@ def main(sid):
             n += 1
             if pid in PDF_LATEST:
                 import urllib.parse
-                cands = sorted({c["l"] for t in p.tables for r in t for c in r if c.get("l") and re.search(PDF_LATEST[pid], c["l"])} | {l["l"] for l in p.links if re.search(PDF_LATEST[pid], l["l"])})
-                for i, c in enumerate(cands if pid in PDF_ALL else cands[-1:]):
+                ordered = [c["l"] for t in p.tables for r in t for c in r if c.get("l") and re.search(PDF_LATEST[pid], c["l"])] + [l["l"] for l in p.links if re.search(PDF_LATEST[pid], l["l"])]
+                cands = ordered[:1] if pid in PDF_FIRST else (sorted(set(ordered)) if pid in PDF_ALL else sorted(set(ordered))[-1:])
+                for i, c in enumerate(cands):
                     u = urllib.parse.urljoin(url, c)
                     try:
                         pages = pdf_text(get(u, pause=3, timeout=300))
