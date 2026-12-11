@@ -87,7 +87,7 @@ def year(f, y, sample=None):
                 a = agg[k] = {"name": name, "regime": reg, "doc_type": tdoc, "doc": doc, "duas": set(), "items": 0, "value": 0.0, "kg": 0.0,
                               "ncm": collections.Counter(), "country": collections.Counter(), "office": collections.Counter(), "months": set(), "sub": collections.Counter(), "energy": {}}
             if ncm[:2] == "27":   # fuels and energy: kept month by month, by product heading and country
-                en = a["energy"].setdefault((month, ncm[:4], ctry), [0.0, 0.0]); en[0] += v; en[1] += kg
+                en = a["energy"].setdefault((month, ncm[:6], ctry), [0.0, 0.0]); en[0] += v; en[1] += kg
             a["duas"].add(key); a["items"] += 1; a["value"] += v; a["kg"] += kg
             a["ncm"][ncm] += v; a["country"][ctry] += v; a["office"][office] += 1; a["months"].add(month); a["sub"][sub] += 1
     p = pathlib.Path(f"/tmp/{SID}_{y}.jsonl.gz")
@@ -111,14 +111,14 @@ def main():
     years = sorted((int(n) for n in f.nlst() if n.isdigit()), reverse=True)
     this = dt.date.today().year
     for y in years:
-        if not lo <= y <= hi or (f"{SID}3_{y}.jsonl.gz" in have and y != this):
+        if not lo <= y <= hi or (f"{SID}4_{y}.jsonl.gz" in have and y != this):
             continue
         p, n = year(f, y)
         if p is None:
             break
         if TEST:
             print(n, gzip.open(p, "rt", encoding="utf-8").read()[:3000]); return
-        p2 = p.with_name(f"{SID}3_{y}.jsonl.gz"); p.rename(p2)
+        p2 = p.with_name(f"{SID}4_{y}.jsonl.gz"); p.rename(p2)
         store_release(f"{SID}-files", TITLE, p2)
         subprocess.run(["gh", "release", "upload", f"{SID}-files", str(p2), "--clobber"], capture_output=True)
         print(y, n)

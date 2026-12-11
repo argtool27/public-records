@@ -4,6 +4,7 @@ titles listed on its page. Same file format as the company apps (see build_compa
 
 ID numbers of individuals (CPF, DNI, RUT...) are never kept; company tax IDs are."""
 import csv, hashlib, json, os, pathlib, re, sys
+from collections import Counter as collections_Counter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_companies as bc  # noqa: E402
@@ -344,6 +345,29 @@ EN = {"2701": "Coal", "2704": "Coke", "2709": "Crude oil", "2710": "Refined petr
       "2713": "Petroleum coke and bitumen", "2714": "Natural bitumen and asphalt", "2715": "Bituminous mixtures", "2716": "Electricity", "2707": "Coal-tar oils (benzene, toluene)", "2703": "Peat", "2702": "Lignite"}
 
 
+ET = {"crude": "Crude oil", "gasoline": "Gasoline and light oils", "diesel": "Diesel, fuel oil, jet fuel and lubricants", "lng": "LNG (liquefied natural gas)", "lpg": "LPG (propane, butane)", "gas": "Natural gas (pipeline)",
+      "power": "Electricity", "coal": "Coal and coke", "other": "Bitumen, petroleum coke and other"}
+
+
+def energy_type(h):
+    """The kind of energy product for a tariff code of chapter 27 (4 or 6 digits)."""
+    h = (h + "00")[:6]
+    if h[:4] == "2709": return "crude"
+    if h[:4] == "2710": return "gasoline" if h[4:6] == "12" else "diesel"
+    if h[:4] == "2711": return "lng" if h[4:6] == "11" else ("gas" if h[4:6] == "21" else ("lpg" if h[4] == "1" else "gas"))
+    if h[:4] == "2716": return "power"
+    if h[:4] in ("2701", "2702", "2703", "2704"): return "coal"
+    return "other"
+
+
+def energy_fields(rec, codes):
+    """Marks a record that trades energy products: 'et' lists the kinds, and the summary line says so."""
+    kinds = list(dict.fromkeys(energy_type(c) for c in codes))
+    if kinds:
+        rec["et"] = ",".join(kinds)
+        rec["k"] = ("ENERGY: " + ", ".join(ET[k] for k in kinds) + ". " + rec.get("k", ""))[:220]
+
+
 def uruguay_customs(sh, folder):
     """Uruguay: importers and exporters in the customs declarations (DUA) that the Dirección Nacional de Aduanas publishes
     daily under Ley 19.438 art. 43. One record per trader, with a row per year and flow. Document numbers are kept as customs publishes them."""
@@ -355,7 +379,10 @@ def uruguay_customs(sh, folder):
         cname = lambda c: c
     flow = {"I": "Imports", "E": "Exports", "T": "Transit"}
     ents = {}
-    for f in sorted(glob.glob(os.path.join(folder, "uy_dua3_*.jsonl.gz"))):
+    best = {}
+    for f in sorted(glob.glob(os.path.join(folder, "uy_dua[34]_*.jsonl.gz"))):   # the newest version of each year
+        best[f[-13:-9]] = f
+    for f in sorted(best.values()):
         for line in gzip.open(f, "rt", encoding="utf-8"):
             r = json.loads(line)
             name = r["name"].strip()
@@ -372,16 +399,18 @@ def uruguay_customs(sh, folder):
                 e.setdefault("ch", {})[k2[:2]] = e.setdefault("ch", {}).get(k2[:2], 0) + v2
             prods = "; ".join(f"{HS.get(k[:2], k[:2])} ({k}) {v:,}" for k, v in r["ncm"][:5])
             for m, h, c, v2, kg in r.get("energy", []):
-                e.setdefault("en", []).append([f"{r['year']}-{m}", fl, f"{EN.get(h, 'Other fuel product')} ({h})", cname(c), f"{kg:,}", f"{v2:,}"])
+                e.setdefault("en", []).append([f"{r['year']}-{m}", fl, f"{ET[energy_type(h)]} ({h})", cname(c), f"{kg:,}", f"{v2:,}"]); e.setdefault("ecodes", collections_Counter())[h] += v2
             e["rows"].append([str(r["year"]), fl, f"{r['declarations']:,}", f"{r['value']:,}", f"{r['kg']:,}", prods, "; ".join(f"{cname(k)} {v:,}" for k, v in r["countries"][:5])])
     for k, e in ents.items():
         rid = "UYCU" + hashlib.sha1(k.encode()).hexdigest()[:12]
         rows = sorted(e["rows"], key=lambda x: (x[0], x[1]), reverse=True)
         yrs = sorted({x[0] for x in rows})
-        sh.company("Uruguay", {"id": rid, "n": e["n"], "t": ("RUT " + e["t"]) if e["t"] else (e.get("doc") or ""), "e": "Company or organisation" if bc.CO_WORDS.search(e["n"]) or re.search(r"\b(S\.?A\.?S?|S\.?R\.?L\.?|LTDA)\.?$", e["n"], re.I) else "",
+        rec = {"id": rid, "n": e["n"], "t": ("RUT " + e["t"]) if e["t"] else (e.get("doc") or ""), "e": "Company or organisation" if bc.CO_WORDS.search(e["n"]) or re.search(r"\b(S\.?A\.?S?|S\.?R\.?L\.?|LTDA)\.?$", e["n"], re.I) else "",
                                "s": "; ".join(f"{fl} USD {v:,}" for fl, v in sorted(e["tot"].items(), key=lambda x: -x[1])) + f" ({yrs[0]}–{yrs[-1]})" if yrs else "",
                                "k": ("Latest year: " + rows[0][5])[:160] if rows else "", "x": "https://www.aduanas.gub.uy/", "src": "Uruguay customs declarations (DNA, DUA diarios)",
-                               "g": ",".join(c for c, _ in sorted(e.get("ch", {}).items(), key=lambda x: -x[1])[:8] if c in HS), "v": sum(e["tot"].values()), "yv": ",".join(f"{y}:{v}" for y, v in sorted(e.get("yv", {}).items(), reverse=True))})
+                               "g": ",".join(c for c, _ in sorted(e.get("ch", {}).items(), key=lambda x: -x[1])[:8] if c in HS), "v": sum(e["tot"].values()), "yv": ",".join(f"{y}:{v}" for y, v in sorted(e.get("yv", {}).items(), reverse=True))}
+        energy_fields(rec, [c for c, _ in e["ecodes"].most_common()] if e.get("ecodes") else [])
+        sh.company("Uruguay", rec)
         sh.detail("Uruguay", rid, {"kv": [[fl + " (customs value, USD)", f"{v:,}"] for fl, v in sorted(e["tot"].items(), key=lambda x: -x[1])] + [["Years with declarations", f"{yrs[0]}–{yrs[-1]} ({len(yrs)})"]], "cu": rows[:80], **({"en": sorted(e["en"], reverse=True)[:400]} if e.get("en") else {})})
     return len(ents)
 
@@ -514,18 +543,20 @@ def peru_customs(sh, folder):
             for k, v in r["partners"]:
                 e["par"][(fl, k)] += v
             for m, h, c, v2, kg in r.get("energy", []):
-                e["en"].append([f"{m[:4]}-{m[4:6]}", fl, f"{EN.get(h, 'Other fuel product')} ({h})", cn(c), f"{kg:,}", f"{v2:,}"])
+                e["en"].append([f"{m[:4]}-{m[4:6]}", fl, f"{ET[energy_type(h)]} ({h})", cn(c), f"{kg:,}", f"{v2:,}"]); e.setdefault("ecodes", collections_Counter())[h] += v2
     wk = lambda w: f"20{w[6:8]}-{w[4:6]}-{w[2:4]}"
     for k, e in ents.items():
         rid = "PECU" + hashlib.sha1(k.encode()).hexdigest()[:12]
         ws = sorted(wk(w) for w in e["weeks"])
         doc = ("RUC " + e["doc"]) if str(e["dt"]) == "4" and e["doc"] else ((f"document type {e['dt']}: {e['doc']}") if e["doc"] else "")
         prods = sorted(e["ncm"].items(), key=lambda x: -x[1][0])
-        sh.company("Peru", {"id": rid, "n": e["n"], "t": doc, "e": "Company or organisation" if e["doc"].startswith("20") else "",
+        rec = {"id": rid, "n": e["n"], "t": doc, "e": "Company or organisation" if e["doc"].startswith("20") else "",
                             "s": "; ".join(f"{fl} USD {v:,} FOB" for fl, v in sorted(e["tot"].items(), key=lambda x: -x[1])) + f" (weeks to {ws[0]}–{ws[-1]})",
                             "k": ("Main: " + "; ".join(f"{d or HS.get(c[:2], c)} ({c})" for (fl, c), (v, d) in prods[:3]))[:180], "x": "http://www.aduanet.gob.pe/aduanas/informae/presentacion_bases_web.htm",
                             "o": "; ".join(f"{nm} ({'supplier' if fl == 'Imports' else 'consignee'})" for (fl, nm), v in e["par"].most_common(12))[:900],
-                            "src": "Peru customs declarations (SUNAT weekly databases)", "g": ",".join(c for c, _ in e["ch"].most_common(8) if c in HS), "v": sum(e["tot"].values())})
+                            "src": "Peru customs declarations (SUNAT weekly databases)", "g": ",".join(c for c, _ in e["ch"].most_common(8) if c in HS), "v": sum(e["tot"].values())}
+        energy_fields(rec, [c for c, _ in e["ecodes"].most_common()] if e.get("ecodes") else [])
+        sh.company("Peru", rec)
         d = {"kv": [[f"{fl} (FOB, USD)", f"{v:,}"] for fl, v in e["tot"].items()] + [[f"{fl}: declarations", f"{v:,}"] for fl, v in e["decl"].items()] + [[f"{fl}: net weight (kg)", f"{v:,}"] for fl, v in e["kg"].items()]
                    + [["Weeks covered", f"{len(ws)} weekly files, {ws[0]} to {ws[-1]}"]],
              "pp": [[fl, c, d2 or "", HS.get(c[:2], ""), f"{v:,}"] for (fl, c), (v, d2) in prods[:60]],

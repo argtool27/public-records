@@ -68,7 +68,7 @@ def week(tag, files):
         for nm, sv in sup.pop(key, {}).items():
             a["sup"][nm] += sv
         if ncm[:2] == "27":
-            e = a["energy"].setdefault((r["FECH_INGSI"][:6], ncm[:4], r["PAIS_ORIGE"]), [0.0, 0.0]); e[0] += v; e[1] += kg
+            e = a["energy"].setdefault((r["FECH_INGSI"][:6], ncm[:6], r["PAIS_ORIGE"]), [0.0, 0.0]); e[0] += v; e[1] += kg
     for r in dbf(files.get("x", b"")) if "x" in files else []:
         name = r.get("DNOMPRO") or r["DNOMBRE"].strip('"')
         if not name:
@@ -79,7 +79,7 @@ def week(tag, files):
         if r.get("DNOMCON"):
             a["sup"][r["DNOMCON"]] += v
         if ncm[:2] == "27":
-            e = a["energy"].setdefault((r["FNUM"][:6], ncm[:4], r["CPAIDES"]), [0.0, 0.0]); e[0] += v; e[1] += kg
+            e = a["energy"].setdefault((r["FNUM"][:6], ncm[:6], r["CPAIDES"]), [0.0, 0.0]); e[0] += v; e[1] += kg
     p = pathlib.Path(f"/tmp/{SID}_{tag}.jsonl.gz")
     with gzip.open(p, "wt", encoding="utf-8") as fh:
         for a in agg.values():
@@ -99,7 +99,7 @@ def main():
         if m:
             weeks[m.group(2)][m.group(1).lower()] = u.replace("\\", "/")
     for tag, us in sorted(weeks.items(), key=lambda kv: kv[0][4:] + kv[0][2:4] + kv[0][:2], reverse=True):
-        if man["weeks"].get(tag, {}).get("done") or time.time() > DEADLINE:
+        if man["weeks"].get(tag, {}).get("v") == 2 or time.time() > DEADLINE:
             continue
         files = {}
         for k, u in us.items():
@@ -114,7 +114,7 @@ def main():
         p, n = week(tag, files)
         store_release(f"{SID}-files", TITLE, p)
         subprocess.run(["gh", "release", "upload", f"{SID}-files", str(p), "--clobber"], capture_output=True)
-        man["weeks"][tag] = {"done": True, "traders": n, "asset": p.name, "updated": now()}
+        man["weeks"][tag] = {"done": True, "v": 2, "traders": n, "asset": p.name, "updated": now()}
         save(f"{SID}/manifest.json", man); print(tag, n)
     man["last_run"] = now(); save(f"{SID}/manifest.json", man)
 
