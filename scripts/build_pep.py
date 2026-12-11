@@ -42,7 +42,7 @@ def main():
             people[(r[0].strip(), r[1].strip())].append(r)
     keys = {" ".join(norm(n)) for (_, n) in people if len(norm(n)) >= 3}
     matches = icij(pathlib.Path(sys.argv[3]), keys) if len(sys.argv) > 3 else {}
-    sh = bc.Shards(); flags = 0
+    sh = bc.Shards(); sh2 = bc.Shards(); flags = 0
     for (cpf, name), rs in people.items():
         for r in rs:
             dates = "; ".join(x for x in (("from " + r[6]) if r[6][:1].isdigit() else "", ("to " + r[7]) if r[7][:1].isdigit() else "", ("exposure period ends " + r[8]) if r[8][:1].isdigit() else "") if x)
@@ -53,11 +53,18 @@ def main():
                 continue
             seen.add((m["entity"], m["role"]))
             sh.person(C, {"n": name.title(), "r": f"FLAG, same full name in offshore leaks: {m['role']} {m['entity']} ({m['jur']}; {m['source']}; officer linked to Brazil). A name match to verify, not proof", "co": m["entity"], "x": X}); flags += 1
+            office = "; ".join(dict.fromkeys(f"{r[3].strip().capitalize()}, {r[5].strip()}" for r in rs))[:300]
+            sh2.person(C, {"n": name.title(), "r": f"FLAG: politically exposed person ({office}; CPF {cpf}) with the same full name as an offshore officer linked to Brazil: {m['role']} {m['entity']} ({m['jur']}; {m['source']}). A name match to verify, not proof", "co": m["entity"], "x": X + "#offshore-flags"})
     bc.DT_META.clear()
     shards = bc.write(sh, out)
     for x in shards:
         (out / "z" / x["zip"]).rename(out / "z" / ("pp_" + x["zip"])); x["zip"], x["set"] = "pp_" + x["zip"], "pep"
     (out / "pep.json").write_text(json.dumps({"counts": {"Brazil politically exposed persons (CGU)": len(people)}, "shards": shards}, ensure_ascii=False))
+    bc.DT_META.clear()
+    shards2 = bc.write(sh2, out / "flags")
+    for x in shards2:
+        (out / "flags" / "z" / x["zip"]).rename(out / "z" / ("pf_" + x["zip"])); x["zip"], x["set"] = "pf_" + x["zip"], "pepflag"
+    (out / "pepflag.json").write_text(json.dumps({"counts": {"Brazil politically exposed persons whose name is in the offshore leaks": flags}, "shards": shards2}, ensure_ascii=False))
     print(json.dumps({"people": len(people), "rows": len(rows), "flags": flags, "flagged_names": len(matches), "shards": len(shards), "mb": round(sum(s["bytes"] for s in shards) / 1e6, 1)}))
 
 
