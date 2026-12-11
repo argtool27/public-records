@@ -61,7 +61,7 @@ class Out:
             if not always:
                 return
         self.n += 1
-        prefix = {"cl_lobby": "CL", "br_agendas": "BA", "br_camara": "BC", "co_secop": "CO", "mx_dof": "MX", "gy_petro": "GY", "ve_armando": "VA", "gt_cicig": "GT", "br_lavajato": "LJ", "br_cgu_pj": "PJ"}.get(key, key[:2].upper())
+        prefix = {"cl_lobby": "CL", "br_agendas": "BA", "br_camara": "BC", "co_secop": "CO", "mx_dof": "MX", "gy_petro": "GY", "ve_armando": "VA", "gt_cicig": "GT", "br_lavajato": "LJ", "br_cgu_pj": "PJ", "br_americanas": "AM", "br_master": "BM"}.get(key, key[:2].upper())
         h = hashlib.sha1("|".join([key, doc.get("date", ""), doc.get("title", ""), doc.get("url", ""), (text or "")[:300]]).encode("utf-8")).hexdigest()
         doc["id"] = f"{prefix}{int(h[:12], 16) % 10**11}"  # stable across builds, so citations and files never get mixed up
         while doc["id"] in self.ids:
@@ -309,6 +309,23 @@ def br_lavajato(o, tmp):
                                 "lead": f"Opened {d0} at {r.get('Entidade', '').strip()}; phase: {ph}. Subjects: {'; '.join(e['subj'])[:300]}."}, text, always=True)
 
 
+def br_cases(o, tmp):
+    """Brazil: official documents on the Americanas accounting fraud and the Banco Master liquidation (central bank acts,
+    Chamber of Deputies requests, reports and committee meetings, CVM notices and decisions), each with its text."""
+    a = latest("br_cases-files", "br_cases_documents")
+    if not a:
+        return
+    import gzip
+    p = fetch(a["url"], tmp / "br_cases.jsonl.gz")
+    for line in gzip.open(p, "rt", encoding="utf-8"):
+        r = json.loads(line)
+        key = "br_americanas" if r["case"] == "Americanas" else "br_master"
+        src = "Brazil: Americanas case (CVM, Congress inquiry)" if key == "br_americanas" else "Brazil: Banco Master case (central bank, Congress, CVM)"
+        text = r.get("text") or r["title"]
+        lead = lead_from(text, r["title"]) or r["title"]
+        o.add(key, {"src": src, "org": r["source"], "kind": r.get("kind") or "Document", "date": r.get("date") or "", "title": r["title"][:300], "url": r["url"], "archive": r.get("file") or "", "lead": lead}, text[:600000], always=True)
+
+
 def co_secop(o, tmp):
     man = DATA / "co_secop2_contracts" / "manifest.json"
     if not man.exists():
@@ -401,7 +418,7 @@ def main():
     tmp.mkdir(parents=True, exist_ok=True)
     o = Out()
     errors = []
-    for fn in [lambda: mx_dof(o), lambda: cl_infolobby(o, tmp), lambda: br_eagendas(o, tmp), lambda: br_congress(o), lambda: gy_petroleum(o, tmp), lambda: co_secop(o, tmp), lambda: ve_armando(o), lambda: gt_cicig(o), lambda: cb_ecsc(o), lambda: br_lavajato(o, tmp)]:
+    for fn in [lambda: mx_dof(o), lambda: cl_infolobby(o, tmp), lambda: br_eagendas(o, tmp), lambda: br_congress(o), lambda: gy_petroleum(o, tmp), lambda: co_secop(o, tmp), lambda: ve_armando(o), lambda: gt_cicig(o), lambda: cb_ecsc(o), lambda: br_lavajato(o, tmp), lambda: br_cases(o, tmp)]:
         try:
             fn()
         except Exception as e:
