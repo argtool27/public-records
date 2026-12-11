@@ -6,7 +6,7 @@ consignees, customs brokers, transport modes, origin departments, and fuel and e
 
   YEARS=2001-2026 python3 co_dian.py      (newest month first; a month already in the release is skipped)
 """
-import collections, datetime as dt, gzip, json, os, pathlib, re, subprocess, sys, time, urllib.request, zipfile
+import io, collections, datetime as dt, gzip, json, os, pathlib, re, subprocess, sys, time, urllib.request, zipfile
 from common import DEADLINE, store_release
 from xlsx_stream import rows
 
@@ -46,16 +46,21 @@ def clean_code(x):
 
 
 def fetch(url):
-    for i in range(3):
+    """The month's zip, or b"" after a 404 or five failed tries. A truncated download (not a readable zip) counts as a failure."""
+    for i in range(5):
         try:
-            time.sleep(3)
+            time.sleep(15)   # one file at a time, with a pause: DIAN's server resets connections when pressed
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=3600) as r:
-                return r.read()
+                raw = r.read()
+            if raw[:2] == b"PK":
+                zipfile.ZipFile(io.BytesIO(raw)).testzip()   # complete and readable, or the next try
+            return raw
         except Exception as e:
             if getattr(e, "code", 0) == 404:
                 print("404", url[-40:], flush=True); return b""
             print("retry", url[-40:], repr(e)[:120], flush=True)
-            time.sleep(120 * (i + 1))   # a 403 or a dropped connection while other months download: wait, then try again
+            time.sleep(180 * (i + 1))   # a reset, a 403 or a truncated file: wait, then try again
+    print("fetch failed", url[-40:], flush=True)
     return b""
 
 
@@ -145,7 +150,7 @@ def main():
                 t = time.time()
                 raw = fetch(f"{B}Basesestadisticas{kind}/{fn}")
                 if raw[:2] != b"PK":
-                    print(ym, flow, "not published", len(raw), flush=True); continue
+                    print(ym, flow, "not published" if raw == b"" else "not a zip", len(raw), flush=True); continue
                 zp = pathlib.Path(f"/tmp/{fn}"); zp.write_bytes(raw); del raw
                 try:   # the original, as published, to the archive's B2 copy (too large for GitHub releases)
                     import b2
@@ -169,7 +174,8 @@ def main():
                 except Exception as e:
                     print("FAILED", ym, flow, repr(e)[:3000], flush=True); x.unlink(); continue
                 p2 = p.with_name(out); p.rename(p2)
-                store_release(f"{SID}-files", TITLE, p2, notes="Per-trader monthly summaries of DIAN's customs statistics files; the originals are at dian.gov.co/dian/cifras.")
+                if not store_release(f"{SID}-files", TITLE, p2, notes="Per-trader monthly summaries of DIAN's customs statistics files; the originals are at dian.gov.co/dian/cifras."):
+                    print("UPLOAD FAILED", out, flush=True)   # the next run makes the month again
                 x.unlink(); p2.unlink()
                 print(ym, flow, n, "traders", int(time.time() - t), "s", flush=True)
 
