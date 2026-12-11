@@ -579,6 +579,91 @@ def peru_customs(sh, folder):
     return len(ents)
 
 
+def colombia_customs(sh, folder):
+    """Colombia: importers and exporters in DIAN's monthly customs statistics files, merged over the months collected:
+    FOB and CIF value, weight, duties and VAT paid, products with their descriptions, countries, customs offices, foreign
+    suppliers and consignees, customs brokers, carriers, and fuel and energy products month by month. DIAN withholds the
+    names of individuals ("PERSONA NATURAL"); those lines are not attributed to anyone."""
+    import gzip, glob, collections
+    ents = {}
+    best = {}
+    for f in sorted(glob.glob(os.path.join(folder, "co_dian_*_*.jsonl.gz"))):
+        best[os.path.basename(f)] = f
+    C = collections.Counter
+    for f in sorted(best.values()):
+        for line in gzip.open(f, "rt", encoding="utf-8"):
+            r = json.loads(line)
+            if "name" not in r:
+                continue
+            name = (r["name"] or "").strip()
+            if len(name) < 3 and not r.get("doc"):
+                continue
+            doc = (r.get("doc") or "").lstrip("0")
+            k = doc or ("N:" + bc._pkey(name))
+            e = ents.get(k)
+            if e is None:
+                e = ents[k] = {"n": name, "doc": doc, "dt": r.get("doc_type", ""), "tot": C(), "cif": C(), "decl": C(), "kg": C(), "ncm": {}, "ctry": C(), "port": C(), "par": C(), "brk": C(), "car": C(), "mode": C(),
+                               "reg": C(), "en": [], "months": set(), "ch": C(), "yr": {}, "duty": 0, "vat": 0, "addr": "", "city": "", "cls": ""}
+            fl = "Imports" if r["flow"] == "I" else "Exports"
+            y = r["ym"][:4]
+            e["months"].add(r["ym"]); e["tot"][fl] += r["fob"]; e["cif"][fl] += r.get("cif", 0); e["decl"][fl] += r["declarations"]; e["kg"][fl] += r["kg"]
+            yy = e["yr"].setdefault((y, fl), [0, 0, 0, 0]); yy[0] += r["declarations"]; yy[1] += r["fob"]; yy[2] += r.get("cif", 0); yy[3] += r["kg"]
+            e["duty"] += r.get("duty_cop", 0); e["vat"] += r.get("vat_cop", 0)
+            if r.get("address"): e["addr"] = r["address"]
+            if r.get("city"): e["city"] = r["city"]
+            if r.get("class"): e["cls"] = r["class"]
+            if name and len(name) >= 3: e["n"] = name   # the newest name
+            for c, v, d in r["ncm"]:
+                x = e["ncm"].setdefault((fl, c), [0, d]); x[0] += v; e["ch"][c[:2]] += v
+                if d and not x[1]: x[1] = d
+            for key, src in (("ctry", "countries"), ("port", "ports"), ("par", "partners"), ("brk", "brokers"), ("car", "carriers"), ("mode", "modes"), ("reg", "regions")):
+                for c, v in r.get(src, []):
+                    e[key][(fl, c)] += v
+            for m, h, c, v2, kg in r.get("energy", []):
+                e["en"].append([f"{m[:4]}-{m[4:6]}", fl, f"{ET[energy_type(h)]} ({h})", c, f"{kg:,}", f"{v2:,}"]); e.setdefault("ecodes", collections_Counter())[h] += v2
+            if len(e["ncm"]) > 400:   # keep the largest codes only, so a very diverse trader stays a reasonable size
+                e["ncm"] = dict(sorted(e["ncm"].items(), key=lambda kv: -kv[1][0])[:200])
+            for key in ("par", "ctry", "port", "brk", "car", "reg"):
+                if len(e[key]) > 600:
+                    e[key] = C(dict(e[key].most_common(300)))
+    X = "https://www.dian.gov.co/dian/cifras/Paginas/Bases-Estadisticas-de-Comercio-Exterior-Importaciones-y-Exportaciones.aspx"
+    n = 0
+    for k, e in ents.items():
+        if not e["tot"] and not e["decl"]:
+            continue
+        rid = "COCU" + hashlib.sha1(k.encode()).hexdigest()[:12]
+        ms = sorted(e["months"])
+        prods = sorted(e["ncm"].items(), key=lambda x: -x[1][0])
+        doc = (("NIT " if str(e["dt"]) in ("", "31", "2", "NIT") or e["doc"][:1] in "89" else f"ID type {e['dt']}: ") + e["doc"]) if e["doc"] else ""
+        yv = collections.Counter()
+        for (y, fl), a in e["yr"].items():
+            yv[y] += a[1]
+        rec = {"id": rid, "n": e["n"], "t": doc, "e": "Company or organisation" if (len(e["doc"]) == 9 and e["doc"][:1] in "89") or bc.CO_WORDS.search(e["n"]) else "",
+               "s": "; ".join(f"{fl} USD {v:,} FOB" for fl, v in sorted(e["tot"].items(), key=lambda x: -x[1])) + f" ({ms[0]} to {ms[-1]})",
+               "k": ("Main: " + "; ".join(f"{(d or HS.get(c[:2], c))[:60]} ({c})" for (fl, c), (v, d) in prods[:3]))[:180], "a": ", ".join(x for x in (e["addr"], e["city"]) if x)[:200],
+               "o": "; ".join(f"{nm} ({'supplier' if fl == 'Imports' else 'consignee'})" for (fl, nm), v in e["par"].most_common(12))[:900],
+               "x": X, "src": "Colombia customs declarations (DIAN monthly statistics files)", "g": ",".join(c for c, _ in e["ch"].most_common(8) if c in HS), "v": sum(e["tot"].values()),
+               "yv": ",".join(f"{y}:{v}" for y, v in sorted(yv.items(), reverse=True))}
+        energy_fields(rec, [c for c, _ in e["ecodes"].most_common()] if e.get("ecodes") else [])
+        sh.company("Colombia", rec); n += 1
+        kv = [[f"{fl} (FOB, USD)", f"{v:,}"] for fl, v in e["tot"].items()] + [[f"{fl} (CIF, USD)", f"{v:,}"] for fl, v in e["cif"].items() if v] + [[f"{fl}: declarations", f"{v:,}"] for fl, v in e["decl"].items()]
+        kv += [[f"{fl}: net weight (kg)", f"{v:,}"] for fl, v in e["kg"].items()] + [["Import duties paid (COP)", f"{e['duty']:,}"], ["Import VAT paid (COP)", f"{e['vat']:,}"], ["Importer class", e["cls"]],
+               ["Address (latest declaration)", e["addr"]], ["City", e["city"]], ["Months covered", f"{len(ms)} months, {ms[0]} to {ms[-1]}"]]
+        d = {"kv": [x for x in kv if x[1] and x[1] != "0"],
+             "cuy": [[y, fl, f"{a[0]:,}", f"{a[1]:,}", f"{a[2]:,}" if a[2] else "", f"{a[3]:,}"] for (y, fl), a in sorted(e["yr"].items(), reverse=True)],
+             "cup": [[fl, c, d2 or "", HS.get(c[:2], ""), f"{v:,}"] for (fl, c), (v, d2) in prods[:80]],
+             "cuc": [[fl, c, f"{v:,}"] for (fl, c), v in e["ctry"].most_common(30)]}
+        if e["par"]: d["cus"] = [[("Supplier" if fl == "Imports" else "Consignee"), nm, f"{v:,}"] for (fl, nm), v in e["par"].most_common(40)]
+        if e["port"]: d["cuo"] = [[fl, c, f"{v:,}"] for (fl, c), v in e["port"].most_common(15)]
+        if e["brk"] or e["car"]: d["cub"] = [[fl, "Customs broker (declarant)", c, f"{v:,}"] for (fl, c), v in e["brk"].most_common(10)] + [[fl, "Carrier", c, f"{v:,}"] for (fl, c), v in e["car"].most_common(10)]
+        if e["reg"]: d["cur"] = [[fl, c, f"{v:,}"] for (fl, c), v in e["reg"].most_common(10)]
+        if e["en"]: d["en"] = sorted(e["en"], reverse=True)[:300]
+        sh.detail("Colombia", rid, d)
+        for (fl, nm), v in e["par"].most_common(25):
+            sh.person("Colombia", {"n": nm, "r": ("Foreign supplier to" if fl == "Imports" else "Foreign consignee of") + f" (USD {v:,} FOB)", "co": e["n"], "t": doc, "x": X})
+    return n
+
+
 META = {"Brazil": {"ac": {"title": "Aircraft", "src": "ANAC Registro Aeronáutico Brasileiro (RAB) open data; owners' CPF numbers are not kept", "cols": RAB_COLS},
                    "cc": {"title": "Fuel storage and loading contracts approved by ANP", "src": "ANP: storage-space and loading contracts between distributors", "cols": ["Contract", "Role", "Counterparty", "Facility (municipality/state)", "Volume (m3)", "Approval act", "ANP process"]},
                    "gas": {"title": "Natural-gas facility authorisations", "src": "ANP: authorisations to build and operate natural-gas facilities", "cols": ["Authorisation", "Facility type", "Facility", "Section", "Capacity / length", "Act", "Granted"]}},
@@ -597,7 +682,15 @@ META = {"Brazil": {"ac": {"title": "Aircraft", "src": "ANAC Registro Aeronáutic
                  "ps": {"title": "Foreign suppliers and consignees named on the declarations", "src": "SUNAT weekly customs databases (import 'ejemplar B' supplier field; export consignee field); SUNAT leaves many suppliers blank", "cols": ["Role", "Name", "FOB (USD)"]},
                  "pt": {"title": "Ports of loading or destination", "src": "SUNAT weekly customs databases; UN port codes", "cols": ["Flow", "Port", "FOB (USD)"]},
                  "en": {"title": "Fuel and energy products, month by month", "src": "SUNAT weekly customs databases: tariff chapter 27, by month, product heading and country", "cols": ["Month", "Flow", "Product", "Country", "Net weight (kg)", "FOB (USD)"]}},
-        "Colombia": {"fn": {"title": "Fines and penalties imposed by public bodies", "src": "SECOP I register of fines and sanctions on contractors (Colombia Compra Eficiente, via datos.gov.co). These are contract penalties by Colombian public bodies, not international sanctions", "cols": ["Final on", "Public body", "Amount (COP)", "Resolution", "Contract", "Municipality", "Process"]},
+        "Colombia": {"cuy": {"title": "Customs declarations by year", "src": "DIAN monthly customs statistics files (dian.gov.co/dian/cifras). FOB and CIF in US dollars", "cols": ["Year", "Flow", "Declarations", "FOB (USD)", "CIF (USD)", "Net weight (kg)"]},
+                     "cup": {"title": "Products traded", "src": "DIAN monthly customs statistics files; the description is the goods description on one of the trader's declarations for that tariff code", "cols": ["Flow", "Tariff code", "Description", "Category", "FOB (USD)"]},
+                     "cuc": {"title": "Countries of origin (imports) and final destination (exports)", "src": "DIAN monthly customs statistics files", "cols": ["Flow", "Country", "FOB (USD)"]},
+                     "cus": {"title": "Foreign suppliers and consignees named on the declarations", "src": "DIAN monthly customs statistics files (imports: the exporter abroad and its country; exports: the consignee and its city)", "cols": ["Role", "Name", "FOB (USD)"]},
+                     "cuo": {"title": "Customs offices", "src": "DIAN monthly customs statistics files", "cols": ["Flow", "Customs office", "FOB (USD)"]},
+                     "cub": {"title": "Customs brokers and carriers", "src": "DIAN monthly customs statistics files: the declarant (customs agency) and the transport company", "cols": ["Flow", "Role", "Name", "FOB (USD)"]},
+                     "cur": {"title": "Departments of destination (imports) or origin (exports)", "src": "DIAN monthly customs statistics files", "cols": ["Flow", "Department", "FOB (USD)"]},
+                     "en": {"title": "Fuel and energy products, month by month", "src": "DIAN monthly customs statistics files: tariff chapter 27, by month, product heading and country", "cols": ["Month", "Flow", "Product", "Country", "Net weight (kg)", "FOB (USD)"]},
+                     "fn": {"title": "Fines and penalties imposed by public bodies", "src": "SECOP I register of fines and sanctions on contractors (Colombia Compra Eficiente, via datos.gov.co). These are contract penalties by Colombian public bodies, not international sanctions", "cols": ["Final on", "Public body", "Amount (COP)", "Resolution", "Contract", "Municipality", "Process"]},
                      "mt": {"title": "Mining titles and areas", "src": "ANM RUCOM (authorised operators) and National Mining Register annotations, via datos.gov.co", "cols": ["File", "Role", "Minerals", "Municipalities", "Departments", "Modality", "Legal status", "Latest annotation", "Annotations"]},
                      "rc": {"title": "RUCOM certificates", "src": "ANM RUCOM: certified mineral traders, consumers and processing plants", "cols": ["Filing", "Type", "Minerals", "Status"]}}}
 
@@ -615,7 +708,8 @@ def main():
                            ("Uruguay importers and exporters (customs declarations)", "uy_dua", uruguay_customs),
                            ("Uruguay financial institutions, issuers and state companies (BCU registers)", "uy_bcu", uruguay_bcu),
                            ("Uruguay sanctioned companies, industrial directory and politically exposed persons", "uy_open", uruguay_open),
-                           ("Peru importers and exporters (customs declarations)", "pe_aduanas", peru_customs)):
+                           ("Peru importers and exporters (customs declarations)", "pe_aduanas", peru_customs),
+                           ("Colombia importers and exporters (customs declarations)", "co_dian", colombia_customs)):
         if key not in inputs:
             continue
         try:
