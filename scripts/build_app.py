@@ -4,6 +4,7 @@ Usage: python3 build_app.py <out_dir>
 Writes docs.json (small, always loaded), p/<source>/<YYYY-MM>.json month files ({"docs": [...], "passages": [...]}),
 and manifest.json listing months and their files. Only records from 2023 onwards.
 """
+import urllib.parse
 import csv
 import html
 import datetime as dt
@@ -60,7 +61,7 @@ class Out:
             if not always:
                 return
         self.n += 1
-        prefix = {"cl_lobby": "CL", "br_agendas": "BA", "br_camara": "BC", "co_secop": "CO", "mx_dof": "MX", "gy_petro": "GY", "ve_armando": "VA", "gt_cicig": "GT"}.get(key, key[:2].upper())
+        prefix = {"cl_lobby": "CL", "br_agendas": "BA", "br_camara": "BC", "co_secop": "CO", "mx_dof": "MX", "gy_petro": "GY", "ve_armando": "VA", "gt_cicig": "GT", "br_lavajato": "LJ", "br_cgu_pj": "PJ"}.get(key, key[:2].upper())
         h = hashlib.sha1("|".join([key, doc.get("date", ""), doc.get("title", ""), doc.get("url", ""), (text or "")[:300]]).encode("utf-8")).hexdigest()
         doc["id"] = f"{prefix}{int(h[:12], 16) % 10**11}"  # stable across builds, so citations and files never get mixed up
         while doc["id"] in self.ids:
@@ -254,6 +255,60 @@ def gy_petroleum(o, tmp):
                            "title": title, "url": d.get("page") or d.get("url"), "archive": url or "", "lead": lead}, text, always=True)
 
 
+def br_lavajato(o, tmp):
+    """Brazil, Lava Jato and anti-corruption: CGU leniency agreements (signed agreements and annexes, full text) and the CGU
+    register of corporate liability proceedings (PAR) under the Anti-Corruption Law."""
+    try:
+        import pypdf
+    except ImportError:
+        pypdf = None
+    man = DATA / "br_leniencia" / "manifest.json"
+    if man.exists():
+        assets = {a["name"]: a["url"] for a in release_assets("br_leniencia-files")}
+        for page, d in json.loads(man.read_text()).get("files", {}).items():
+            v = (d.get("versions") or [{}])[-1]
+            url = assets.get(v.get("asset", ""))
+            name = urllib.parse.unquote(page.rsplit("/", 1)[-1])[:-4]
+            title = re.sub(r"\s+", " ", re.sub(r"[_-]+", " ", re.sub(r"(?<=[a-z])(?=[A-Z])", " ", name))).strip()
+            text, note = title, ""
+            if url and v.get("bytes", 0) < 40_000_000:
+                try:
+                    p = fetch(url, tmp / "lj.pdf")
+                    got = "\n\n".join((pg.extract_text() or "") for pg in pypdf.PdfReader(str(p)).pages)[:600000] if pypdf else ""
+                    if len(re.sub(r"\s+", "", got)) < 300:
+                        got = ocr_pdf(p) or got
+                        note = " (text read from a scan of the first pages)" if got else " (scanned document: open the original)"
+                    text = got or text
+                except Exception:
+                    pass
+            lead = lead_from(text, title) or f"{title}: leniency agreement document published by Brazil's Controladoria-Geral da União{note}."
+            o.add("br_lavajato", {"src": "Brazil: Lava Jato and leniency agreements (CGU)", "org": "Brazil", "kind": "Leniency agreement", "date": (v.get("fetched") or "")[:10],
+                                  "title": "Leniency agreement: " + title, "url": page, "archive": url or "", "lead": lead}, text, always=True)
+    a = latest("br_cgu_pj-files", "CGUPJ")
+    if a:
+        p = fetch(a["url"], tmp / "cgupj.csv")
+        procs = {}
+        with open(p, encoding="latin-1", newline="") as fh:
+            for r in csv.DictReader(fh, delimiter=";"):
+                k = r.get("Numero Processo", "").strip()
+                if not k:
+                    continue
+                e = procs.setdefault(k, {"r": r, "subj": []})
+                if r.get("Assunto") and r["Assunto"] not in e["subj"]:
+                    e["subj"].append(r["Assunto"].strip())
+        for k, e in procs.items():
+            r = e["r"]
+            d0 = (r.get("Data de instauracao") or "")[:10].replace("/", "-")
+            ph = (r.get("Fase atual") or "").strip()
+            title = f"Corporate liability case {k}: {r.get('Entidade', '').strip()} ({ph})"
+            body = "; ".join(f"{c}: {r.get(c, '').strip()}" for c in ("Tipo do processo", "Pasta", "Entidade", "Estado", "Cidade", "Fase atual", "Data da fase atual",
+                                                                          "Investigados", "Quantidade de sancoes que impedem contratacao", "Outras", "Multas") if (r.get(c) or "").strip())
+            text = f"{title}. Subjects: {'; '.join(e['subj'])}. {body}"
+            o.add("br_cgu_pj", {"src": "Brazil: corporate liability cases under the Anti-Corruption Law (CGU)", "org": "Brazil", "kind": "Corporate liability case (PAR)",
+                                "date": d0, "title": title, "url": "https://portaldatransparencia.gov.br/download-de-dados/cgu-pj", "archive": a["url"],
+                                "lead": f"Opened {d0} at {r.get('Entidade', '').strip()}; phase: {ph}. Subjects: {'; '.join(e['subj'])[:300]}."}, text, always=True)
+
+
 def co_secop(o, tmp):
     man = DATA / "co_secop2_contracts" / "manifest.json"
     if not man.exists():
@@ -346,7 +401,7 @@ def main():
     tmp.mkdir(parents=True, exist_ok=True)
     o = Out()
     errors = []
-    for fn in [lambda: mx_dof(o), lambda: cl_infolobby(o, tmp), lambda: br_eagendas(o, tmp), lambda: br_congress(o), lambda: gy_petroleum(o, tmp), lambda: co_secop(o, tmp), lambda: ve_armando(o), lambda: gt_cicig(o), lambda: cb_ecsc(o)]:
+    for fn in [lambda: mx_dof(o), lambda: cl_infolobby(o, tmp), lambda: br_eagendas(o, tmp), lambda: br_congress(o), lambda: gy_petroleum(o, tmp), lambda: co_secop(o, tmp), lambda: ve_armando(o), lambda: gt_cicig(o), lambda: cb_ecsc(o), lambda: br_lavajato(o, tmp)]:
         try:
             fn()
         except Exception as e:
