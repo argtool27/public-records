@@ -356,11 +356,15 @@ def argentina_bcra(sh, tmp):
         cuit = re.sub(r"\D", "", d.get("cuit") or "")
         rid = "ARBCRA" + (r.get("code") or "")
         people = []
-        for key, label in (("shareholders", "Shareholder"), ("directors", "Director or officer"), ("auditors", "External auditor"), ("customer_officers", "Customer-service officer")):
-            v = r.get(key)
-            items = v if isinstance(v, list) else next((x for x in (v or {}).values() if isinstance(x, list)), []) if isinstance(v, dict) else []
-            for it in items:
+        LAB = {"shareholders": "Shareholder", "directors": "Director or officer", "auditores_externos": "External auditor", "auditores_internos": "Internal auditor", "socios_responsables": "Audit partner in charge",
+               "comite_auditoria": "Audit committee member"}
+        groups = [("shareholders", r.get("shareholders")), ("directors", r.get("directors"))] + (list(r["auditors"].items()) if isinstance(r.get("auditors"), dict) else [("auditores_externos", r.get("auditors"))])
+        for key, v in groups:
+            label = LAB.get(key, key.replace("_", " ").capitalize())
+            for it in (v if isinstance(v, list) else []):
                 nm, rest = who(it)
+                if isinstance(it, dict) and it.get("cargo"):
+                    rest = "; ".join(x for x in (str(it["cargo"]).capitalize(), "; ".join(f"{k.replace('_', ' ')} {val}" for k, val in it.items() if k not in ("cargo", "nombre") and val not in (None, ""))) if x)
                 if len(nm) < 3:
                     continue
                 if key == "shareholders" and isinstance(it, dict):
