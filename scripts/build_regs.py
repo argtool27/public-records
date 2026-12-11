@@ -895,8 +895,52 @@ HT_PAGES = {"ht_brh_banks": "Bank", "ht_brh_transfer": "Money transfer house", "
 NAV_WORDS = re.compile(r"(?i)^(get to know|related content|prudential supervision|quick links|affiliate sites|sectors|about the|overview|legislation|policies|notices|forms|fee schedule|faq|how to apply|\w+ act$|actualit|la direction|le fmi|procédure|cartographie|banque de la république|liste des|bureaux de|maisons de|fournisseur|\d)")
 
 
+TC_SUBSEC = re.compile(r"^(Life Insurance|Non-Life Insurance|Composite|Fund Managers|Execution Only Investment Dealer|Mutual Funds|Exempt Mutual Funds|Licensed [A-Z][a-z]+( [A-Z][a-z]+)*|Investment Dealers and Advisers|Insurance (Agents|Brokers|Sub-Agents|Companies|Managers)|Non \u2013 US Direct Writers|Mutual Fund Administrators)$")
+
+
+def _tc_lines(d):
+    """TCI list pages: the body text between the last nav 'FAQs' and the cookie notice; address/contact lines dropped."""
+    L = d.get("lines") or []
+    try:
+        i = max(i for i, x in enumerate(L) if x == "FAQs"); j = L.index("We Use Cookies")
+    except ValueError:
+        return []
+    out, sec, skip = [], "", False
+    for x in L[i + 1:j]:
+        if re.fullmatch(r"(Address|Tel|Fax|Contact Persons|Email|Website|Telephone):?", x):
+            skip = True; continue
+        if skip:
+            skip = False; continue
+        if TC_SUBSEC.match(x) or x in ("Domestic Insurance", "International Insurance"):
+            sec = x if not x.startswith("Licensed") and x not in ("Insurance Agents", "Insurance Brokers", "Insurance Sub-Agents", "Insurance Companies", "Insurance Managers", "Mutual Fund Administrators", "Investment Dealers and Advisers", "Domestic Insurance", "International Insurance") else ""; continue
+        if re.search(r"@|^\+?[\d() -]{7,}$|^www\.", x):
+            continue
+        out.append((x, sec))
+    return out
+
+
+def _ht_lines(d, marker):
+    L = d.get("lines") or []
+    idx = [i for i, x in enumerate(L) if x == marker]
+    if not idx:
+        return []
+    out = []
+    for x in L[idx[-1] + 1:]:
+        if re.match(r"\d{1,2} \w+ \d{4}$|^\d", x) or x.startswith("Adresse") or x.startswith("www.") or "." in x and " " not in x:
+            if re.match(r"\d{1,2} \w+ \d{4}$", x):
+                break
+            continue
+        out.append((x, ""))
+    # a trade name on the line after the legal name: keep the legal name only when the next line has no legal-form word
+    return [(n, s) for n, s in out if re.search(r"\b(S\.?A\.?|Inc\.?|S\.A|Ltd|Bureau|Maison|Group|Holding|Telecom|Services|Transfer|Transf)", n) or n == out[0][0]]
+
+
 def _list_entries(d, after=None):
     """names from a page's headings (Belize, Haiti) or its body text lines (TCI lists without tables), as published."""
+    if d["id"].startswith("tc_fsc_"):
+        return _tc_lines(d)
+    if d["id"] in ("ht_brh_transfer", "ht_brh_exchange", "ht_brh_psp"):
+        return _ht_lines(d, {"ht_brh_transfer": "Maisons de Transfert", "ht_brh_exchange": "Bureaux de Change", "ht_brh_psp": "Fournisseur de Services de paiement \u00e9lectronique (FSP)"}[d["id"]])
     out, src = [], d.get("headings") or []
     sec = ""
     for h in src:
@@ -956,9 +1000,42 @@ def cb_regs2(folder):
             SH.detail(C, rid, {"kv": [["Categories", cats]] + e["kv"] + ([["Branches or outlets listed", ", ".join(e["branches"])]] if e["branches"] else [])})
         COUNTS[f"{C} entities licensed by the financial regulator"] = len(ents)
 
+
+def ve_regs(folder):
+    C = "Venezuela"
+    X = "https://sudeban.gob.ve/index.php/bancario/"
+    n = 0
+    for pid, note in (("ve_sudeban_banks", ""), ("ve_sudeban_liquidation", "in liquidation")):
+        for r in _tbl(_jl(folder, pid)):
+            name = clean(r.get("NOMBRE", ""))
+            if not name:
+                continue
+            rid = "VESB" + H(bc._pkey(name))
+            officers = [[clean(r.get(k, "")), lab] for k, lab in (("PRESIDENTE", "President"), ("PRESIDENTE EJECUTIVO", "Executive president"), ("PRESIDENTE DE LA JUNTA DIRECTIVA", "Chair of the board")) if clean(r.get(k, ""))]
+            SH.company(C, {"id": rid, "n": name, "e": "Bank supervised by SUDEBAN", "s": ("Bank in liquidation (SUDEBAN): " if note else "Bank supervised by SUDEBAN: ") + clean(r.get("TIPO_ENTIDAD", "")).lower(),
+                           "o": "; ".join(f"{o[0]} ({o[1]})" for o in officers), "a": clean(r.get("DIRECCION", ""))[:200], "x": X, "src": "SUDEBAN: supervised banking institutions" + (" (in liquidation)" if note else ""), "et": "finance"})
+            SH.detail(C, rid, {"kv": [["Type", clean(r.get("TIPO_ENTIDAD", ""))], ["Status", note or "supervised"], ["Address", clean(r.get("DIRECCION", ""))]], "of": [[o[0], o[1], "", ""] for o in officers]})
+            for o in officers:
+                for nm in re.split(r"\s+Y/O\s+", o[0]):
+                    SH.person(C, {"n": nm.strip(), "r": o[1], "co": name, "x": X})
+            n += 1
+    m = 0
+    for r in _tbl(_jl(folder, "ve_sudeban_pos_providers")):
+        name = clean(r.get("Nombre de la empresa", ""))
+        if not name:
+            continue
+        rid = "VEPV" + H(bc._pkey(name))
+        SH.company(C, {"id": rid, "n": name, "e": "Company", "s": "Registered point-of-sale (POS) provider for the banking sector (SUDEBAN registration " + clean(r.get("N\u00b0 de Registro", "")) + ")", "a": clean(r.get("Direcci\u00f3n", ""))[:200],
+                       "x": "https://sudeban.gob.ve/index.php/registro-proveedores-puntos-de-venta/", "src": "SUDEBAN: register of point-of-sale providers", "et": "finance"})
+        SH.detail(C, rid, {"kv": [["Registration", clean(r.get("N\u00b0 de Registro", ""))], ["Address", clean(r.get("Direcci\u00f3n", ""))]]})
+        m += 1
+    COUNTS["Venezuela banks supervised by SUDEBAN"] = n
+    COUNTS["Venezuela point-of-sale providers registered with SUDEBAN"] = m
+
 CA_META = {"sn": {"title": "Sanctions by the regulator", "src": "SUGEF (Costa Rica) and SIBOIF (Nicaragua) lists of sanctions imposed", "cols": ["Final / date", "Regulator's act", "Confirming resolution", "Sanction", "Amount", "Rules"]},
            "cg": {"title": "Financial conglomerate", "src": "SUGEF list of supervised entities: conglomerates and their member entities with share of aggregated assets", "cols": ["Conglomerate / entity", "Domicile", "Supervisor", "Share of assets"]}}
 META = {"Costa Rica": dict(CA_META), "Nicaragua": dict(CA_META),
+        "Venezuela": {"of": {"title": "Officers", "src": "SUDEBAN list of supervised institutions", "cols": ["Name", "Post", "", ""]}},
         "Honduras": {**CA_META, "of": {"title": "Officers and directors", "src": "CNBS registration card (Departamento de Registros P\u00fablicos); identity numbers, phones and emails left out", "cols": ["Name", "Post", "Nationality", "Since"]},
                      "hs": {"title": "Shareholders", "src": "CNBS registration card, section Participaci\u00f3n accionaria", "cols": ["Shareholder", "Stake", "Amount (L.)", "Nationality", "Since"]}},
         "Dominican Republic": {"mt": {"title": "Mining rights and applications", "src": "Dirección General de Minería: general list of mining rights and applications entered in the public register; Ministerio de Energía y Minas: concessions 1958 on (datos.gob.do)",
@@ -978,7 +1055,7 @@ def main():
     out = pathlib.Path(sys.argv[1])
     inputs = dict(a.split("=", 1) for a in sys.argv[2:])
     errors = []
-    for fn, key in ((do_mining, "do_regs"), (pa_smv, "pa_regs"), (pa_asep, "pa_regs"), (pa_broadcast, "pa_regs"), (mx_padron, "mx_padron"), (gy_lifts, "gy_mnr"), (ec_exporters, "ec_proecuador"), (mx_pdn, "mx_pdn_s3"), (ca_regs, "ca_regs"), (hn_cnbs, "ca_regs"), (cb_regs, "cb_regs"), (cb_regs2, "cb_regs")):
+    for fn, key in ((do_mining, "do_regs"), (pa_smv, "pa_regs"), (pa_asep, "pa_regs"), (pa_broadcast, "pa_regs"), (mx_padron, "mx_padron"), (gy_lifts, "gy_mnr"), (ec_exporters, "ec_proecuador"), (mx_pdn, "mx_pdn_s3"), (ca_regs, "ca_regs"), (hn_cnbs, "ca_regs"), (cb_regs, "cb_regs"), (cb_regs2, "cb_regs"), (ve_regs, "ve_regs")):
         if key in inputs:
             try:
                 fn(inputs[key])
