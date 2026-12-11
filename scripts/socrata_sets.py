@@ -61,7 +61,10 @@ DIRECT = {"br_anp": ("Brazil: ANP authorised fuel distributors and gas facilitie
     "https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/SDN.XML",
     "https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/CONSOLIDATED.XML",
     "https://scsanctions.un.org/resources/xml/en/consolidated.xml",
-    "https://ofsistorage.blob.core.windows.net/publishlive/2022format/ConList.csv"]),
+    "https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.xml",
+    "https://webgate.ec.europa.eu/fsd/fsf/public/files/xmlFullSanctionsList_1_1/content?token=dG9rZW4tMjAxNw"]),
+          "br_pep": ("Brazil: politically exposed persons (CGU, Portal da Transparência)", [
+    "https://portaldatransparencia.gov.br/download-de-dados/pep/202611", "https://portaldatransparencia.gov.br/download-de-dados/pep/202610"]),
           "uy_open": ("Uruguay: sanctions on companies, politically exposed persons, industrial companies, state-enterprise companies (open data catalogue)", [
     "https://catalogodatos.gub.uy/dataset/85e54885-c53d-45b5-893c-02471cb0f44d/resource/fcdb2d2b-eecb-44c1-a079-92b79c2fefcb/download/datos_sanciones_2017_2025.csv",
     "https://catalogodatos.gub.uy/dataset/8fa60d47-b81e-4780-86dc-8985ab3589d7/resource/4c6cf3a6-488a-41a7-a7e3-4061f682d2eb/download/registro-de-sanciones-marzo-2025.csv",
@@ -73,8 +76,11 @@ DIRECT = {"br_anp": ("Brazil: ANP authorised fuel distributors and gas facilitie
 def direct(sid, title, urls):
     import subprocess
     for url in urls:
-        raw = pathlib.Path(f"/tmp/{sid}_{now()[:10]}_{pathlib.Path(url).name}")
-        r = subprocess.run(["curl", "-sSL", "--retry", "3", "--max-time", "600", "-o", str(raw), url])
+        import re as _re, urllib.parse as _up
+        u = _up.urlparse(url)
+        name = pathlib.Path(u.path).name if "?" not in url else u.netloc.split(".")[-3] + "_" + pathlib.Path(u.path).parent.name
+        raw = pathlib.Path(f"/tmp/{sid}_{now()[:10]}_{u.netloc.split('.')[-2]}_{_re.sub(r'[^A-Za-z0-9._-]', '_', name)}")
+        r = subprocess.run(["curl", "-sSL", "--retry", "3", "--max-time", "900", "-A", "Mozilla/5.0 (public-records archive; github.com/argtool27/public-records)", "-o", str(raw), url])
         if r.returncode or not raw.exists() or raw.stat().st_size < 200:
             print(sid, url, "failed"); continue
         subprocess.run(["gzip", "-9", "-f", str(raw)], check=True)
