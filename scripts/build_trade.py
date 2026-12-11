@@ -597,6 +597,7 @@ def main():
     out = pathlib.Path(sys.argv[1])
     inputs = dict(a.split("=", 1) for a in sys.argv[2:])
     sh, counts, errors = bc.Shards(), {}, []
+    bc.DT_RAW = 4_000_000
     bc.DT_META.clear(); bc.DT_META.update(META)
     for label, key, fn in (("Brazil aircraft owners and operators (ANAC RAB)", "br_rab", brazil_rab), ("Colombia mining title holders and mineral traders (ANM RUCOM)", "co_rucom", colombia_rucom),
                            ("Brazil fuel distributors and gas facilities (ANP)", "br_anp", brazil_anp), ("Brazil road cargo transport companies (ANTT RNTRC)", "br_rntrc", brazil_rntrc),
