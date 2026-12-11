@@ -188,11 +188,19 @@ def pa_smv(folder):
 def pa_asep(folder):
     C = "Panama"
     cos = {}
-    for f in sorted(glob.glob(os.path.join(folder, "pa_regs_*asep*")) + glob.glob(os.path.join(folder, "pa_regs_https-www-asep*")) + glob.glob(os.path.join(folder, "pa_regs_concesiones-en-tramite*"))):
+    for f in sorted(set(glob.glob(os.path.join(folder, "pa_regs_*asep*")) + glob.glob(os.path.join(folder, "pa_regs_https-www-asep*")) + glob.glob(os.path.join(folder, "pa_regs_concesiones-en-tramite*")) + glob.glob(os.path.join(folder, "pa_regs_licencias-*")))):
+        if "concesionarios" in f:
+            continue   # radio and television concessionaires: pa_broadcast
         rows = read(f)
-        tag = "in operation" if "operacion" in f else ("granted" if "otorgadas" in f else ("in process" if "tramite" in f else "list"))
-        yr = re.search(r"(20\d\d)", os.path.basename(f).split("_2026-12")[0])
-        src = f"ASEP concessions {tag}" + (f" ({yr.group(1)})" if yr else "")
+        base = os.path.basename(f).split("_2026-12")[0]
+        yr = re.search(r"(20\d\d)", base)
+        if "solar" in base:
+            tag = "provisional solar licences"
+        elif "licencia" in base:
+            tag = "generation licences in commercial operation or test"
+        else:
+            tag = "concessions " + ("in operation" if "operacion" in base else ("granted" if "otorgadas" in base else ("in process" if "tramite" in base else "list")))
+        src = f"ASEP {tag}" + (f" ({yr.group(1)})" if yr else "")
         t = table(rows, ["empresa"]) or table(rows, ["concesionario"])
         if not t:
             t = table(rows, ["nombre"])
@@ -205,23 +213,64 @@ def pa_asep(folder):
             g = lambda *ws: next((v for k, v in r.items() if any(w in k.lower() for w in ws)), "")
             mw = g("(mw)", "mw", "capacidad")
             try:
-                e["mw"] += float(mw.replace(",", ""))
+                e.setdefault("mwp", {})[bc._pkey(g("proyecto", "nombre"))] = max(float(mw.replace(",", "")), e.get("mwp", {}).get(bc._pkey(g("proyecto", "nombre")), 0.0))
             except ValueError:
                 pass
-            e["rows"].append([g("proyecto", "nombre"), g("recurso", "tipo"), mw, g("provi"), g("distrito"), g("corregimiento"), g("inicio", "fecha"), g("condici", "estado"), src])
-            if g("recurso", "tipo"): e["res"][g("recurso", "tipo").capitalize()] += 1
+            loc = g("ubicaci")
+            e["rows"].append([g("proyecto", "nombre"), g("recurso", "tipo", "tecnolog"), mw, g("provi") or loc.split("-")[0], g("distrito") or (loc.split("-")[1] if loc.count("-") > 1 else ""), g("corregimiento") or (loc.split("-")[2] if loc.count("-") > 1 else ""), g("inicio", "fecha"), g("condici", "estado", "estatus"), src])
+            if g("recurso", "tipo", "tecnolog"): e["res"][g("recurso", "tipo", "tecnolog").capitalize()] += 1
             if g("provi"): e["prov"][g("provi").title()] += 1
     for k, e in cos.items():
         rid = "PAEP" + H(k)
+        e["mw"] = sum(e.get("mwp", {}).values())
         seen = {}
         for x in e["rows"]:
             seen.setdefault((x[0], x[8]), x)
         rows = list(seen.values())
-        SH.company(C, {"id": rid, "n": e["n"], "e": "Company or organisation", "s": f"Holder of {len({x[0] for x in rows})} ASEP generation concessions" + (f", {e['mw']:,.0f} MW in the lists held" if e["mw"] else ""),
+        SH.company(C, {"id": rid, "n": e["n"], "e": "Company or organisation", "s": f"Holder of {len({x[0] for x in rows})} ASEP generation concessions or licences" + (f", {e['mw']:,.0f} MW in the lists held" if e["mw"] else ""),
                        "k": "Resources: " + ", ".join(r for r, _ in e["res"].most_common(3)), "a": ", ".join(p for p, _ in e["prov"].most_common(3)), "x": "https://www.datosabiertos.gob.pa/organization/autoridad-nacional-de-los-servicios-publicos",
                        "src": "Panama ASEP: electricity generation concessions", "et": "power"})
         SH.detail(C, rid, {"ep": rows[:200]})
     COUNTS["Panama electricity generation concession holders (ASEP)"] = len(cos)
+
+
+def pa_broadcast(folder):
+    """Radio and television concessionaires (ASEP services 801, 802, 901, 902)."""
+    C = "Panama"
+    cos = {}
+    for f in sorted(glob.glob(os.path.join(folder, "pa_regs_asep-resumen-de-concesionarios*"))):
+        rows = read(f)
+        base = os.path.basename(f)
+        kind = ("Television" if "television" in base else "Radio") + (" type B (non-commercial)" if "tipo-b" in base else " type A (commercial)")
+        if "television" in base:
+            cur = ""
+            for r in rows:
+                cells = [clean(c) for c in r]
+                filled = [c for c in cells if c]
+                if not filled or cells[0].lower().startswith("concesionarios del") or cells[0].lower() == "canal":
+                    continue
+                if len(filled) == 1 and not cells[0].isdigit():
+                    cur = cells[0]; continue
+                if cur and cells[0]:
+                    e = cos.setdefault(bc._pkey(cur), {"n": cur, "rows": [], "brands": set()})
+                    e["rows"].append([kind, "Channel " + cells[0], cells[1] if len(cells) > 1 else "", cells[2] if len(cells) > 2 else "", cells[3] if len(cells) > 3 else ""])
+                    if len(cells) > 2 and cells[2]: e["brands"].add(cells[2])
+        else:
+            for r in table(rows, ["concesionario", "frecuencia"]):
+                name = r.get("Concesionario", "")
+                if not name:
+                    continue
+                e = cos.setdefault(bc._pkey(name), {"n": name, "rows": [], "brands": set()})
+                e["rows"].append([kind, r.get("Frecuencias", ""), r.get("Banda", ""), r.get("Nombre Comercial", ""), r.get("Area de Cobertura", "")])
+                if r.get("Nombre Comercial"): e["brands"].add(r["Nombre Comercial"])
+    for k, e in cos.items():
+        rid = "PABC" + H(k)
+        kinds = sorted({x[0].split(" type")[0] for x in e["rows"]})
+        SH.company(C, {"id": rid, "n": e["n"], "e": "Company or organisation" if bc.CO_WORDS.search(e["n"]) or "," in e["n"] else "", "s": f"Holder of {len(e['rows'])} open {' and '.join(kinds).lower()} broadcasting concessions (ASEP)",
+                       "k": ("Brands: " + ", ".join(sorted(e["brands"])[:6])) if e["brands"] else "", "x": "https://www.datosabiertos.gob.pa/organization/autoridad-nacional-de-los-servicios-publicos",
+                       "src": "Panama ASEP: radio and television concessionaires", "et": "media"})
+        SH.detail(C, rid, {"bc": e["rows"]})
+    COUNTS["Panama radio and television concessionaires (ASEP)"] = len(cos)
 
 
 # ---- Mexico: SAT import and export registers ----
@@ -476,14 +525,15 @@ META = {"Dominican Republic": {"mt": {"title": "Mining rights and applications",
                    "ps2": {"title": "Sector registrations", "src": "SAT: Padrón de Importadores de Sectores Específicos and Padrón de Exportadores Sectorial (sector number and description, registration date)", "cols": ["Register", "Sector", "Sector no.", "Registered"]},
                    "sx": {"src": "SAT: taxpayers suspended from the import/export registers (causal under rule 1.3.3 of the Reglas Generales de Comercio Exterior, date, type)", "cols": ["Date", "", "Suspension", "", ""]}},
         "Panama": {"sv": {"title": "Registered shares and participation units", "src": "SMV: issuers with registered shares, year by year (datosabiertos.gob.pa)", "cols": ["Year", "Type", "Registration resolution", "Registered amount (USD)"]},
-                   "ep": {"title": "Generation concessions", "src": "ASEP: hydro and other generation concessions in operation, granted and in process (datosabiertos.gob.pa)", "cols": ["Project", "Resource", "MW", "Province", "District", "Corregimiento", "Start of operation", "Condition", "List"]}}}
+                   "ep": {"title": "Generation concessions and licences", "src": "ASEP: hydro and other generation concessions in operation, granted and in process; generation licences in commercial operation or test, month by month; provisional solar licences (datosabiertos.gob.pa)", "cols": ["Project", "Resource / technology", "MW", "Province", "District", "Corregimiento", "Start of operation", "Condition", "List"]},
+                   "bc": {"title": "Broadcasting concessions", "src": "ASEP: concessionaires of open radio (services 801, 901) and television (802, 902)", "cols": ["Service", "Frequency / channel", "Band / format", "Brand", "Coverage area"]}}}
 
 
 def main():
     out = pathlib.Path(sys.argv[1])
     inputs = dict(a.split("=", 1) for a in sys.argv[2:])
     errors = []
-    for fn, key in ((do_mining, "do_regs"), (pa_smv, "pa_regs"), (pa_asep, "pa_regs"), (mx_padron, "mx_padron"), (gy_lifts, "gy_mnr"), (ec_exporters, "ec_proecuador"), (mx_pdn, "mx_pdn_s3")):
+    for fn, key in ((do_mining, "do_regs"), (pa_smv, "pa_regs"), (pa_asep, "pa_regs"), (pa_broadcast, "pa_regs"), (mx_padron, "mx_padron"), (gy_lifts, "gy_mnr"), (ec_exporters, "ec_proecuador"), (mx_pdn, "mx_pdn_s3")):
         if key in inputs:
             try:
                 fn(inputs[key])
