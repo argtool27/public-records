@@ -148,7 +148,10 @@ Overlooked registers still to collect, in order:
    SIB and MEM Guatemala, Honducompras, SISCAE/NicaraguaCompra, SSF El Salvador. CNBS registrospublicos grids need a login
    (not used). SUGEVAL RNVI (issuers, disciplinary measures) sits behind F5 bot defence (TSPD challenge): not used. Mexico PDN Sistema 3 v2 loaded (16
    companies, 1,408 named servants/individuals; older v1 records are not exposed by the PDN site).
-6. Peru: SMV publishes board composition and material events on datosabiertos.gob.pe (group superintendencia-del-mercado-de-valores-smv),
+6. Peru (rechecked 13:20): smv.gob.pe and datosabiertos.gob.pe answer 418 (bot block), sbs.gob.pe serves a script challenge,
+   osinergmin 403, minem/ingemmet/indecopi/sunafil/contraloria apps do not answer; only gob.pe pages, portal.ingemmet (empty
+   shell) and OEFA's site answer and hold no company lists. Not routed around; ask the user for SMV/SBS files.
+   Earlier note: SMV publishes board composition and material events on datosabiertos.gob.pe (group superintendencia-del-mercado-de-valores-smv),
    but that portal answers 418 (bot block) to GitHub's runners, and geocatmin.ingemmet.gob.pe and osinergmin.gob.pe do not answer:
    not to be routed around; ask the user for the files, or use the SMV's own site (smv.gob.pe/SIMV) if it allows automated access.
 Verified 2026-12-11 (item 7): no open declaration-level customs data with trader names for Ecuador (SENAE: paid request only),
