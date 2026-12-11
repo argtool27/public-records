@@ -142,7 +142,12 @@ Overlooked registers still to collect, in order:
    granted, in process).
 4. Colombia, more: Supersociedades full NIIF statements (cash flow, OCI), MinTrabajo sanctions, SIMIT (no: individuals' traffic fines).
 5. Ecuador, Guatemala (catalogue APIs refuse GitHub: 403), Costa Rica (522), Honduras (timeout), El Salvador (no DNS): check
-   each regulator's own site (Supercias, SRI, ARCOM, MEM Ecuador; Guatecompras; SUGEF/SUGEVAL; ONCAE) case by case.
+   each regulator's own site case by case. Done 2026-12-11: SUGEF (entities, conglomerates, sanctions), SIBOIF (institutions,
+   sanctions), CNBS (remittance companies with directors and shareholders, adjusters) loaded (set regs, ca_regs collector,
+   weekly). Refuse or time out from GitHub: all gob.ec sites but Supercias (SERCOP, Superbancos, ARCERNNR), Guatecompras,
+   SIB and MEM Guatemala, Honducompras, SISCAE/NicaraguaCompra, SSF El Salvador. CNBS registrospublicos grids need a login
+   (not used). SUGEVAL RNVI (issuers) is a JavaScript app: check for a data endpoint. Mexico PDN Sistema 3 v2 loaded (16
+   companies, 1,408 named servants/individuals; older v1 records are not exposed by the PDN site).
 6. Peru: SMV publishes board composition and material events on datosabiertos.gob.pe (group superintendencia-del-mercado-de-valores-smv),
    but that portal answers 418 (bot block) to GitHub's runners, and geocatmin.ingemmet.gob.pe and osinergmin.gob.pe do not answer:
    not to be routed around; ask the user for the files, or use the SMV's own site (smv.gob.pe/SIMV) if it allows automated access.
