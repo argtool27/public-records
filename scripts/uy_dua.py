@@ -85,7 +85,9 @@ def year(f, y, sample=None):
             a = agg.get(k)
             if a is None:
                 a = agg[k] = {"name": name, "regime": reg, "doc_type": tdoc, "doc": doc, "duas": set(), "items": 0, "value": 0.0, "kg": 0.0,
-                              "ncm": collections.Counter(), "country": collections.Counter(), "office": collections.Counter(), "months": set(), "sub": collections.Counter()}
+                              "ncm": collections.Counter(), "country": collections.Counter(), "office": collections.Counter(), "months": set(), "sub": collections.Counter(), "energy": {}}
+            if ncm[:2] == "27":   # fuels and energy: kept month by month, by product heading and country
+                en = a["energy"].setdefault((month, ncm[:4], ctry), [0.0, 0.0]); en[0] += v; en[1] += kg
             a["duas"].add(key); a["items"] += 1; a["value"] += v; a["kg"] += kg
             a["ncm"][ncm] += v; a["country"][ctry] += v; a["office"][office] += 1; a["months"].add(month); a["sub"][sub] += 1
     p = pathlib.Path(f"/tmp/{SID}_{y}.jsonl.gz")
@@ -94,7 +96,8 @@ def year(f, y, sample=None):
             top = lambda c, n=8: [[k, round(v)] for k, v in c.most_common(n) if k]
             fh.write(json.dumps({"year": y, "name": a["name"], "regime": a["regime"], "doc_type": a["doc_type"], "doc": a["doc"], "declarations": len(a["duas"]), "items": a["items"],
                                  "value": round(a["value"]), "kg": round(a["kg"]), "ncm": top(a["ncm"], 10), "countries": top(a["country"]), "offices": top(a["office"], 5),
-                                 "months": sorted(a["months"]), "regimes": top(a["sub"], 5)}, ensure_ascii=False) + "\n")
+                                 "months": sorted(a["months"]), "regimes": top(a["sub"], 5),
+                                 **({"energy": [[m, h, c, round(x[0]), round(x[1])] for (m, h, c), x in sorted(a["energy"].items())]} if a["energy"] else {})}, ensure_ascii=False) + "\n")
     print(y, "declarations kept", len(duas))
     return p, len(agg)
 
@@ -105,7 +108,7 @@ def main():
     years = sorted((int(n) for n in f.nlst() if n.isdigit()), reverse=True)
     this = dt.date.today().year
     for y in years:
-        if man["years"].get(str(y), {}).get("complete") and man["years"][str(y)].get("v") == 2 and y != this:
+        if man["years"].get(str(y), {}).get("complete") and man["years"][str(y)].get("v") == 3 and y != this:
             continue
         p, n = year(f, y)
         if p is None:
@@ -114,7 +117,7 @@ def main():
             print(n, gzip.open(p, "rt", encoding="utf-8").read()[:3000]); return
         store_release(f"{SID}-files", TITLE, p)
         subprocess.run(["gh", "release", "upload", f"{SID}-files", str(p), "--clobber"], capture_output=True)
-        man["years"][str(y)] = {"complete": True, "v": 2, "traders": n, "asset": p.name, "updated": now()}
+        man["years"][str(y)] = {"complete": True, "v": 3, "traders": n, "asset": p.name, "updated": now()}
         save(f"{SID}/manifest.json", man); print(y, n)
     man["last_run"] = now(); save(f"{SID}/manifest.json", man)
 
