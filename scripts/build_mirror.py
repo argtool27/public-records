@@ -20,6 +20,7 @@ CN = {"Ecuador": "Ecuador", "Venezuela (República Bolivariana de)": "Venezuela"
       "EC": "Ecuador", "VE": "Venezuela", "GY": "Guyana", "SR": "Suriname", "PA": "Panama", "CR": "Costa Rica", "GT": "Guatemala", "HN": "Honduras", "SV": "El Salvador",
       "NI": "Nicaragua", "BZ": "Belize", "DO": "Dominican Republic", "BO": "Bolivia", "MX": "Mexico", "AR": "Argentina", "HT": "Haiti", "JM": "Jamaica", "TT": "Trinidad and Tobago",
       "BB": "Barbados", "BS": "Bahamas", "CU": "Cuba", "PR": "Puerto Rico", "CW": "Curaçao", "AW": "Aruba", "VG": "British Virgin Islands", "KY": "Cayman Islands", "BM": "Bermuda"}
+CN.update({k.upper(): v for k, v in list(CN.items())})   # DIAN writes country names in capitals (MÉXICO, PANAMÁ)
 TAIL = re.compile(r"^(.*?)\s*\(([^()]*)\)\s*$")
 
 
@@ -56,7 +57,7 @@ def main():
                 fl = "Supplier to Colombian importers" if r["flow"] == "I" else "Consignee of Colombian exporters"
                 for label, v in r.get("partners", []):
                     name, ctry, city = split_partner(label)
-                    c = CN.get(ctry)
+                    c = CN.get(ctry) or CN.get(ctry.upper())
                     if not c or len(name) < 3:
                         continue
                     e = ent(c, name)
@@ -74,7 +75,7 @@ def main():
                 for p in r.get("partners", []):
                     if len(p) < 3 or not p[0] or len(p[0]) < 3:
                         continue
-                    c = CN.get(p[2])
+                    c = CN.get(p[2]) or CN.get(str(p[2]).upper())
                     if not c:
                         continue
                     ym = f"20{r['week'][6:8]}-{r['week'][4:6]}"
