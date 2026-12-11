@@ -349,7 +349,7 @@ def br_cases(o, tmp):
 COURTS = {  # source id -> (app key, label, kept whole (all years) or by month from 2023)
     "br_stj": ("br_stj", "Brazil: Superior Court of Justice (STJ) judgments", False),
     "co_cc": ("co_cc", "Colombia: Constitutional Court judgments", False),
-    "co_registers": ("co_registers", "Colombia: Council of State, JEP and other court registers", True),
+    "co_registers": ("co_registers", "Colombia: Council of State, JEP and other court registers", False),
     "ar_saij": ("ar_saij", "Argentina: court rulings (SAIJ, incl. the Supreme Court)", False),
     "br_tcu": ("br_tcu", "Brazil: Federal Audit Court (TCU) rulings on major cases", False),
     "bz_courts": ("bz_courts", "Belize: Senior Courts judgments", False),
@@ -364,7 +364,7 @@ COURTS = {  # source id -> (app key, label, kept whole (all years) or by month f
 
 
 # per source in the app's search: (from date, text characters, field characters). The archive file keeps everything.
-APP_LIMITS = {"br_tcu": ("2014-01-01", 0, 3000), "br_stj": ("2025-01-01", 0, 1500), "co_cc": (SINCE, 8000, 2000), "ar_saij": (SINCE, 4000, 2500)}
+APP_LIMITS = {"co_registers": ("2022-01-01", 0, 2500), "br_tcu": ("2014-01-01", 0, 3000), "br_stj": ("2025-01-01", 0, 1500), "co_cc": (SINCE, 8000, 2000), "ar_saij": (SINCE, 4000, 2500)}
 
 
 def field_lines(d, cap=6000):
@@ -389,7 +389,7 @@ def courts(o, tmp):
             for line in fh:
                 r = json.loads(line)
                 since, cap, fcap = APP_LIMITS.get(sid, (SINCE, 15000, 6000))
-                if not whole and (r.get("date") or "") < since:
+                if not whole and (r.get("date") or "") < since and "Loss-of-office" not in (r.get("kind") or ""):
                     continue  # older judgments stay in the archive file (the app's storage is finite)
                 head = "\n".join(x for x in [r.get("title", ""), f"Court: {r.get('court', '')}" + (f", {r['chamber']}" if r.get("chamber") else ""),
                                              f"Case: {r['case']}" if r.get("case") else "", f"Judge / rapporteur: {r['judge']}" if r.get("judge") else "",
