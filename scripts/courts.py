@@ -396,8 +396,9 @@ def wp_pdfs(sid):
         fresh = 0
         for it in items:
             rid = f"{sid}-{it['id']}"
-            if st.has(rid) and st.recs[rid].get("archive"):
-                continue
+            prev = st.recs.get(rid, {})
+            if prev.get("archive") or "403" in (prev.get("fetch_error") or ""):
+                continue  # held, or the site refuses the file to automated requests: not retried (open the original)
             fresh += 1
             url = it.get("source_url") or ""
             title = flat(html.unescape(re.sub(r"<[^>]+>", "", (it.get("title") or {}).get("rendered", "")))) or url.rsplit("/", 1)[-1]
@@ -420,6 +421,8 @@ def wp_pdfs(sid):
                 st.put(rec); st.close(); return
             except Exception as e:
                 rec["fetch_error"] = str(e)[:120]
+                if "403" in rec["fetch_error"]:
+                    rec["note"] = "The court's server refuses automated downloads of this file: open the original."
             st.put(rec)
         page += 1
         if not fresh and page > 3 and load(f"courts/{sid}.json", {}).get("complete"):
