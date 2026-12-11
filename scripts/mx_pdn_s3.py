@@ -20,7 +20,7 @@ LIMIT = 100
 
 
 def main(only):
-    man = load(f"{SID}/manifest.json", {"source": "Mexico: Plataforma Digital Nacional, Sistema 3 (sanctioned public servants and private parties), v2 API", "url": "https://www.plataformadigitalnacional.org/sancionados"})
+    man = load(f"{SID}/manifest_{'_'.join(only) if only else 'all'}.json", {"source": "Mexico: Plataforma Digital Nacional, Sistema 3 (sanctioned public servants and private parties), v2 API", "url": "https://www.plataformadigitalnacional.org/sancionados"})
     providers = json.loads(get(BASE + "/providers", pause=1))["data"]
     print(f"{len(providers)} providers")
     today = now()[:10]
@@ -70,7 +70,7 @@ def main(only):
         if stopped:
             break
     man.update({"last_run": now(), "providers": [p["id"] for p in providers]})
-    save(f"{SID}/manifest.json", man)
+    save(f"{SID}/manifest_{'_'.join(only) if only else 'all'}.json", man)
 
 
 if __name__ == "__main__":
