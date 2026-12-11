@@ -133,14 +133,27 @@ class Store:
         with gzip.open(self.path, "wt", encoding="utf-8") as fh:
             for r in sorted(self.recs.values(), key=lambda x: x.get("date") or "", reverse=True):
                 fh.write(json.dumps(r, ensure_ascii=False) + "\n")
-        store_release(REL, REL_TITLE, self.path)
-        gh("release", "upload", REL, str(self.path), "--clobber")
+        def up(tag, title, path):
+            for i in range(8):  # GitHub's API limit can be used up by other jobs: wait it out rather than lose the run's records
+                if gh("release", "view", tag).returncode != 0:
+                    gh("release", "create", tag, "--title", title, "--notes", "Court records collected by courts.py; replaced on each run.")
+                r = gh("release", "upload", tag, str(path), "--clobber")
+                if r.returncode == 0:
+                    try:
+                        import b2
+                        b2.upload(str(path), f"public-records/{tag}/{pathlib.Path(path).name}")
+                    except Exception as e:
+                        print("B2 copy skipped:", str(e)[:120])
+                    return True
+                print("upload failed, waiting:", (r.stderr or "")[:160])
+                time.sleep(90 * (i + 1))
+            return False
+        ok = up(REL, REL_TITLE, self.path)
         for p in self.zips.values():
-            store_release(f"courts-{self.sid}", f"Court records, originals: {self.sid}", p)
-            gh("release", "upload", f"courts-{self.sid}", str(p), "--clobber")
+            up(f"courts-{self.sid}", f"Court records, originals: {self.sid}", p)
         man = load(f"courts/{self.sid}.json", {})
         man.update(extra or {})
-        man.update({"source": self.sid, "records": len(self.recs), "new_last_run": self.new, "last_run": now(),
+        man.update({"source": self.sid, "records": len(self.recs), "new_last_run": self.new, "last_run": now(), "uploaded": ok,
                     "newest": max((r.get("date") or "" for r in self.recs.values()), default=""),
                     "oldest": min((r.get("date") or "9" for r in self.recs.values()), default="")})
         save(f"courts/{self.sid}.json", man)
