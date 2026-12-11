@@ -9,6 +9,8 @@ import datetime as dt
 import xml.etree.ElementTree as ET
 from common import DEADLINE, load, now, save, store_release
 
+import os
+TEST = os.environ.get("TEST") == "1"
 SID, TITLE = "uy_dua", "Uruguay: customs declarations by importer and exporter (DNA, DUA diarios)"
 HOST, BASE = "ftp.aduanas.gub.uy", "DUA Diarios XML"
 
@@ -27,6 +29,8 @@ def num(x):
 def year(f, y, sample=None):
     f.cwd(str(y))
     names = sorted(n for n in f.nlst() if n.lower().endswith(".zip"))
+    if TEST:
+        names = names[40:43]
     agg, first = {}, True
     for n in names:
         if time.time() > DEADLINE:
@@ -96,6 +100,8 @@ def main():
         p, n = year(f, y)
         if p is None:
             break
+        if TEST:
+            print(n, gzip.open(p, "rt", encoding="utf-8").read()[:3000]); return
         store_release(f"{SID}-files", TITLE, p)
         subprocess.run(["gh", "release", "upload", f"{SID}-files", str(p), "--clobber"], capture_output=True)
         man["years"][str(y)] = {"complete": True, "traders": n, "asset": p.name, "updated": now()}

@@ -4,9 +4,11 @@ on:
   schedule:
     - cron: "20 5 * * *"
   workflow_dispatch:
+    inputs:
+      test: { description: "1 = three files only, print, store nothing", required: false, default: "0" }
 
 concurrency:
-  group: uy-dua
+  group: uy-dua-${{ inputs.test || '0' }}
   cancel-in-progress: false
 
 permissions:
@@ -22,6 +24,7 @@ jobs:
         continue-on-error: true
         env:
           MINUTES: "340"
+          TEST: ${{ inputs.test || '0' }}
           GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
         run: cd scripts && python3 uy_dua.py
       - name: Save
