@@ -509,8 +509,13 @@ def uruguay_open(sh, folder):
                                "k": (r.get("Descripción Código CIIU principal") or "").strip()[:140], "a": ", ".join(x for x in ((r.get("Dirección Estab. Principal ") or "").strip(), (r.get("Departamento Estab. Principal") or "").strip()) if x and x != "S/D"),
                                "h": "; ".join(x for x in (("Trades as " + (r.get("Nombre comercial") or "").strip()) if (r.get("Nombre comercial") or "").strip() not in ("", "S/D", nm) else "", ("Website " + web) if web not in ("", "S/D") else "") if x),
                                "x": "https://www.gub.uy/ministerio-industria-energia-mineria/dei", "src": "Uruguay industrial companies directory (MIEM DEI)"}); n += 1
+    mp = os.path.join(folder, "icij_pep_matches.json")   # people on the list whose full name is an officer in the ICIJ Offshore Leaks data
+    matches = json.load(open(mp)) if os.path.exists(mp) else {}
     for r in rows("lista-actualizada-de-pep"):
         nm = (r.get("NOMBRE") or "").strip()
+        for m in matches.get(nm, []):
+            sh.person("Uruguay", {"n": nm.title(), "r": f"FLAG, same full name in offshore leaks: {m['role']} {m['entity']} ({m['jur']}; {m['source']}; linked to {m['linked']}). A name match to verify, not proof",
+                                  "co": m["entity"], "x": "https://www.gub.uy/secretaria-nacional-lucha-contra-lavado-activos-financiamiento-terrorismo/"}); n += 1
         if len(nm) > 3:
             sh.person("Uruguay", {"n": nm.title(), "r": "Politically exposed person: " + (r.get("CARGO") or "").strip().capitalize() + (f" (CI {r['CI'].strip()})" if (r.get("CI") or "").strip() else ""), "co": (r.get("ORGANISMO") or "").strip(),
                                   "x": "https://www.gub.uy/secretaria-nacional-lucha-contra-lavado-activos-financiamiento-terrorismo/"}); n += 1
