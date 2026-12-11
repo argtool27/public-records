@@ -194,6 +194,34 @@ def argentina_ddjj(sh, tmp):
     for (cuit, name), ds in listed.items():
         sh.person("Argentina", {"n": name, "r": f"Declared listed securities and funds (asset declarations): {'; '.join(list(ds)[:40])}" + (f"; CUIT {cuit}" if cuit else ""), "co": "Listed securities", "x": X})
         n += 1
+    # declared activities before taking office and after leaving it: employers, own firms, unpaid posts
+    si = lambda v: (v or "").strip() if (v or "").strip() not in ("Sin información", "No", "Si") else ""
+    XA = "https://datos.jus.gob.ar/dataset/declaraciones-juradas-de-actividades-anteriores-y-posteriores-a-la-funcion-publica"
+    seen = set()
+    def acts(rows, after):
+        nonlocal n
+        for r in rows:
+            name = si(r.get("apellidos_nombres"))
+            if len(name) < 4:
+                continue
+            post = "; ".join(x for x in (si(r.get("cargo_cese" if after else "cargo_actual")), si(r.get("cargo_descripcion")), si(r.get("cargo_jurisdiccion")),
+                                         (("left " if after else "from ") + r.get("cargo_fecha_cese" if after else "cargo_fecha_inicio", "")[:10]) if r.get("cargo_fecha_cese" if after else "cargo_fecha_inicio") else "") if x)
+            head = ("After leaving office" if after else "Before taking office") + f" ({post})"
+            idn = ("; CUIT " + r["cuit_cuil"]) if r.get("cuit_cuil") else ""
+            for co, cuit, what in ((si(r.get("relacion_dependencia_empleador")), si(r.get("relacion_dependencia_empleador_cuit")), "; ".join(x for x in ("employee", si(r.get("categoria_ocupacional_relacion_dependencia")), si(r.get("puesto_actual" if after else "ultimo_puesto_ocupado")), si(r.get("puesto_actual_descripcion" if after else "ultimo_puesto_ocupado_descripcion")),
+                                     si(r.get("relacion_dependencia_sector")), ("from " + r["relacion_dependencia_fecha_inicio"][:10]) if r.get("relacion_dependencia_fecha_inicio") else "", ("to " + r["relacion_dependencia_fecha_cese"][:10]) if r.get("relacion_dependencia_fecha_cese") else "") if x)),
+                                   (si(r.get("trabajo_independiente_razon_social")), "", "; ".join(x for x in ("own business or independent work", si(r.get("categoria_ocupacional_trabajo_independiente")), si(r.get("trabajo_independiente_sector")), ("from " + r["trabajo_independiente_fecha_inicio"][:10]) if r.get("trabajo_independiente_fecha_inicio") else "") if x)),
+                                   (si(r.get("actividad_ad_honorem_entidad")), si(r.get("actividad_ad_honorem_entidad_cuit")), "; ".join(x for x in ("unpaid post", si(r.get("actividad_ad_honorem_descripcion")), si(r.get("actividad_ad_honorem_propositos"))[:160], ("from " + r["actividad_ad_honorem_fecha_inicio"][:10]) if r.get("actividad_ad_honorem_fecha_inicio") else "") if x))):
+                if len(co) < 3 or (name, co.upper(), after) in seen:
+                    continue
+                seen.add((name, co.upper(), after))
+                sh.person("Argentina", {"n": name, "r": f"{head}: {what}{idn}"[:800], "co": co, "t": (f"{cuit[:2]}-{cuit[2:10]}-{cuit[10:]}" if len(cuit) == 11 else ""), "x": XA})
+                n += 1
+    for x in release_assets("ar_justicia-files"):
+        m = re.search(r"ddjj-actividades-(anteriores|posteriores)-funcion-publica-\d{8}\.csv\.gz$", x["name"])
+        if m:
+            f = fetch(x["url"], tmp / ("dja_" + m.group(1) + ".csv.gz"))
+            acts(csv.DictReader(io.TextIOWrapper(gzip.open(f, "rb"), encoding="utf-8-sig", errors="replace")), m.group(1) == "posteriores")
     return n
 
 
