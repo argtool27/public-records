@@ -71,11 +71,15 @@ def gh(*args, check=False):
     return subprocess.run(["gh", *args], capture_output=True, text=True, check=check)
 
 
+OPEN = []  # stores not yet written back: saved even if the source fails part-way
+
+
 class Store:
     """Records of one source: loaded from the release file, merged by id, written back at the end."""
 
     def __init__(self, sid):
-        self.sid, self.recs, self.new = sid, {}, 0
+        self.sid, self.recs, self.new, self.closed = sid, {}, 0, False
+        OPEN.append(self)
         self.path = TMP / f"{sid}.jsonl.gz"
         r = gh("release", "download", REL, "-p", self.path.name, "-O", str(self.path), "--clobber")
         if r.returncode == 0 and self.path.exists():
@@ -114,6 +118,9 @@ class Store:
         return f"https://github.com/argtool27/public-records/releases/download/courts-{self.sid}/{z.name}#{name}"
 
     def close(self, extra=None):
+        if self.closed:
+            return
+        self.closed = True
         with gzip.open(self.path, "wt", encoding="utf-8") as fh:
             for r in sorted(self.recs.values(), key=lambda x: x.get("date") or "", reverse=True):
                 fh.write(json.dumps(r, ensure_ascii=False) + "\n")
@@ -268,37 +275,65 @@ def saij_rec(uuid, a, kind):
             "fields": {"metadata": md, "content": c}}
 
 
+def saij_total(f):
+    j = jget(SAIJ.format(o=0, p=1, f=urllib.parse.quote(f)), timeout=90)
+    cats = (j.get("searchResults") or {}).get("categoriesResultList") or []
+    return next((c["facetChildren"][0]["facetHits"] for c in cats if c.get("facetName") == "Total" and c.get("facetChildren")), 0)
+
+
+def saij_slice(st, f, kind):
+    """Every record of one facet slice (kept under SAIJ's 1,000-result paging limit)."""
+    o, got = 0, 0
+    while left() > 300:
+        rows = saij_rows(f, o)
+        if not rows:
+            break
+        for u, a in rows:
+            st.put(saij_rec(u, a, kind)); got += 1
+        o += len(rows)
+        if o >= 1000:
+            break
+    return got
+
+
 def ar_saij():
+    """Rulings by month (by day where a month holds more than SAIJ pages through), newest month first and re-read each run
+    for the last three months; plus every Supreme Court (CSJN) ruling from 2000 on, by year and month."""
     st = Store("ar_saij")
     man = load("courts/ar_saij.json", {})
-    for facet, kind, key in (("Total|Tipo de Documento/Jurisprudencia/Fallo", "Ruling (fallo)", "fallo"),
-                             ("Total|Tipo de Documento/Jurisprudencia/Sentencia", "Judgment (sentencia)", "sentencia")):
-        # newest first until a page is all known, then continue the walk back to 2023
-        o, known_pages = 0, 0
-        while left() > 300 and known_pages < 2 and o < 5000:
-            rows = saij_rows(facet, o)
-            if not rows:
+    done = set(man.get("slices_done", []))
+    today = now()[:10]
+    months = []
+    for y in range(int(today[:4]), 2022, -1):
+        for m in range(12, 0, -1):
+            if f"{y}-{m:02d}" <= today[:7]:
+                months.append((y, m))
+    recent = {f"{y}-{m:02d}" for y, m in months[:3]}
+    plan = [("Total|Tipo de Documento/Jurisprudencia/Fallo", "Ruling (fallo)", months, "fallo")]
+    csjn = [(y, m) for y in range(int(today[:4]), 1999, -1) for m in range(12, 0, -1) if f"{y}-{m:02d}" <= today[:7]]
+    plan.append(("Total|Tipo de Documento/Jurisprudencia/Fallo|Tribunal/CORTE SUPREMA DE JUSTICIA DE LA NACION", "Supreme Court ruling (CSJN)", csjn, "csjn"))
+    for base, kind, ms, tag in plan:
+        for y, m in ms:
+            key = f"{tag}:{y}-{m:02d}"
+            if left() < 300:
                 break
-            fresh = 0
-            for u, a in rows:
-                if not st.has("SAIJ" + u):
-                    fresh += 1
-                st.put(saij_rec(u, a, kind))
-            known_pages = known_pages + 1 if not fresh else 0
-            o += len(rows)
-        back = man.get(f"back_{key}", 0)
-        while left() > 300 and not man.get(f"done_{key}"):
-            rows = saij_rows(facet, back)
-            if not rows:
-                man[f"done_{key}"] = True; break
-            recs = [saij_rec(u, a, kind) for u, a in rows]
-            for r in recs:
-                st.put(r)
-            back += len(rows)
-            man[f"back_{key}"] = back
-            if all((r["date"] or "9") < SINCE for r in recs):
-                man[f"done_{key}"] = True
-    st.close({k: v for k, v in man.items() if k.startswith(("back_", "done_"))})
+            if key in done and f"{y}-{m:02d}" not in recent:
+                continue
+            f = f"{base}|Fecha/{y}/{m:02d}"
+            try:
+                n = saij_total(f)
+                if n <= 1000:
+                    saij_slice(st, f, kind)
+                else:
+                    for d in range(1, 32):
+                        saij_slice(st, f"{f}/{d:02d}", kind)
+                done.add(key)
+                print("saij", key, n)
+            except Stop:
+                break
+            except Exception as e:
+                print("saij", key, "error", str(e)[:160])
+    st.close({"slices_done": sorted(done)})
 
 
 # ---------------------------------------------------------------- Brazil, TCU
@@ -449,4 +484,12 @@ def us_courts_api():
 if __name__ == "__main__":
     sid = sys.argv[1]
     fn = {"br_stj": br_stj, "co_cc": co_cc, "ar_saij": ar_saij, "br_tcu": br_tcu, "us_courts": us_courts}.get(sid)
-    fn() if fn else wp_pdfs(sid)
+    try:
+        fn() if fn else wp_pdfs(sid)
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        print("stopped early:", repr(e)[:300])
+    finally:
+        for st in OPEN:
+            st.close()
