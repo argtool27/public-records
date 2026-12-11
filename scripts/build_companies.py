@@ -738,6 +738,69 @@ def uruguay_anp_arribos(sh, tmp):
     return len(groups)
 
 
+def chile_sanantonio(sh, tmp):
+    """Chile: Port of San Antonio, from its port community system's public data: every port-usage request (vessel, IMO,
+    flag, shipping agency, shipping line, service, terminal and berth, previous and next port, ETA/ETD, cargo operations
+    and quantities) and the port's register of companies (exporters, customs agencies, carriers, shipping agencies...) with
+    RUT, address and category. Searchable by vessel, agency, line and company."""
+    import collections
+    a = release_assets("cl_sanantonio-files")
+    X = "https://eps-hmi.pcspuertosanantonio.cl/information/ship-trail/public"
+    load = lambda f: json.load(gzip.open(fetch(f["url"], tmp / "cl_sai.json.gz"), "rt", encoding="utf-8"))
+    reqs = {}
+    for f in sorted((x for x in a if "_requests_" in x["name"]), key=lambda x: ("current" in x["name"], x["name"])):
+        try:
+            d = load(f)
+        except Exception:
+            continue
+        for r in d if isinstance(d, list) else d.get("content") or []:
+            p = r.get("portUsageRequestDto") or {}
+            if p.get("id") and (p.get("ship") or {}).get("name"):
+                reqs[p["id"]] = r
+    nm = lambda o: ((o or {}).get("businessName") or (o or {}).get("name") or (o or {}).get("description") or "").strip()
+    LT = {"CONTENE": "containers", "GRLIQ": "liquid bulk", "GRSOL": "dry bulk", "FRACC": "break bulk", "VEHIC": "vehicles"}
+    def line(r):
+        p = r["portUsageRequestDto"]; sp = p["ship"]
+        loc = (r.get("assignedLocationDto") or [{}])[0]
+        ops = "; ".join(x for x in (" ".join(y for y in (nm(o.get("operationType")).lower(), LT.get(nm(o.get("loadType")), nm(o.get("loadType")).lower()), f"{o['quantity']:,.0f}" if isinstance(o.get("quantity"), (int, float)) and o["quantity"] else "") if y) for o in r.get("operations") or []) if x)
+        return "; ".join(x for x in (sp["name"] + (f" (IMO {sp['imo']})" if sp.get("imo") else ""), ("flag " + nm(sp.get("country")).title()) if sp.get("country") else "", nm(sp.get("shipType")).capitalize(),
+                                    ("agency " + nm(p.get("shippingAgency"))) if p.get("shippingAgency") else "", ("line " + nm(p.get("shippingCompany"))) if p.get("shippingCompany") else "", ("service " + nm(p.get("serviceType"))) if p.get("serviceType") else "",
+                                    ("terminal " + nm(p.get("terminal"))) if p.get("terminal") else "", nm(loc.get("assignedLocation")), ("from " + nm(p.get("previousPort")).title()) if p.get("previousPort") else "", ("to " + nm(p.get("nextPort")).title()) if p.get("nextPort") else "",
+                                    ("ETA " + p["eta"][:16].replace("T", " ")) if p.get("eta") else "", ("ETD " + p["etd"][:16].replace("T", " ")) if p.get("etd") else "", ("operations: " + ops) if ops else "", ("voyage " + str(p["travelNumber"])) if p.get("travelNumber") else "",
+                                    ("request " + p["supNumber"]) if p.get("supNumber") else "", nm(p.get("status")).lower()) if x)
+    slug = lambda v: re.sub(r"[^A-Z0-9]", "", __import__("unicodedata").normalize("NFKD", v).encode("ascii", "ignore").decode().upper())[:28]
+    groups = collections.defaultdict(list)
+    for r in reqs.values():
+        p = r["portUsageRequestDto"]
+        groups[("V", p["ship"]["name"].strip())].append(r)
+        for kind, o in (("A", p.get("shippingAgency")), ("L", p.get("shippingCompany"))):
+            if len(nm(o)) >= 2:
+                groups[(kind, nm(o))].append(r)
+    lab = {"V": "Vessel calling at the Port of San Antonio", "A": "Shipping agency at the Port of San Antonio", "L": "Shipping line at the Port of San Antonio"}
+    n = 0
+    for (kind, v), rs in groups.items():
+        rs.sort(key=lambda r: r["portUsageRequestDto"].get("eta") or "", reverse=True)
+        p0 = rs[0]["portUsageRequestDto"]
+        rid = "CLSAI" + kind + slug(v)
+        sh.company("Chile", {"id": rid, "n": v, "e": lab[kind], "s": f"{len(rs)} port call{'s' if len(rs) != 1 else ''} at San Antonio; latest ETA {(p0.get('eta') or '')[:10]}" + (f"; IMO {p0['ship'].get('imo')}, flag {nm(p0['ship'].get('country')).title()}" if kind == "V" and p0["ship"].get("imo") else ""),
+                             "a": "San Antonio, Valparaíso Region", "x": X, "src": "Chile Port of San Antonio vessel calls and port companies (port community system)"})
+        sh.detail("Chile", rid, {"kv": [[(r["portUsageRequestDto"].get("eta") or "")[:10], line(r)[:900]] for r in rs[:200]]})
+        n += 1
+    for f in (x for x in a if x["name"].endswith("_companies.json.gz")):
+        d = load(f)
+        for c in d if isinstance(d, list) else d.get("content") or []:
+            name = (c.get("businessName") or c.get("shortName") or "").strip()
+            if len(name) < 3:
+                continue
+            idt, idv = nm({"name": (c.get("identifierType") or {}).get("elementCode")}), (c.get("identifier") or "").strip()
+            addr = (c.get("address") or "").strip()
+            sh.company("Chile", {"id": f"CLSAIC{c.get('id')}", "n": name, "t": f"{idt or 'ID'} {idv}" if idv else "", "e": "Company on the Port of San Antonio register: " + (nm(c.get("companyCategorie")) or nm(c.get("companyType"))).capitalize(),
+                                 "s": "; ".join(x for x in (nm(c.get("companyType")).capitalize(), nm(c.get("companyStatus")), nm(c.get("country")).title()) if x), "a": "" if addr.upper() in ("FALSE", "TRUE", "") else addr, "x": X,
+                                 "src": "Chile Port of San Antonio vessel calls and port companies (port community system)"})
+            n += 1
+    return n
+
+
 def brazil_aneel(sh, tmp):
     """Brazil: the power regulator's open data (ANEEL): every sector agent (generation, transmission, distribution,
     trading) with CNPJ; every power plant with type, fuel, capacity, phase and its owners with their percentages; and the
@@ -2360,7 +2423,7 @@ def main():
     if only:  # a fast build of some countries; the apps keep every other country's live files
         g = globals()
         for name, country, pair in (("peru", "Peru", False), ("argentina", "Argentina", True), ("argentina_bo", "Argentina", False),
-                                    ("argentina_rns", "Argentina", False), ("argentina_ddjj", "Argentina", False), ("argentina_bcra", "Argentina", False), ("argentina_cnv", "Argentina", False), ("argentina_afip", "Argentina", False), ("chile", "Chile", False), ("chile_sma", "Chile", False), ("chile_contracts", "Chile", False), ("brazil_contracts", "Brazil", False), ("chile_probidad", "Chile", False),
+                                    ("argentina_rns", "Argentina", False), ("argentina_ddjj", "Argentina", False), ("argentina_bcra", "Argentina", False), ("argentina_cnv", "Argentina", False), ("argentina_afip", "Argentina", False), ("chile", "Chile", False), ("chile_sma", "Chile", False), ("chile_sanantonio", "Chile", False), ("chile_contracts", "Chile", False), ("brazil_contracts", "Brazil", False), ("chile_probidad", "Chile", False),
                                     ("chile_cmf", "Chile", True), ("brazil", "Brazil", True), ("brazil_cvm", "Brazil", True), ("brazil_tse", "Brazil", False), ("brazil_aneel", "Brazil", False), ("brazil_paranagua", "Brazil", False), ("brazil_santos", "Brazil", False), ("brazil_cvm_extra", "Brazil", False),
                                     ("colombia", "Colombia", False), ("paraguay", "Paraguay", False), ("paraguay_sanciones", "Paraguay", False), ("mexico", "Mexico", False),
                                     ("mexico_denue", "Mexico", False), ("ecuador", "Ecuador", False), ("uruguay", "Uruguay", False), ("uruguay_anp_arribos", "Uruguay", False),
@@ -2424,6 +2487,10 @@ def main():
         counts["Uruguay port arrivals: vessels and shipping agents (ANP)"] = uruguay_anp_arribos(sh, tmp)
     except Exception as e:
         errors.append(f"uruguay_anp_arribos: {e!r}"[:300])
+    try:
+        counts["Chile Port of San Antonio: vessel calls, agencies, lines and port companies"] = chile_sanantonio(sh, tmp)
+    except Exception as e:
+        errors.append(f"chile_sanantonio: {e!r}"[:300])
     try:
         counts["Brazil power sector: agents, plants with owners, ownership chains (ANEEL)"] = brazil_aneel(sh, tmp)
     except Exception as e:
