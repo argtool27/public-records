@@ -53,8 +53,21 @@ def main():
                 continue
             seen.add((m["entity"], m["role"]))
             sh.person(C, {"n": name.title(), "r": f"FLAG, same full name in offshore leaks: {m['role']} {m['entity']} ({m['jur']}; {m['source']}; officer linked to Brazil). A name match to verify, not proof", "co": m["entity"], "x": X}); flags += 1
-            office = "; ".join(dict.fromkeys(f"{r[3].strip().capitalize()}, {r[5].strip()}" for r in rs))[:300]
-            sh2.person(C, {"n": name.title(), "r": f"FLAG: politically exposed person ({office}; CPF {cpf}) with the same full name as an offshore officer linked to Brazil: {m['role']} {m['entity']} ({m['jur']}; {m['source']}). A name match to verify, not proof", "co": m["entity"], "x": X + "#offshore-flags"})
+    # the short list: one line per name and offshore company, readable
+    byname = collections.defaultdict(list)
+    for (cpf, name), rs in people.items():
+        if " ".join(norm(name)) in matches:
+            byname[" ".join(norm(name))].append((cpf, name, rs))
+    for k, ps in byname.items():
+        offices = "; ".join(f"{', '.join(dict.fromkeys(r[3].strip().capitalize() + ' of ' + r[5].strip().title() for r in rs))} (CPF {cpf})" for cpf, _, rs in ps)[:500]
+        warn = f" NOTE: {len(ps)} different people on the PEP list share this name, so the match is weaker." if len(ps) > 1 else ""
+        ents = collections.defaultdict(list)
+        for m in matches[k]:
+            if m["role"] not in ents[(m["entity"], m["jur"], m["source"])]:
+                ents[(m["entity"], m["jur"], m["source"])].append(m["role"])
+        for (ent, jur, src), roles in ents.items():
+            sh2.person(C, {"n": ps[0][1].title(), "r": f"OFFSHORE: {', '.join(roles)} of {ent} ({'; '.join(x for x in (jur, src) if x)}). PUBLIC OFFICE: {offices}.{warn} Same full name only: verify before relying on it",
+                           "co": ent, "x": X + "#offshore-flags"})
     bc.DT_META.clear()
     shards = bc.write(sh, out)
     for x in shards:
@@ -64,7 +77,7 @@ def main():
     shards2 = bc.write(sh2, out / "flags")
     for x in shards2:
         (out / "flags" / "z" / x["zip"]).rename(out / "z" / ("pf_" + x["zip"])); x["zip"], x["set"] = "pf_" + x["zip"], "pepflag"
-    (out / "pepflag.json").write_text(json.dumps({"counts": {"Brazil politically exposed persons whose name is in the offshore leaks": flags}, "shards": shards2}, ensure_ascii=False))
+    (out / "pepflag.json").write_text(json.dumps({"counts": {"Brazil politically exposed persons whose name is in the offshore leaks": len(byname)}, "shards": shards2}, ensure_ascii=False))
     print(json.dumps({"people": len(people), "rows": len(rows), "flags": flags, "flagged_names": len(matches), "shards": len(shards), "mb": round(sum(s["bytes"] for s in shards) / 1e6, 1)}))
 
 
