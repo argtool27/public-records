@@ -16,6 +16,8 @@ def g(u):
             time.sleep(1)
             return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=300).read()
         except Exception as e:
+            if getattr(e, "code", 0) in (403, 404):
+                return b""
             time.sleep(10 * (i + 1))
     return b""
 
@@ -91,32 +93,56 @@ def week(tag, files):
 
 
 def main():
-    man = load(f"{SID}/manifest.json", {"source": TITLE, "weeks": {}})
+    """Weeks are independent: each is one file in the release, pe_aduanas2_<week>. The weeks linked on SUNAT's page come
+    first; then, with YEARS=a-b, every Monday-to-Sunday week of those years is tried at the same public address (SUNAT
+    leaves older weekly files there after it drops them from the page). A week already in the release is skipped."""
+    import datetime as dt, os
+    have = set(subprocess.run(["gh", "release", "view", f"{SID}-files", "--json", "assets", "-q", ".assets[].name"], capture_output=True, text=True).stdout.split())
     h = g(B + "/aduanas/informae/presentacion_bases_web.htm").decode("latin-1")
     weeks = collections.defaultdict(dict)
     for u in re.findall(r'href="([^"]+\.zip)"', h, re.I):
         m = re.search(r"[\\/](x|ma|mb)(\d{8})\.zip$", u, re.I)
         if m:
             weeks[m.group(2)][m.group(1).lower()] = u.replace("\\", "/")
-    for tag, us in sorted(weeks.items(), key=lambda kv: kv[0][4:] + kv[0][2:4] + kv[0][:2], reverse=True):
-        if man["weeks"].get(tag, {}).get("v") == 2 or time.time() > DEADLINE:
+    listed = set(weeks)
+    yrs = os.environ.get("YEARS", "")
+    if yrs:
+        lo, hi = (int(x) for x in yrs.split("-"))
+        d = dt.date(hi, 12, 31)
+        d -= dt.timedelta(days=d.weekday())           # the Monday of that week
+        while d.year >= lo:
+            e = d + dt.timedelta(days=6)
+            tag = f"{d.day:02d}{e.day:02d}{e.month:02d}{e.year % 100:02d}"
+            if e <= dt.date.today() and tag not in weeks:
+                weeks[tag] = {k: f"/aduanas/informae/{k}{tag}.zip" for k in ("ma", "mb", "x")}
+            d -= dt.timedelta(days=7)
+    key = lambda t: t[6:8] + t[4:6] + t[2:4]
+    misses = 0
+    for tag, us in sorted(weeks.items(), key=lambda kv: key(kv[0]), reverse=True):
+        if yrs and not (lo <= 2000 + int(tag[6:8]) <= hi):
+            continue
+        if f"{SID}2_{tag}.jsonl.gz" in have or time.time() > DEADLINE:
             continue
         files = {}
         for k, u in us.items():
             raw = g(B + u)
             if raw[:2] != b"PK":
                 continue
-            orig = pathlib.Path(f"/tmp/{SID}_orig_{k}{tag}.zip"); orig.write_bytes(raw)
-            store_release(f"{SID}-originals", TITLE + " (files as published)", orig)
+            if tag in listed:   # the files still on SUNAT's page are also kept as published
+                orig = pathlib.Path(f"/tmp/{SID}_orig_{k}{tag}.zip"); orig.write_bytes(raw)
+                store_release(f"{SID}-originals", TITLE + " (files as published)", orig)
             z = zipfile.ZipFile(io.BytesIO(raw)); files[k] = z.read(z.namelist()[0])
         if "ma" not in files and "x" not in files:
+            misses += 1
+            if misses > 20:
+                print("no files for 20 weeks in a row: stopping at", tag); break
             continue
+        misses = 0
         p, n = week(tag, files)
-        store_release(f"{SID}-files", TITLE, p)
-        subprocess.run(["gh", "release", "upload", f"{SID}-files", str(p), "--clobber"], capture_output=True)
-        man["weeks"][tag] = {"done": True, "v": 2, "traders": n, "asset": p.name, "updated": now()}
-        save(f"{SID}/manifest.json", man); print(tag, n)
-    man["last_run"] = now(); save(f"{SID}/manifest.json", man)
+        p2 = p.with_name(f"{SID}2_{tag}.jsonl.gz"); p.rename(p2)
+        store_release(f"{SID}-files", TITLE, p2)
+        subprocess.run(["gh", "release", "upload", f"{SID}-files", str(p2), "--clobber"], capture_output=True)
+        print(tag, n)
 
 
 if __name__ == "__main__":

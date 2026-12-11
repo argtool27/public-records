@@ -529,7 +529,10 @@ def peru_customs(sh, folder):
     import pycountry
     cn = lambda c: getattr(pycountry.countries.get(alpha_2=c), "name", c) if c else ""
     ents = {}
-    for f in sorted(glob.glob(os.path.join(folder, "pe_aduanas_*.jsonl.gz"))):
+    best = {}
+    for f in sorted(glob.glob(os.path.join(folder, "pe_aduanas*_*.jsonl.gz"))):   # the newest version of each week
+        best[f[-17:-9]] = f
+    for f in sorted(best.values()):
         for line in gzip.open(f, "rt", encoding="utf-8"):
             r = json.loads(line)
             name = r["name"].strip()
@@ -538,6 +541,7 @@ def peru_customs(sh, folder):
             e = ents.setdefault(r["doc"] or ("N:" + bc._pkey(name)), {"n": name, "doc": r["doc"], "dt": r.get("doc_type", ""), "tot": {}, "decl": {}, "kg": {}, "ncm": {}, "ctry": collections.Counter(), "port": collections.Counter(),
                                                                        "par": collections.Counter(), "en": [], "weeks": set(), "ch": collections.Counter()})
             fl = "Imports" if r["flow"] == "I" else "Exports"
+            e.setdefault("yv", {})["20" + r["week"][6:8]] = e.setdefault("yv", {}).get("20" + r["week"][6:8], 0) + r["fob"]
             e["tot"][fl] = e["tot"].get(fl, 0) + r["fob"]; e["decl"][fl] = e["decl"].get(fl, 0) + r["declarations"]; e["kg"][fl] = e["kg"].get(fl, 0) + r["kg"]; e["weeks"].add(r["week"])
             for k, v, d in r["ncm"]:
                 x = e["ncm"].setdefault((fl, k), [0, d]); x[0] += v; e["ch"][k[:2]] += v
@@ -559,7 +563,7 @@ def peru_customs(sh, folder):
                             "s": "; ".join(f"{fl} USD {v:,} FOB" for fl, v in sorted(e["tot"].items(), key=lambda x: -x[1])) + f" (weeks to {ws[0]}–{ws[-1]})",
                             "k": ("Main: " + "; ".join(f"{d or HS.get(c[:2], c)} ({c})" for (fl, c), (v, d) in prods[:3]))[:180], "x": "http://www.aduanet.gob.pe/aduanas/informae/presentacion_bases_web.htm",
                             "o": "; ".join(f"{nm} ({'supplier' if fl == 'Imports' else 'consignee'})" for (fl, nm), v in e["par"].most_common(12))[:900],
-                            "src": "Peru customs declarations (SUNAT weekly databases)", "g": ",".join(c for c, _ in e["ch"].most_common(8) if c in HS), "v": sum(e["tot"].values())}
+                            "src": "Peru customs declarations (SUNAT weekly databases)", "g": ",".join(c for c, _ in e["ch"].most_common(8) if c in HS), "v": sum(e["tot"].values()), "yv": ",".join(f"{y}:{v}" for y, v in sorted(e.get("yv", {}).items(), reverse=True))}
         energy_fields(rec, [c for c, _ in e["ecodes"].most_common()] if e.get("ecodes") else [])
         sh.company("Peru", rec)
         d = {"kv": [[f"{fl} (FOB, USD)", f"{v:,}"] for fl, v in e["tot"].items()] + [[f"{fl}: declarations", f"{v:,}"] for fl, v in e["decl"].items()] + [[f"{fl}: net weight (kg)", f"{v:,}"] for fl, v in e["kg"].items()]
