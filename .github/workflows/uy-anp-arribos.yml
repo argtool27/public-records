@@ -9,7 +9,7 @@ on:
       detail: { description: "1 = detailed listing for the last two weeks", required: false, default: "" }
 
 concurrency:
-  group: uy-anp-arribos
+  group: uy-anp-arribos-${{ inputs.detail }}
   cancel-in-progress: false
 
 permissions:
@@ -26,4 +26,4 @@ jobs:
           GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
           UY_FROM: ${{ inputs.from }}
           UY_DETAIL: ${{ inputs.detail }}
-        run: pip -q install pypdf playwright && python3 -m playwright install --with-deps chromium >/dev/null && cd scripts && python3 uy_anp_arribos.py
+        run: sudo apt-get install -y -qq poppler-utils >/dev/null && pip -q install pypdf playwright && python3 -m playwright install --with-deps chromium >/dev/null && cd scripts && python3 uy_anp_arribos.py

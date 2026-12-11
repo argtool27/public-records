@@ -719,9 +719,21 @@ def uruguay_anp_arribos(sh, tmp):
             calls[(d["call"], d["voy"], d["vessel"])] = d
     if not calls:
         return 0
+    det = {}
+    for f in (x for x in release_assets("uy_anp_arribos-files") if "detalle" in x["name"] and x["name"].endswith(".jsonl.gz")):
+        try:
+            for l in gzip.open(fetch(f["url"], tmp / "uy_anp_d.jsonl.gz"), "rt", encoding="utf-8"):
+                r = json.loads(l)
+                det[(r["call"], r["voy"])] = r
+        except Exception:
+            continue
+    for k, d in calls.items():
+        d["det"] = det.get((k[0], k[1])) or {}
     iso = lambda d: "-".join(reversed(d.split("/"))) if d else ""
     slug = lambda v: re.sub(r"[^A-Z0-9]", "", __import__("unicodedata").normalize("NFKD", v).encode("ascii", "ignore").decode().upper())[:28]
-    line = lambda d: "; ".join(x for x in (d["vessel"], d["type"], "port " + d["port"], "agent " + d["agent"] if d["agent"] else "", "arrival " + d["arr"], ("departure " + d["dep"]) if d["dep"] else "", "call " + d["call"] + "/" + d["voy"], "manifest " + d["man"]) if x)
+    line = lambda d: "; ".join(x for x in (d["vessel"], d["type"], "port " + d["port"], "agent " + d["agent"] if d["agent"] else "", "arrival " + d["arr"], ("departure " + d["dep"]) if d["dep"] else "", "call " + d["call"] + "/" + d["voy"], "manifest " + d["man"],
+                                     ("flag " + d["det"]["flag"].title()) if d["det"].get("flag") else "", ("call sign " + d["det"]["sign"]) if d["det"].get("sign") else "", ("berth " + ", ".join(d["det"]["berths"][:3])) if d["det"].get("berths") else "",
+                                     ("from " + "; ".join(d["det"]["prev"][:3])) if d["det"].get("prev") else "", ("to " + "; ".join(d["det"]["next"][:3])) if d["det"].get("next") else "") if x)
     groups = collections.defaultdict(list)
     for d in calls.values():
         groups[("V", d["vessel"])].append(d)
