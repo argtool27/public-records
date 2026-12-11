@@ -16,9 +16,41 @@
  },
  "proveedores": {
   "limit": 100,
-  "page": 1,
-  "parts": [],
-  "started": "2026-12-11T12:20:44+00:00"
+  "page": 17,
+  "parts": [
+   {
+    "asset": "do_dgcp_api_proveedores_2026-12-11_p1.jsonl.gz",
+    "fetched": "2026-12-11T17:09:28+00:00",
+    "rows": 1597
+   }
+  ],
+  "skipped": [
+   {
+    "limit": 100,
+    "page": 1,
+    "records": [
+     7
+    ],
+    "when": "2026-12-11T16:31:40+00:00"
+   },
+   {
+    "limit": 100,
+    "page": 3,
+    "records": [
+     281
+    ],
+    "when": "2026-12-11T16:44:00+00:00"
+   },
+   {
+    "limit": 100,
+    "page": 7,
+    "records": [
+     652
+    ],
+    "when": "2026-12-11T16:56:27+00:00"
+   }
+  ],
+  "started": "2026-12-11T16:19:22+00:00"
  },
  "source": "Dominican Republic: DGCP open data (state suppliers and contracts)"
 }
