@@ -76,7 +76,6 @@ jobs:
           - { id: do_ocds, cmd: "python3 files_from_pages.py do_ocds" }
           - { id: br_ocds, cmd: "python3 files_from_pages.py br_ocds" }
           - { id: mx_sat, cmd: "python3 files_from_pages.py mx_sat" }
-          - { id: mx_padron, cmd: "python3 files_from_pages.py mx_padron" }
           - { id: mx_denue, cmd: "python3 files_from_pages.py mx_denue" }
           - { id: br_leniencia, cmd: "python3 files_from_pages.py br_leniencia" }
           - { id: br_cgu_pj, cmd: "python3 files_from_pages.py br_cgu_pj" }
