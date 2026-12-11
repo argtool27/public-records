@@ -467,6 +467,70 @@ def brazil_cvm_extra(sh, tmp):
     return n
 
 
+def brazil_aneel(sh, tmp):
+    """Brazil: the power regulator's open data (ANEEL): every sector agent (generation, transmission, distribution,
+    trading) with CNPJ; every power plant with type, fuel, capacity, phase and its owners with their percentages; and the
+    declared ownership chain of each agent (who owns whom, with percentage and CPF/CNPJ as published), latest full quarter."""
+    import collections, csv
+    assets = release_assets("br_aneel-files")
+    def rows(part):
+        a = sorted((x for x in assets if part in x["name"] and x["name"].endswith(".csv.gz")), key=lambda x: x["name"])
+        if not a:
+            return []
+        return csv.DictReader(io.TextIOWrapper(gzip.open(fetch(a[-1]["url"], tmp / f"aneel_{part[:8]}.csv.gz"), "rb"), encoding="utf-8-sig", errors="replace"), delimiter=";")
+    fmt = lambda c: f"{c[:2]}.{c[2:5]}.{c[5:8]}/{c[8:12]}-{c[12:]}" if len(c) == 14 else c
+    X = "https://dadosabertos.aneel.gov.br/"
+    n = 0
+    for r in rows("agentes-setor-eletrico"):
+        c = re.sub(r"\D", "", r.get("NumCnpj") or ""); name = (r.get("NomRazaoSocial") or "").strip(" '")
+        if not c or len(name) < 3:
+            continue
+        acts = [l for k, l in (("IdcGeracao", "generation"), ("IdcTransmissao", "transmission"), ("IdcDistribuicao", "distribution"), ("IdcComercializacao", "trading")) if r.get(k) == "1"]
+        sh.company("Brazil", {"id": "BRANEEL" + c, "n": name, "t": "CNPJ " + fmt(c), "e": "Power sector agent (ANEEL)", "s": ("Active" if r.get("IdcAtivo") == "A" else "Inactive") + ("; " + ", ".join(acts) if acts else ""),
+                              "h": ("Short name " + r["SigPessoa"]) if r.get("SigPessoa") else "", "x": X + "dataset/agentes-do-setor-eletrico", "src": "Brazil power sector agents, plants and ownership chains (ANEEL)"})
+        n += 1
+    seen = set()
+    for r in rows("siga-empreendimentos-geracao.csv"):
+        ceg = r.get("CodCEG") or ""; name = (r.get("NomEmpreendimento") or "").strip()
+        if not ceg or ceg in seen or len(name) < 1:
+            continue
+        seen.add(ceg)
+        owners = (r.get("DscPropriRegimePariticipacao") or "").strip()
+        kw = (r.get("MdaPotenciaOutorgadaKw") or "").split(",")[0]
+        desc = "; ".join(x for x in (r.get("SigTipoGeracao"), r.get("DscOrigemCombustivel"), r.get("NomFonteCombustivel")) if x)
+        rid = "BRUSINA" + re.sub(r"\W", "", ceg)
+        sh.company("Brazil", {"id": rid, "n": name + " (power plant " + ceg + ")", "e": "Power plant (ANEEL generation register)", "s": "; ".join(x for x in ((r.get("DscFaseUsina") or ""), (f"{int(kw):,} kW granted") if kw.isdigit() else "", ("operating since " + r["DatEntradaOperacao"]) if r.get("DatEntradaOperacao") else "") if x),
+                              "k": desc[:160], "a": ", ".join(x.strip() for x in (r.get("DscMuninicpios") or "", r.get("SigUFPrincipal") or "") if x.strip())[:200], "o": owners[:1500], "h": ("Grant: " + (r.get("DscTipoOutorga") or "") + ((", valid to " + r["DatFimVigencia"]) if r.get("DatFimVigencia") else "")),
+                              "x": X + "dataset/siga-sistema-de-informacoes-de-geracao-da-aneel", "src": "Brazil power sector agents, plants and ownership chains (ANEEL)"})
+        for m in re.finditer(r"([\d.,]+)%\s+para\s+(.+?)\s*\(([A-Z]+)\)(?:;|$)", owners):
+            sh.person("Brazil", {"n": m.group(2).strip(), "r": f"Owner of power plant, {m.group(1)}% ({m.group(3)}): {desc}; {(int(kw) if kw.isdigit() else 0):,} kW; {r.get('DscFaseUsina') or ''}", "co": name + " (" + ceg + ")", "x": X + "dataset/siga-sistema-de-informacoes-de-geracao-da-aneel"})
+        n += 1
+    per = collections.Counter(); data = []
+    for r in rows("composicao-societaria"):
+        k = (r.get("AnoExercicio") or "", r.get("IdcTrimestreFormulario") or "")
+        per[k] += 1; data.append((k, r))
+        if len(data) > 400000:                               # keep memory flat: only the two newest periods seen so far matter
+            top = set(sorted(per)[-3:]); data = [d for d in data if d[0] in top]
+    if per:
+        big = max(per.values()); latest = max(k for k, v in per.items() if v > big * 0.3)
+        seen = set()
+        for k, r in data:
+            if k != latest or (r.get("NumNivelCadeiaSocietaria") or "0") == "0":
+                continue
+            nm = (r.get("NomRazaoSocialSocio") or "").strip(); par = (r.get("NomRazSocPaiCadeiaSocietaria") or "").strip()
+            d = (r.get("NumCPFCNPJSocio"), r.get("NumCPFCNPJPaiCadeiaSocietaria"))
+            if len(nm) < 3 or not par or d in seen:
+                continue
+            seen.add(d)
+            flags = [l for f, l in (("IdcPessoaEstrangeira", "foreign person"), ("IdcEmpresaEstrangeira", "foreign company"), ("IdcGoverno", "government"), ("IdcFundacao", "foundation"), ("IdcEspolio", "estate")) if (r.get(f) or "").upper().startswith("S")]
+            num = re.sub(r"\D", "", r.get("NumCPFCNPJSocio") or "")
+            sh.person("Brazil", {"n": nm, "r": "; ".join(x for x in (f"Shareholder of a company in a power-sector ownership chain: {r.get('PctParticipacaoNivelAcima') or '?'}%", (r.get("DscTipoCadeiaSocietaria") or "").lower(), (r.get("DscTipoSociedade") or "").lower(), ", ".join(flags),
+                                                           ((("CNPJ " + fmt(num)) if len(num) == 14 else ("CPF " + (r.get("NumCPFCNPJSocio") or ""))) if num or r.get("NumCPFCNPJSocio") else ""), f"ANEEL filing {latest[0]} Q{latest[1]}, level {r.get('NumNivelCadeiaSocietaria')}") if x),
+                                 "co": par, "t": ("CNPJ " + fmt(re.sub(r"\D", "", r.get("NumCPFCNPJPaiCadeiaSocietaria") or ""))) if r.get("NumCPFCNPJPaiCadeiaSocietaria") else "", "x": X + "dataset/composicao-societaria"})
+            n += 1
+    return n
+
+
 def argentina_afip(sh, tmp):
     """AFIP's list of every tax ID (CUIT) with its name; legal entities are the CUITs starting 30, 33 and 34. Names are cut at 30 characters by AFIP."""
     a = [x for x in release_assets("ar_afip-files") if "apellidoNombreDenominacion" in x["name"]]
@@ -2026,7 +2090,7 @@ def main():
         g = globals()
         for name, country, pair in (("peru", "Peru", False), ("argentina", "Argentina", True), ("argentina_bo", "Argentina", False),
                                     ("argentina_rns", "Argentina", False), ("argentina_ddjj", "Argentina", False), ("argentina_bcra", "Argentina", False), ("argentina_afip", "Argentina", False), ("chile", "Chile", False), ("chile_sma", "Chile", False), ("chile_contracts", "Chile", False), ("brazil_contracts", "Brazil", False), ("chile_probidad", "Chile", False),
-                                    ("chile_cmf", "Chile", True), ("brazil", "Brazil", True), ("brazil_cvm", "Brazil", True), ("brazil_tse", "Brazil", False), ("brazil_cvm_extra", "Brazil", False),
+                                    ("chile_cmf", "Chile", True), ("brazil", "Brazil", True), ("brazil_cvm", "Brazil", True), ("brazil_tse", "Brazil", False), ("brazil_aneel", "Brazil", False), ("brazil_cvm_extra", "Brazil", False),
                                     ("colombia", "Colombia", False), ("paraguay", "Paraguay", False), ("paraguay_sanciones", "Paraguay", False), ("mexico", "Mexico", False),
                                     ("mexico_denue", "Mexico", False), ("ecuador", "Ecuador", False), ("uruguay", "Uruguay", False),
                                     ("dominican_republic", "Dominican Republic", False)):
@@ -2077,6 +2141,10 @@ def main():
         counts["Brazil asset managers, advisers, intermediaries, agents and sanction proceedings (CVM)"] = brazil_cvm_extra(sh, tmp)
     except Exception as e:
         errors.append(f"brazil_cvm_extra: {e!r}"[:300])
+    try:
+        counts["Brazil power sector: agents, plants with owners, ownership chains (ANEEL)"] = brazil_aneel(sh, tmp)
+    except Exception as e:
+        errors.append(f"brazil_aneel: {e!r}"[:300])
     try:
         counts["Brazil companies with federal contracts won (Compras.gov.br)"] = brazil_contracts(sh, tmp)
     except Exception as e:
