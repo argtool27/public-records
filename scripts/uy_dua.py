@@ -27,11 +27,13 @@ def num(x):
 
 
 def year(f, y, sample=None):
+    """One year of daily files, applied in order as customs describes: declarations entered, then replaced by their
+    modifications, then removed if cancelled. Returns the summary file and the number of traders."""
     f.cwd(str(y))
     names = sorted(n for n in f.nlst() if n.lower().endswith(".zip"))
     if TEST:
         names = names[40:43]
-    agg, first = {}, True
+    duas, first = {}, True   # (customs office, public number) -> list of item tuples
     for n in names:
         if time.time() > DEADLINE:
             f.cwd(".."); return None, 0
@@ -50,35 +52,42 @@ def year(f, y, sample=None):
             z = zipfile.ZipFile(buf)
         except Exception:
             continue
-        for m in z.namelist():
-            if "ing" not in m.lower():
-                continue
-            if first:
-                print("sample", n, z.namelist(), z.read(m)[:1500].decode("latin-1")); first = False
+        order = {"ing": 0, "mod": 1, "anu": 2}
+        members = sorted((m for m in z.namelist() if m.lower()[2:5] in order), key=lambda m: order[m.lower()[2:5]])
+        for m in members:
+            kind = m.lower()[2:5]
+            if first and kind == "ing":
+                print("sample", n, z.namelist()); first = False
+            fresh = {}
             try:
-                it = ET.iterparse(io.BytesIO(z.read(m)), events=("end",))
-                for _, el in it:
-                    if not el.tag.startswith("ROW_"):
+                for _, el in ET.iterparse(io.BytesIO(z.read(m)), events=("end",)):
+                    if not (el.tag.startswith("ROW_") or el.tag == "ROW"):
                         continue
                     g = lambda k: (el.findtext(k) or "").strip()
-                    name = re.sub(r"\s+", " ", g("DDDNOMBRE"))
-                    if name:
-                        tdoc, doc = g("DDTIPO_DOCUM"), re.sub(r"\D", "", g("DDLIBR_TRIBU"))
-                        reg = g("DDTIPO_REGI")
-                        k = (name.upper(), reg)
-                        a = agg.get(k)
-                        if a is None:
-                            a = agg[k] = {"name": name, "regime": reg, "doc_type": tdoc, "doc": doc, "duas": set(), "items": 0, "value": 0.0, "kg": 0.0,
-                                          "ncm": collections.Counter(), "country": collections.Counter(), "office": collections.Counter(), "months": set(), "sub": collections.Counter()}
-                        a["duas"].add(g("DDCODI_ADUAN") + "/" + g("DDNUME_CORRE_PUBLICO")); a["items"] += 1
-                        v = num(g("DDVAD_INCR")); a["value"] += v; a["kg"] += num(g("DDPESO_NETO"))
-                        a["ncm"][g("DDPART_NANDI")[:8]] += v; a["country"][g("DDPUER_EMBAR")] += v; a["office"][g("DDADUAINGEGR") or g("DDCODI_ADUAN")] += 1
-                        a["months"].add(n[6:8]); a["sub"][g("DDCODI_REGI")] += 1
+                    if kind == "anu":
+                        duas.pop((g("DFCODADU"), g("DDNUME_CORRE_PUBLICO")), None)
+                    else:
+                        name = re.sub(r"\s+", " ", g("DDDNOMBRE"))
+                        if name:
+                            fresh.setdefault((g("DDCODI_ADUAN"), g("DDNUME_CORRE_PUBLICO")), []).append(
+                                (name, g("DDTIPO_REGI"), g("DDTIPO_DOCUM"), re.sub(r"\D", "", g("DDLIBR_TRIBU")), num(g("DDVAD_INCR")), num(g("DDPESO_NETO")), g("DDPART_NANDI")[:8],
+                                 g("DDPUER_EMBAR"), g("DDADUAINGEGR") or g("DDCODI_ADUAN"), n[6:8], g("DDCODI_REGI")))
                     el.clear()
             except Exception as e:
                 print("parse", n, m, repr(e)[:120])
+            duas.update(fresh)   # a declaration listed again (entered or modified) replaces what was held for it
         time.sleep(0.3)
     f.cwd("..")
+    agg = {}
+    for key, items in duas.items():
+        for name, reg, tdoc, doc, v, kg, ncm, ctry, office, month, sub in items:
+            k = (name.upper(), reg)
+            a = agg.get(k)
+            if a is None:
+                a = agg[k] = {"name": name, "regime": reg, "doc_type": tdoc, "doc": doc, "duas": set(), "items": 0, "value": 0.0, "kg": 0.0,
+                              "ncm": collections.Counter(), "country": collections.Counter(), "office": collections.Counter(), "months": set(), "sub": collections.Counter()}
+            a["duas"].add(key); a["items"] += 1; a["value"] += v; a["kg"] += kg
+            a["ncm"][ncm] += v; a["country"][ctry] += v; a["office"][office] += 1; a["months"].add(month); a["sub"][sub] += 1
     p = pathlib.Path(f"/tmp/{SID}_{y}.jsonl.gz")
     with gzip.open(p, "wt", encoding="utf-8") as fh:
         for a in agg.values():
@@ -86,6 +95,7 @@ def year(f, y, sample=None):
             fh.write(json.dumps({"year": y, "name": a["name"], "regime": a["regime"], "doc_type": a["doc_type"], "doc": a["doc"], "declarations": len(a["duas"]), "items": a["items"],
                                  "value": round(a["value"]), "kg": round(a["kg"]), "ncm": top(a["ncm"], 10), "countries": top(a["country"]), "offices": top(a["office"], 5),
                                  "months": sorted(a["months"]), "regimes": top(a["sub"], 5)}, ensure_ascii=False) + "\n")
+    print(y, "declarations kept", len(duas))
     return p, len(agg)
 
 
@@ -95,7 +105,7 @@ def main():
     years = sorted((int(n) for n in f.nlst() if n.isdigit()), reverse=True)
     this = dt.date.today().year
     for y in years:
-        if man["years"].get(str(y), {}).get("complete") and y != this:
+        if man["years"].get(str(y), {}).get("complete") and man["years"][str(y)].get("v") == 2 and y != this:
             continue
         p, n = year(f, y)
         if p is None:
@@ -104,7 +114,7 @@ def main():
             print(n, gzip.open(p, "rt", encoding="utf-8").read()[:3000]); return
         store_release(f"{SID}-files", TITLE, p)
         subprocess.run(["gh", "release", "upload", f"{SID}-files", str(p), "--clobber"], capture_output=True)
-        man["years"][str(y)] = {"complete": True, "traders": n, "asset": p.name, "updated": now()}
+        man["years"][str(y)] = {"complete": True, "v": 2, "traders": n, "asset": p.name, "updated": now()}
         save(f"{SID}/manifest.json", man); print(y, n)
     man["last_run"] = now(); save(f"{SID}/manifest.json", man)
 
