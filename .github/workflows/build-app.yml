@@ -158,23 +158,7 @@ jobs:
           # company files live in their own release: GitHub allows at most 1,000 files per release
           gh release view app-data-co >/dev/null 2>&1 || gh release create app-data-co --title "App data: company registers" --notes "Derived company and people search files for the companies app, replaced on each build."
           curl -sSfL -o /tmp/old_manifest.json https://github.com/argtool27/public-records/releases/download/app-data/manifest.json || echo '{}' > /tmp/old_manifest.json
-          have=$(gh api --paginate "repos/${{ github.repository }}/releases/tags/app-data-co" --jq '.id' | head -1 | xargs -I{} gh api --paginate "repos/${{ github.repository }}/releases/{}/assets?per_page=100" --jq '.[].name' || true)
-          python3 - <<'PY' > /tmp/changed.txt
-          import json
-          old = json.load(open("/tmp/old_manifest.json"))
-          prev = {s["zip"]: s.get("sha") for s in old.get("companies", {}).get("shards", [])}
-          comp = json.load(open("/tmp/co/companies.json"))
-          for s in comp["shards"]:
-              if prev.get(s["zip"]) != s["sha"]:
-                  print(s["zip"])
-          PY
-          mkdir -p /tmp/flat
-          while read z; do [ -n "$z" ] && cp "/tmp/co/z/$z" /tmp/flat/; done < /tmp/changed.txt
-          for z in /tmp/co/z/*.zip; do n=$(basename "$z"); echo "$have" | grep -qx "$n" || cp "$z" /tmp/flat/; done
-          ls /tmp/flat | wc -l
-          up() { for i in 1 2 3 4 5; do gh release upload app-data-co "$1" --clobber && return 0; sleep $((i * 20)); done; return 1; }
-          export -f up
-          ls /tmp/flat/*.zip 2>/dev/null | xargs -r -P 4 -I{} bash -c 'up "{}"'
+          python3 scripts/upload_company_files.py /tmp/co /tmp/old_manifest.json
       - uses: actions/upload-artifact@v4
         with:
           name: companies-manifest
