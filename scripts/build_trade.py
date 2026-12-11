@@ -522,6 +522,65 @@ def uruguay_open(sh, folder):
     return n
 
 
+def uruguay_empresas(sh, folder):
+    """Uruguay open-data catalogue: companies registered through "Empresa en el Día" (RUT, name, legal form, by month)
+    and the broadcasting regulator's list of licence holders with their members and each member's percentage."""
+    import collections, csv, glob, gzip, io
+    def read(f):
+        raw = gzip.open(f, "rb").read()
+        try:
+            txt = raw.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            txt = raw.decode("latin-1")
+        d = ";" if txt[:400].count(";") > txt[:400].count(",") else ","
+        return list(csv.reader(io.StringIO(txt), delimiter=d))
+    n = 0; seen = set()
+    X = "https://catalogodatos.gub.uy/dataset/creacion-de-empresas-a-traves-de-empresa-en-el-dia"
+    for f in sorted(glob.glob(os.path.join(folder, "uy_empresas_*.csv.gz"))):
+        if "concesiones-licencias" in f:
+            continue
+        rs = read(f)
+        if not rs:
+            continue
+        head = [h.strip().lower() for h in rs[0]]
+        ir = next((i for i, h in enumerate(head) if h.startswith("rut")), None); im = next((i for i, h in enumerate(head) if h.startswith("raz")), None); it = next((i for i, h in enumerate(head) if h.startswith("tipo")), None)
+        if ir is None or im is None:
+            continue
+        when = re.sub(r"^.*?_gub_|\.csv\.gz$", "", os.path.basename(f)).replace("-", " ").replace("_", " ")
+        for r in rs[1:]:
+            if len(r) <= max(ir, im):
+                continue
+            rut, name = re.sub(r"\D", "", r[ir]), r[im].strip()
+            if len(rut) != 12 or len(name) < 3 or rut in seen:
+                continue
+            seen.add(rut)
+            sh.company("Uruguay", {"id": "UYED" + rut, "n": name, "t": "RUT " + rut, "e": (r[it].strip().capitalize() if it is not None and len(r) > it else ""), "s": "Registered through Empresa en el Día (" + when + ")", "x": X,
+                                   "src": "Uruguay companies registered through Empresa en el Día"})
+            n += 1
+    XM = "https://catalogodatos.gub.uy/dataset/titularidad-de-servicios-de-difusion-de-contenido-audiovisual"
+    by = collections.defaultdict(list)
+    for f in glob.glob(os.path.join(folder, "uy_empresas_*concesiones-licencias*.csv.gz")):
+        rs = read(f)
+        head = [h.strip() for h in rs[0]]
+        for r in rs[1:]:
+            d = dict(zip(head, (x.strip() for x in r)))
+            if len(d.get("Titular", "")) >= 3:
+                by[d["Titular"]].append(d)
+    nc = lambda v: v if v and v != "N/C" else ""
+    for holder, ds in by.items():
+        lic = list(dict.fromkeys("; ".join(x for x in (nc(d.get("Tipo de medio")), nc(d.get("Modo")), nc(d.get("Distintivo")), nc(d.get("Frecuencia")), ('"' + d["Nombre fantasia"] + '"') if nc(d.get("Nombre fantasia")) else "", ", ".join(x for x in (nc(d.get("Localidad")), nc(d.get("Departamento"))) if x),
+                                                   ("resolution " + d["Nro Resolucion 1"]) if nc(d.get("Nro Resolucion 1")) else "") if x) for d in ds))
+        mem = list(dict.fromkeys((d.get("Integrantes", ""), d.get("Porcentaje participacion", "")) for d in ds if nc(d.get("Integrantes"))))
+        rid = "UYMED" + hashlib.sha1(holder.encode()).hexdigest()[:12]
+        sh.company("Uruguay", {"id": rid, "n": holder, "e": nc(ds[0].get("Tipo de empresa")), "s": f"Broadcasting licence holder: {len(lic)} licence{'s' if len(lic) != 1 else ''}", "k": lic[0][:160], "o": "; ".join(f"{m} (member, {p}%)" if nc(p) else f"{m} (member)" for m, p in mem)[:900],
+                               "x": nc(ds[0].get("Enlace resolucion 1")) or XM, "src": "Uruguay broadcasting licence holders and their members (URSEC)"})
+        sh.detail("Uruguay", rid, {"kv": [["Licence", x] for x in lic[:40]] + [["Member", f"{m}: {p}%" if nc(p) else m] for m, p in mem[:60]]})
+        for m, p in mem:
+            sh.person("Uruguay", {"n": m, "r": f"Member of broadcasting licence holder" + (f", {p}%" if nc(p) else "") + f" ({lic[0][:120]})", "co": holder, "x": XM})
+        n += 1
+    return n
+
+
 def peru_customs(sh, folder):
     """Peru: importers and exporters in SUNAT's weekly customs databases (definitive regimes), merged over the weeks
     collected: FOB value, products with their trade descriptions, countries, ports, foreign suppliers and consignees."""
@@ -708,6 +767,7 @@ def main():
                            ("Uruguay importers and exporters (customs declarations)", "uy_dua", uruguay_customs),
                            ("Uruguay financial institutions, issuers and state companies (BCU registers)", "uy_bcu", uruguay_bcu),
                            ("Uruguay sanctioned companies, industrial directory and politically exposed persons", "uy_open", uruguay_open),
+                           ("Uruguay companies registered through Empresa en el Día and broadcasting licence holders", "uy_emp", uruguay_empresas),
                            ("Peru importers and exporters (customs declarations)", "pe_aduanas", peru_customs),
                            ("Colombia importers and exporters (customs declarations)", "co_dian", colombia_customs)):
         if key not in inputs:
