@@ -381,6 +381,24 @@ def argentina_bcra(sh, tmp):
     return n
 
 
+def chile_contracts(sh, tmp):
+    """Chile: public contracts won (ChileCompra / Mercado Público, OCDS) attached to the companies already in the register,
+    matched on RUT. Adds a one-line total to the search record and the yearly table and latest awards to the profile."""
+    k = lambda i: re.sub(r"[^0-9K]", "", (i or "").upper())
+    won = ocds_won("cl_ocds-files", pathlib.Path("/tmp/cobuild"), k)
+    return attach_contracts(sh, "Chile", won, lambda r: k(r["id"][2:]) if re.match(r"CL\d", r.get("id", "")) else "", "ChileCompra, 2025 on", "CLP")
+
+
+def brazil_contracts(sh, tmp):
+    """Brazil: federal contracts won (Compras.gov.br, OCDS) attached to the companies already in the CNPJ register, matched
+    on the 8-digit CNPJ root."""
+    def k(i):
+        d = re.sub(r"\D", "", i or "")
+        return d[:8] if len(d) == 14 else ""
+    won = ocds_won("br_ocds-files", pathlib.Path("/tmp/cobuild"), k)
+    return attach_contracts(sh, "Brazil", won, lambda r: r["id"][2:] if re.fullmatch(r"BR\d{8}", r.get("id", "")) else "", "Compras.gov.br, 2024 on", "BRL")
+
+
 def argentina_afip(sh, tmp):
     """AFIP's list of every tax ID (CUIT) with its name; legal entities are the CUITs starting 30, 33 and 34. Names are cut at 30 characters by AFIP."""
     a = [x for x in release_assets("ar_afip-files") if "apellidoNombreDenominacion" in x["name"]]
@@ -1939,7 +1957,7 @@ def main():
     if only:  # a fast build of some countries; the apps keep every other country's live files
         g = globals()
         for name, country, pair in (("peru", "Peru", False), ("argentina", "Argentina", True), ("argentina_bo", "Argentina", False),
-                                    ("argentina_rns", "Argentina", False), ("argentina_ddjj", "Argentina", False), ("argentina_bcra", "Argentina", False), ("argentina_afip", "Argentina", False), ("chile", "Chile", False), ("chile_sma", "Chile", False), ("chile_probidad", "Chile", False),
+                                    ("argentina_rns", "Argentina", False), ("argentina_ddjj", "Argentina", False), ("argentina_bcra", "Argentina", False), ("argentina_afip", "Argentina", False), ("chile", "Chile", False), ("chile_sma", "Chile", False), ("chile_contracts", "Chile", False), ("brazil_contracts", "Brazil", False), ("chile_probidad", "Chile", False),
                                     ("chile_cmf", "Chile", True), ("brazil", "Brazil", True), ("brazil_cvm", "Brazil", True), ("brazil_tse", "Brazil", False),
                                     ("colombia", "Colombia", False), ("paraguay", "Paraguay", False), ("paraguay_sanciones", "Paraguay", False), ("mexico", "Mexico", False),
                                     ("mexico_denue", "Mexico", False), ("ecuador", "Ecuador", False), ("uruguay", "Uruguay", False),
@@ -1958,7 +1976,7 @@ def main():
         counts["Argentina companies (IGJ register)"], counts["Argentina officers and partners (IGJ)"] = c, p
     except Exception as e:
         errors.append(f"argentina: {e!r}"[:300])
-    for label, fn in (("Argentina people in Boletín Oficial company notices", argentina_bo), ("Argentina national company register (RNS, all provinces)", argentina_rns), ("Argentina officials: asset declarations and declared company holdings (Oficina Anticorrupción)", argentina_ddjj), ("Argentina financial institutions with shareholders, directors and auditors (BCRA)", argentina_bcra), ("Argentina companies (AFIP tax register)", argentina_afip), ("Chile companies (SII and Register of Companies and Partnerships)", chile), ("Chile environmental sanction proceedings by facility (SMA)", chile_sma),
+    for label, fn in (("Argentina people in Boletín Oficial company notices", argentina_bo), ("Argentina national company register (RNS, all provinces)", argentina_rns), ("Argentina officials: asset declarations and declared company holdings (Oficina Anticorrupción)", argentina_ddjj), ("Argentina financial institutions with shareholders, directors and auditors (BCRA)", argentina_bcra), ("Argentina companies (AFIP tax register)", argentina_afip), ("Chile companies (SII and Register of Companies and Partnerships)", chile), ("Chile environmental sanction proceedings by facility (SMA)", chile_sma), ("Chile companies with public contracts won (ChileCompra)", chile_contracts),
                       ("Colombia companies (chambers of commerce, RUES)", colombia), ("Paraguay companies (DNIT taxpayer register and DNCP state suppliers)", paraguay), ("Paraguay sanctioned and debarred state suppliers (DNCP)", paraguay_sanciones)):
         try:
             counts[label] = fn(sh, tmp)
@@ -1987,6 +2005,10 @@ def main():
         counts["Brazil election candidates and their declared assets (TSE 2022, 2024)"] = brazil_tse(sh, tmp)
     except Exception as e:
         errors.append(f"brazil_tse: {e!r}"[:300])
+    try:
+        counts["Brazil companies with federal contracts won (Compras.gov.br)"] = brazil_contracts(sh, tmp)
+    except Exception as e:
+        errors.append(f"brazil_contracts: {e!r}"[:300])
     for label, fn in (("Guatemala state suppliers (Guatecompras)", lambda sh, tmp: ocds_suppliers(sh, "Guatemala", "gt_ocds-files", "GT", "NIT", "GTQ", "Guatecompras, 2025 on", "https://www.guatecompras.gt/")),
                       ("Honduras state suppliers (HonduCompras, ONCAE)", lambda sh, tmp: ocds_suppliers(sh, "Honduras", "hn_ocds-files", "HN", "RTN", "HNL", "HonduCompras (ONCAE), 2023 on", "https://h2.honducompras.gob.hn/")),
                       ("Panama state suppliers (PanamaCompra, DGCP)", lambda sh, tmp: ocds_suppliers(sh, "Panama", "pa_ocds-files", "PA", "RUC", "USD", "PanamaCompra (DGCP)", "https://www.panamacompra.gob.pa/")),
