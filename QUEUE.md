@@ -154,6 +154,11 @@ Overlooked registers still to collect, in order:
 Verified 2026-12-11 (item 7): no open declaration-level customs data with trader names for Ecuador (SENAE: paid request only),
    Mexico (pedimentos not public; SAT padrón lists collected as mx_padron), Dominican Republic (ONE microdata and DGA files have no
    importer; DGA/ONE catalogue blocks GitHub), Argentina (ARCA aggregates only; register suspensions in the Boletín Oficial).
+   Caribbean and Guianas regulators 2026-12-11 (set regs, cb_regs/ve_regs collectors, weekly): Bermuda BMA, Barbados FSC, Jamaica FSC
+   (trust/corporate providers only; entity pages are script-driven), St Kitts and Nevis FSRC, Turks and Caicos FSC, Belize Central
+   Bank, Haiti BRH, Venezuela SUDEBAN loaded. Refuse GitHub: BVI FSC, Trinidad and Tobago SEC/Central Bank, Suriname CBvS,
+   Curaçao CBCS, ECCB/ECSRC; no answer: Antigua, St Vincent, Grenada, Anguilla, Sint Maarten regulators, Guyana BoG and Belize
+   FSC pages (script-driven), Cayman CIMA (search form only), Bahamas SCB (fee pages only; licensee search is a form).
    Mirror-trade view built from DIAN counterparties (build_mirror.py); SUNAT withholds supplier and consignee names.
    Checked 07:40 on their own sites: Panama ANA (no statistics page), Nicaragua DGA (bare page), Belize Customs (no statistics),
    DR datos.gob.do DGA sets (aggregates by chapter, regime and trade agreement 2017-2026: no importer), COCATRAM (regional port
