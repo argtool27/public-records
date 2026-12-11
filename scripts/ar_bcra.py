@@ -36,26 +36,27 @@ def tables(h):
     return out
 
 
+def js(u):
+    try:
+        return json.loads(get(u) or "{}")
+    except ValueError:
+        return {}
+
+
 def main():
-    h = get(B + "entidades-financieras/")
-    sel = re.search(r"""(?is)<select[^>]*(?:name|id)=["']?bco\b.*?</select>""", h)
-    ents = [(v, cell(n)) for v, n in re.findall(r"""(?is)<option[^>]*value=["']?(\d{3,6})["']?[^>]*>(.*?)(?:</option>|(?=<option)|$)""", sel.group(0) if sel else h)]
-    ents = list(dict.fromkeys(ents))
-    if not ents:
-        i = h.find("bco"); print("no options; context:", re.sub(r"\s+", " ", h[max(0, i - 200):i + 600]))
-    print(len(ents), "institutions listed; page bytes", len(h))
+    A = B + "api/endpoints/"
+    lst = js(A + "entidades-financieras.php?action=list")
+    ents = [(e.get("codigo"), e.get("nombre")) for e in lst.get("entidades") or [] if e.get("codigo")]
+    print(len(ents), "institutions listed;", (lst.get("fecha_actualizacion") or {}).get("texto"))
     rows = []
     for code, name in ents:
-        r = {"code": code, "name": name, "url": f"{B}entidades-financieras/?bco={code}", "fetched": now()}
-        for key, page in PAGES.items():
-            q = urllib.parse.urlencode({("entidad" if key == "customer_officers" else "bco"): code, "nom": name})
-            hh = get(f"{B}{page}/?{q}")
-            r[key] = tables(hh)
-            m = re.search(r"Informaci[oó]n actualizada a[^<]{0,60}", hh)
-            if m:
-                r["as_of"] = cell(m.group(0))
-        main_page = get(r["url"])
-        r["facts"] = [t for t in tables(main_page)][:4]
+        r = {"code": code, "name": name, "url": f"{B}entidades-financieras/?bco={code}", "fetched": now(), "as_of": (lst.get("fecha_actualizacion") or {}).get("texto"),
+             "detail": js(f"{A}entidades-financieras.php?action=detail&bco={code}").get("entidad") or {}}
+        for key, page in (("shareholders", "accionistas"), ("directors", "directivos"), ("auditors", "auditores"), ("customer_officers", "responsables")):
+            d = js(f"{A}entidades-financieras-{page}.php?bco={code}")
+            if not d.get("success"):
+                d = js(f"{A}entidades-financieras-{page}.php?entidad={code}")
+            r[key] = d.get(page) if isinstance(d.get(page), list) else {k: v for k, v in d.items() if k not in ("success", "valido", "tipo", "codigo")}
         rows.append(r)
     p = pathlib.Path("/tmp/ar_bcra_entidades.jsonl.gz")
     with gzip.open(p, "wt", encoding="utf-8") as f:
