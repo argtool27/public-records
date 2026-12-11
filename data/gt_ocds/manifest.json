@@ -2,7 +2,7 @@
  "errors": [],
  "files": {
   "https://data.open-contracting.org/en/publication/142/download?name=2025.jsonl.gz#gt_guatecompras_2025.jsonl.gz": {
-   "last_checked": "2026-12-10T13:25:05+00:00",
+   "last_checked": "2026-12-11T10:30:38+00:00",
    "versions": [
     {
      "asset": "2026-12-10_1ec766514f_gt_guatecompras_2025.jsonl.gz",
@@ -14,7 +14,7 @@
    ]
   },
   "https://data.open-contracting.org/en/publication/142/download?name=2026.jsonl.gz#gt_guatecompras_2026.jsonl.gz": {
-   "last_checked": "2026-12-10T13:23:40+00:00",
+   "last_checked": "2026-12-11T10:29:41+00:00",
    "versions": [
     {
      "asset": "2026-12-10_bfb194127e_gt_guatecompras_2026.jsonl.gz",
@@ -26,7 +26,7 @@
    ]
   }
  },
- "last_run": "2026-12-11T08:51:00+00:00",
+ "last_run": "2026-12-11T10:30:38+00:00",
  "links_seen": [
   "https://data.open-contracting.org/en/publication/142/download?name=2026.jsonl.gz#gt_guatecompras_2026.jsonl.gz",
   "https://data.open-contracting.org/en/publication/142/download?name=2025.jsonl.gz#gt_guatecompras_2025.jsonl.gz"
