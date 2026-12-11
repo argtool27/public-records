@@ -119,6 +119,7 @@ class P(HTMLParser):
         self.tables, self.stack, self.links, self.headings = [], [], [], []
         self.cell, self.href, self.in_a, self.a_text, self.h = None, None, False, "", None
         self.skip = 0
+        self.items, self.li = [], None
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
@@ -138,6 +139,8 @@ class P(HTMLParser):
             self.h = ""
         elif tag == "br" and self.cell is not None:
             self.cell["t"] += " "
+        elif tag in ("li", "p", "dd", "dt") and self.cell is None:
+            self.li = ""
 
     def handle_endtag(self, tag):
         if tag in ("script", "style"):
@@ -158,6 +161,11 @@ class P(HTMLParser):
                 self.links.append({"t": t, "l": self.href})
         elif tag in ("h1", "h2", "h3", "h4") and self.h is not None:
             self.headings.append(re.sub(r"\s+", " ", self.h).strip()); self.h = None
+        elif tag in ("li", "p", "dd", "dt") and self.li is not None:
+            t = re.sub(r"\s+", " ", self.li).strip()
+            if t and len(self.items) < 5000:
+                self.items.append(t)
+            self.li = None
 
     def handle_data(self, d):
         if self.skip:
@@ -168,6 +176,8 @@ class P(HTMLParser):
             self.a_text += d
         if self.h is not None:
             self.h += d
+        if self.li is not None:
+            self.li += d
 
 
 def main(sid):
@@ -188,7 +198,7 @@ def main(sid):
                 txt = raw.decode("latin-1")
             p = P()
             p.feed(txt)
-            out = {"id": pid, "url": url, "fetched": now(), "headings": p.headings[:80], "tables": p.tables, "links": p.links[:2000], "title": (re.search(r"<title>(.*?)</title>", txt, re.S | re.I) or [None, ""])[1].strip()}
+            out = {"id": pid, "url": url, "fetched": now(), "headings": p.headings[:200], "items": p.items, "tables": p.tables, "links": p.links[:2000], "title": (re.search(r"<title>(.*?)</title>", txt, re.S | re.I) or [None, ""])[1].strip()}
             (DATA / sid).mkdir(parents=True, exist_ok=True)
             (DATA / sid / f"{pid}.json").write_text(json.dumps(out, ensure_ascii=False))
             print(f"{pid}: {len(p.tables)} tables ({sum(len(t) for t in p.tables)} rows), {len(p.links)} links")
@@ -196,7 +206,12 @@ def main(sid):
             if pid in PDF_LATEST:
                 import urllib.parse
                 ordered = [c["l"] for t in p.tables for r in t for c in r if c.get("l") and re.search(PDF_LATEST[pid], c["l"])] + [l["l"] for l in p.links if re.search(PDF_LATEST[pid], l["l"])]
-                cands = ordered[:1] if pid in PDF_FIRST else (sorted(set(ordered)) if pid in PDF_ALL else sorted(set(ordered))[-1:])
+                if pid in PDF_FIRST:   # the row with the newest "Date Issued"
+                    dated = [(max([c["t"] for c in r if re.fullmatch(r"\d{4}-\d\d-\d\d", c["t"])] or [""]), next((c["l"] for c in r if c.get("l") and re.search(PDF_LATEST[pid], c["l"])), None)) for t in p.tables for r in t]
+                    dated = [x for x in dated if x[1]]
+                    cands = [max(dated)[1]] if dated else ordered[:1]
+                else:
+                    cands = sorted(set(ordered)) if pid in PDF_ALL else sorted(set(ordered))[-1:]
                 for i, c in enumerate(cands):
                     u = urllib.parse.urljoin(url, c)
                     try:
