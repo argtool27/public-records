@@ -1,0 +1,15 @@
+name: Dump URL (manual)
+on:
+  workflow_dispatch:
+    inputs:
+      urls: { description: "URLs separated by spaces", required: true }
+      grep: { description: "regex of lines to keep", required: false, default: "href|action=|<form|<input|<select|captcha|\\.jsf|javax" }
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for u in ${{ inputs.urls }}; do
+            echo "=== $u"
+            curl -sSL --max-time 90 -A "Mozilla/5.0 (public-records archive; github.com/argtool27/public-records)" -c /tmp/c.txt -b /tmp/c.txt "$u" | tr '>' '>\n' | grep -iE '${{ inputs.grep }}' | cut -c1-400 | head -300 || echo failed
+          done
