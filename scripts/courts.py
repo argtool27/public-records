@@ -16,6 +16,7 @@ Usage: python3 courts.py <source_id>
   gt_cc      Guatemala, Corte de Constitucionalidad: documents published on its site (PDFs).
   cl_tdlc    Chile, competition tribunal (TDLC): judgments, resolutions and settlements (PDFs).
   pe_oece    Peru, procurement tribunal (OECE/OSCE): sanction and appeal resolutions (PDFs).
+  uy_casacion Uruguay, Supreme Court: cassation judgments with text and PDFs.
   ky_courts  Cayman Islands, Judicial Administration: published judgments, lists and notices (PDFs).
   jm_supreme Jamaica, Supreme Court: judgments list (case number, parties, judge, date) and each judgment's PDF.
   pr_tspr    Puerto Rico, Supreme Court: opinions (TSPR) from 2010, with PDFs.
@@ -769,6 +770,67 @@ def pe_oece():
     st.close({"complete": True} if left() > 300 else {})
 
 
+# ---------------------------------------------------------------- Uruguay, Supreme Court cassation judgments
+UY = "https://www.poderjudicial.gub.uy"
+
+
+def uy_casacion():
+    """Uruguay's Supreme Court of Justice: cassation judgments listed on the judiciary's site (date, case caption, IUE number),
+    each judgment's page text and any attached PDF; originals archived. Party names are as the court publishes them (it
+    anonymises many as AA, BB)."""
+    st = Store("uy_casacion")
+    page, empty = 0, 0
+    while left() > 300 and page < 300:
+        try:
+            h = get(f"{UY}/sentencias-de-casacion?page={page}", timeout=90).decode("utf-8", "replace")
+        except Stop:
+            break
+        except Exception as e:
+            print("uy page", page, str(e)[:120]); break
+        rows = re.findall(r'<td class="views-field views-field-title"><a href="(/sentencias-de-casacion/[^"]+)"[^>]*>(.*?)</a>', h, re.S)
+        if not rows:
+            break
+        fresh = 0
+        for href, inner in rows:
+            title = flat(html.unescape(re.sub(r"<[^>]+>", " ", inner)))
+            rid = "UY" + hashlib.sha1(href.encode()).hexdigest()[:14]
+            if not st.has(rid):
+                fresh += 1
+            d = re.match(r"(\d\d)/(\d\d)/(\d{4})", title)
+            date = f"{d.group(3)}-{d.group(2)}-{d.group(1)}" if d else ""
+            iue = re.search(r"IUE:?\s*([\d\-/]+)", title)
+            st.put({"id": rid, "country": "Uruguay", "court": "Suprema Corte de Justicia", "kind": "Cassation judgment", "date": date, "case": iue.group(1) if iue else "",
+                    "title": re.sub(r"^\d\d/\d\d/\d{4}\s*-?\s*", "", title)[:300] or title, "url": UY + href, "fields": {"listing": title, "path": href}})
+        empty = empty + 1 if not fresh else 0
+        if empty >= 3 and load("courts/uy_casacion.json", {}).get("complete"):
+            break
+        page += 1
+    for r in sorted((x for x in st.recs.values() if not x.get("text") and not x.get("fetch_error")), key=lambda x: x.get("date") or "", reverse=True):
+        if left() < 240:
+            break
+        try:
+            h = get(r["url"], timeout=90).decode("utf-8", "replace")
+            m = re.search(r'(?s)<div[^>]+class="[^"]*node__content[^"]*"[^>]*>(.*?)<footer|(?s)<article.*?</article>', h)
+            body = strip_html(m.group(0) if m else h)
+            r["text"], r["summary"] = body[:TEXT_MAX], body[:1200]
+            pdfs = [u if u.startswith("http") else UY + u for u in re.findall(r'href="([^"]+\.pdf)"', h)]
+            if pdfs:
+                r["pdf"] = pdfs[0]
+                b = get(pdfs[0], timeout=180)
+                if b[:4] == b"%PDF":
+                    tx = flat(pdf_text(b))
+                    if len(tx) > len(r["text"]):
+                        r["text"] = tx[:TEXT_MAX]
+                    r["archive"] = st.original((r.get("date") or "undated")[:7], pdfs[0].rsplit("/", 1)[-1][:150], b)
+            if not r.get("archive"):
+                r["archive"] = st.original((r.get("date") or "undated")[:7], r["id"] + ".html.gz", gzip.compress(h.encode("utf-8")))
+        except Stop:
+            break
+        except Exception as e:
+            r["fetch_error"] = str(e)[:120]
+    st.close({"complete": True} if left() > 300 else {})
+
+
 # ---------------------------------------------------------------- United States, DOJ press releases and released case documents
 DOJ_TERMS = ["Odebrecht", "Braskem", "Petrobras", "Petroleo Brasileiro", "PDVSA", "Petroleos de Venezuela", "Petroecuador", "Pemex", "Petroleos Mexicanos",
              "Ecopetrol", "Embraer", "Vitol", "Trafigura", "Gunvor", "Glencore Brazil", "Sargeant Marine", "Freepoint", "Stericycle Latin America",
@@ -917,7 +979,7 @@ def us_courts_api():
 
 if __name__ == "__main__":
     sid = sys.argv[1]
-    fn = {"br_stj": br_stj, "co_cc": co_cc, "ar_saij": ar_saij, "br_tcu": br_tcu, "us_courts": us_courts, "jm_supreme": jm_supreme, "pr_tspr": pr_tspr, "sv_corrupcion": sv_corrupcion, "us_doj": us_doj, "co_registers": co_registers, "pe_oece": pe_oece}.get(sid)
+    fn = {"br_stj": br_stj, "co_cc": co_cc, "ar_saij": ar_saij, "br_tcu": br_tcu, "us_courts": us_courts, "jm_supreme": jm_supreme, "pr_tspr": pr_tspr, "sv_corrupcion": sv_corrupcion, "us_doj": us_doj, "co_registers": co_registers, "pe_oece": pe_oece, "uy_casacion": uy_casacion}.get(sid)
     try:
         fn() if fn else wp_pdfs(sid)
     except Exception as e:

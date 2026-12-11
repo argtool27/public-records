@@ -61,7 +61,7 @@ class Out:
             if not always:
                 return
         self.n += 1
-        prefix = {"cl_lobby": "CL", "br_agendas": "BA", "br_camara": "BC", "co_secop": "CO", "mx_dof": "MX", "gy_petro": "GY", "ve_armando": "VA", "gt_cicig": "GT", "br_lavajato": "LJ", "br_cgu_pj": "PJ", "br_americanas": "AM", "br_master": "BM", "br_stj": "SJ", "co_cc": "CC", "co_registers": "CR", "ar_saij": "AR", "br_tcu": "TU", "bz_courts": "BZ", "cl_tdlc": "TD", "pe_oece": "OE", "gt_cc": "GC", "ky_courts": "KY", "us_courts": "US", "jm_supreme": "JM", "pr_tspr": "PR", "sv_corrupcion": "SV", "us_doj": "DJ", "sr_courts": "SR", "lk_catalog": "LK", "br_lj_mpf": "LM"}.get(key, key[:2].upper())
+        prefix = {"cl_lobby": "CL", "br_agendas": "BA", "br_camara": "BC", "co_secop": "CO", "mx_dof": "MX", "gy_petro": "GY", "ve_armando": "VA", "gt_cicig": "GT", "br_lavajato": "LJ", "br_cgu_pj": "PJ", "br_americanas": "AM", "br_master": "BM", "br_stj": "SJ", "co_cc": "CC", "co_registers": "CR", "ar_saij": "AR", "br_tcu": "TU", "bz_courts": "BZ", "cl_tdlc": "TD", "uy_casacion": "UY", "pe_oece": "OE", "gt_cc": "GC", "ky_courts": "KY", "us_courts": "US", "jm_supreme": "JM", "pr_tspr": "PR", "sv_corrupcion": "SV", "us_doj": "DJ", "sr_courts": "SR", "lk_catalog": "LK", "br_lj_mpf": "LM"}.get(key, key[:2].upper())
         h = hashlib.sha1("|".join([key, doc.get("date", ""), doc.get("title", ""), doc.get("url", ""), (text or "")[:300]]).encode("utf-8")).hexdigest()
         doc["id"] = f"{prefix}{int(h[:12], 16) % 10**11}"  # stable across builds, so citations and files never get mixed up
         while doc["id"] in self.ids:
@@ -354,6 +354,7 @@ COURTS = {  # source id -> (app key, label, kept whole (all years) or by month f
     "br_tcu": ("br_tcu", "Brazil: Federal Audit Court (TCU) rulings on major cases", False),
     "cl_tdlc": ("cl_tdlc", "Chile: competition tribunal (TDLC) judgments and resolutions", False),
     "pe_oece": ("pe_oece", "Peru: procurement tribunal (OECE) resolutions", False),
+    "uy_casacion": ("uy_casacion", "Uruguay: Supreme Court cassation judgments", False),
     "bz_courts": ("bz_courts", "Belize: Senior Courts judgments", False),
     "gt_cc": ("gt_cc", "Guatemala: Constitutional Court documents", False),
     "ky_courts": ("ky_courts", "Cayman Islands: court judgments and notices", False),

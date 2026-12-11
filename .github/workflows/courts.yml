@@ -22,7 +22,7 @@ jobs:
         env:
           ONLY: ${{ inputs.only }}
         run: |
-          all='["br_stj", "co_cc", "ar_saij", "br_tcu", "bz_courts", "gt_cc", "ky_courts", "ecsc", "us_courts", "jm_supreme", "pr_tspr", "sv_corrupcion", "us_doj", "co_registers", "cl_tdlc", "pe_oece"]'
+          all='["br_stj", "co_cc", "ar_saij", "br_tcu", "bz_courts", "gt_cc", "ky_courts", "ecsc", "us_courts", "jm_supreme", "pr_tspr", "sv_corrupcion", "us_doj", "co_registers", "cl_tdlc", "pe_oece", "uy_casacion"]'
           if [ -n "$ONLY" ]; then echo "sources=[\"$ONLY\"]" >> "$GITHUB_OUTPUT"; else echo "sources=$all" >> "$GITHUB_OUTPUT"; fi
 
   collect:
