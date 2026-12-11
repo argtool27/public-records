@@ -153,10 +153,44 @@ def cvm(out, terms):
     print("cvm", n)
 
 
+def cvm_site(out, terms):
+    """CVM's own site search (gov.br/cvm, the site's JSON interface): notices and published files that name a case."""
+    n = 0
+    hdr = dict(UA, Accept="application/json")
+    for case, (q, pat) in terms.items():
+        seen, start = set(), 0
+        while start < 1500 and time.time() < DEADLINE:
+            try:
+                time.sleep(0.6)
+                j = json.loads(urllib.request.urlopen(urllib.request.Request(f"https://www.gov.br/cvm/pt-br/@search?SearchableText={urllib.parse.quote(q)}&b_size=100&b_start={start}&sort_on=effective&sort_order=descending&metadata_fields=effective", headers=hdr), timeout=60).read())
+            except Exception as e:
+                print("cvm search", case, repr(e)[:160]); break
+            items = j.get("items") or []
+            for it in items:
+                u = it.get("@id", "")
+                if not u or u in seen:
+                    continue
+                seen.add(u)
+                title, desc, typ, date = it.get("title") or "", it.get("description") or "", it.get("@type") or "", (it.get("effective") or "")[:10]
+                if typ == "File" or u.lower().endswith(".pdf"):
+                    text = pdf_text(u if u.lower().endswith(".pdf") and "/@@" in u else u + "/@@download/file") or pdf_text(u)
+                    kind = "CVM document"
+                else:
+                    text = strip(get(u))[:200000]; kind = "CVM notice"
+                if re.search(pat, f"{title} {desc} {text}", re.I):
+                    out.append({"case": case, "source": "CVM", "kind": kind, "date": date, "title": (title or u.rsplit("/", 1)[-1])[:300], "url": u, "text": (desc + "\n\n" + text).strip()}); n += 1
+            start += 100
+            if len(items) < 100:
+                break
+        print("cvm site", case, len(seen))
+    print("cvm site kept", n)
+
+
 def main():
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--break-system-packages", "pypdf"], capture_output=True)
     out = []
     for fn in (lambda: bcb(out), lambda: camara_props(out, "Americanas", ["Americanas"], [2023, 2024, 2025, 2026], cpi_events(out)), lambda: camara_props(out, "Banco Master", ["Banco Master", "Vorcaro"], [2025, 2026]),
+               lambda: cvm_site(out, {"Americanas": ("Americanas", r"Americanas"), "Banco Master": ("Banco Master", r"Banco Master|Vorcaro")}),
                lambda: cvm(out, {"Americanas": r"Americanas S\.?\s?/?A|Lojas Americanas", "Banco Master": r"Banco Master|Vorcaro"})):
         try:
             fn()
