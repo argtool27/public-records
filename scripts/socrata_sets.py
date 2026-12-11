@@ -66,6 +66,39 @@ def ckan_latest(sid, title, api, pkg, pat):
 CKAN = {"br_rntrc": ("Brazil: road cargo carriers register (ANTT RNTRC)", "https://dados.antt.gov.br", "rntrc", r"transportadores_rntrc_\d+_\d+\.csv$")}
 
 
+CKANQ = {
+    "ar_justicia": ("Argentina: national company register (all provinces), officials' asset and prior-activity declarations (datos.jus.gob.ar)", "https://datos.jus.gob.ar", [
+        ("Registro Nacional de Sociedades", r"\.(zip|csv)$", 3),
+        ("Declaraciones Juradas Patrimoniales Integrales de carácter público", r"\.(zip|csv)$", 14),
+        ("Declaraciones Juradas de actividades anteriores y posteriores a la función pública", r"\.(zip|csv)$", 8),
+        ("Magistrados de la Justicia Federal y de la Justicia Nacional", r"\.(zip|csv)$", 2)]),
+    "uy_empresas": ("Uruguay: companies created through Empresa en el Día, broadcasting licence holders (open data catalogue)", "https://catalogodatos.gub.uy", [
+        ("Creación de Empresas a través de Empresa en el Dia", r"\.csv$", 100),
+        ("Titularidad de servicios de difusión de contenido audiovisual", r"\.csv$", 2)]),
+}
+
+
+def ckan_query(sid, title, api, wants):
+    """Resolve each dataset by its title, then store its newest matching resources."""
+    import json, re, subprocess, urllib.parse
+    urls = []
+    for name, pat, most in wants:
+        out = subprocess.run(["curl", "-sSL", "--retry", "3", "--max-time", "120", "-A", "Mozilla/5.0 (public-records archive)", f"{api}/api/3/action/package_search?rows=10&q=" + urllib.parse.quote(name)], capture_output=True).stdout
+        try:
+            hits = json.loads(out)["result"]["results"]
+        except Exception:
+            print(sid, name, "search failed"); continue
+        hit = next((h for h in hits if (h.get("title") or "").strip().lower().startswith(name.lower()[:40])), None)
+        if not hit:
+            print(sid, name, "not found among", [h.get("title") for h in hits][:5]); continue
+        res = [r for r in hit["resources"] if re.search(pat, (r.get("url") or "").split("?")[0], re.I)]
+        res.sort(key=lambda r: r.get("created") or r.get("last_modified") or "", reverse=True)
+        for r in res[:most]:
+            print(sid, "resource", (r.get("name") or "")[:70], "|", r.get("size"), "|", r["url"][-90:])
+            urls.append(r["url"])
+    direct(sid, title, urls)
+
+
 DIRECT = {"br_anp": ("Brazil: ANP authorised fuel distributors and gas facilities", [
     "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/dcl/planilha-aea-filiais.csv",
     "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/dcl/ce-cr.csv",
@@ -108,6 +141,8 @@ def direct(sid, title, urls):
 def main(sid):
     if sid in DIRECT:
         return direct(sid, *DIRECT[sid])
+    if sid in CKANQ:
+        return ckan_query(sid, *CKANQ[sid])
     if sid in CKAN:
         return ckan_latest(sid, *CKAN[sid])
     title, sets = SETS[sid]
