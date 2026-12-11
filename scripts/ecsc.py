@@ -28,7 +28,7 @@ def slim(r):
 
 def wp_fallback(have):
     """The judgments site (judgments.eccourts.org) is WordPress: its public posts list, newest first, when the API times out."""
-    for page in range(1, 60):
+    for page in range(1, 400):
         try:
             rows = json.loads(get(f"https://judgments.eccourts.org/wp-json/wp/v2/posts?per_page=100&page={page}&_fields=id,date,slug,title,excerpt,link", timeout=120) or "[]")
         except Stop:
@@ -41,7 +41,10 @@ def wp_fallback(have):
             rid = r.get("id")
             if rid in have:
                 continue
-            have[rid] = {"id": rid, "date": (r.get("date") or "")[:10], "title": _h.unescape(re.sub(r"<[^>]+>", "", (r.get("title") or {}).get("rendered", ""))),
+            slug = r.get("slug", "")
+            terr = next((n for k, n in (("bvi", "British Virgin Islands"), ("anguilla", "Anguilla"), ("antigua", "Antigua and Barbuda"), ("dominica", "Commonwealth of Dominica"), ("grenada", "Grenada"), ("montserrat", "Montserrat"),
+                                       ("kitts", "Saint Christopher and Nevis"), ("nevis", "Saint Christopher and Nevis"), ("lucia", "Saint Lucia"), ("vincent", "Saint Vincent and the Grenadines")) if k in slug.lower()), "")
+            have[rid] = {"id": rid, "date": (r.get("date") or "")[:10], "title": _h.unescape(re.sub(r"<[^>]+>", "", (r.get("title") or {}).get("rendered", ""))), "territory": terr,
                          "excerpt": _h.unescape(re.sub(r"<[^>]+>", " ", (r.get("excerpt") or {}).get("rendered", ""))).strip(), "slug": r.get("slug", ""),
                          "terms": [], "url": r.get("link") or LINK.format(r.get("slug", ""))}
         print("wp fallback page", page, len(have))

@@ -524,7 +524,7 @@ def cb_ecsc(o):
         for line in fh:
             r = json.loads(line)
             terms = [t for t in r.get("terms", []) if t and not t.isdigit() and t not in ("Years", "Judgments")]
-            terr = next((t for t in terms if any(t.lower().startswith(x.lower()[:8]) for x in TERRITORIES)), "")
+            terr = next((t for t in terms if any(t.lower().startswith(x.lower()[:8]) for x in TERRITORIES)), "") or r.get("territory", "")
             court = next((t for t in terms if "Court" in t or "Judgments" in t), "")
             text = "\n".join(x for x in [r["title"], r.get("excerpt", ""), ("Territory: " + terr) if terr else "", ("Court: " + court) if court else "",
                                          ("Tags: " + ", ".join(terms)) if terms else "", ("Judgment PDF: " + " ".join(r["pdfs"])) if r.get("pdfs") else "",
