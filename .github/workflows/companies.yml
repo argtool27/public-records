@@ -26,6 +26,8 @@ jobs:
       matrix:
         source:
           - { id: co_rues, cmd: "python3 co_rues.py" }
+          - { id: co_rucom, cmd: "python3 socrata_sets.py co_rucom" }
+          - { id: br_rntrc, cmd: "python3 socrata_sets.py br_rntrc" }
           - { id: cl_res, cmd: "python3 files_from_pages.py cl_res" }
           - { id: ar_afip, cmd: "python3 files_from_pages.py ar_afip" }
           - { id: py_ruc, cmd: "python3 files_from_pages.py py_ruc" }
