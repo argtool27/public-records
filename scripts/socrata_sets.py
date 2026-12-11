@@ -78,6 +78,8 @@ DIRECT = {"br_anp": ("Brazil: ANP authorised fuel distributors and gas facilitie
     "https://scsanctions.un.org/resources/xml/en/consolidated.xml",
     "https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.xml",
     "https://webgate.ec.europa.eu/fsd/fsf/public/files/xmlFullSanctionsList_1_1/content?token=dG9rZW4tMjAxNw"]),
+          "br_sancoes": ("Brazil: debarred and sanctioned companies and people (CEIS, CNEP, CEPIM) and leniency agreements (CGU)", [
+    "https://portaldatransparencia.gov.br/download-de-dados/ceis/20261210", "https://portaldatransparencia.gov.br/download-de-dados/ceis/20261209", "https://portaldatransparencia.gov.br/download-de-dados/ceis/20261208", "https://portaldatransparencia.gov.br/download-de-dados/cnep/20261210", "https://portaldatransparencia.gov.br/download-de-dados/cnep/20261209", "https://portaldatransparencia.gov.br/download-de-dados/cnep/20261208", "https://portaldatransparencia.gov.br/download-de-dados/cepim/20261210", "https://portaldatransparencia.gov.br/download-de-dados/cepim/20261209", "https://portaldatransparencia.gov.br/download-de-dados/cepim/20261208", "https://portaldatransparencia.gov.br/download-de-dados/acordos-leniencia/20261210", "https://portaldatransparencia.gov.br/download-de-dados/acordos-leniencia/20261209", "https://portaldatransparencia.gov.br/download-de-dados/acordos-leniencia/20261208"]),
           "br_pep": ("Brazil: politically exposed persons (CGU, Portal da Transparência)", [
     "https://portaldatransparencia.gov.br/download-de-dados/pep/202611", "https://portaldatransparencia.gov.br/download-de-dados/pep/202610"]),
           "uy_open": ("Uruguay: sanctions on companies, politically exposed persons, industrial companies, state-enterprise companies (open data catalogue)", [
