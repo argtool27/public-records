@@ -361,6 +361,8 @@ def uruguay_customs(sh, folder):
             e = ents.setdefault(rut or ("N:" + bc._pkey(name)), {"n": name, "t": rut, "rows": [], "tot": {}})
             fl = flow.get(r["regime"], r["regime"] or "Other")
             e["tot"][fl] = e["tot"].get(fl, 0) + r["value"]
+            for k2, v2 in r["ncm"]:
+                e.setdefault("ch", {})[k2[:2]] = e.setdefault("ch", {}).get(k2[:2], 0) + v2
             prods = "; ".join(f"{HS.get(k[:2], k[:2])} ({k}) {v:,}" for k, v in r["ncm"][:5])
             e["rows"].append([str(r["year"]), fl, f"{r['declarations']:,}", f"{r['value']:,}", f"{r['kg']:,}", prods, "; ".join(f"{cname(k)} {v:,}" for k, v in r["countries"][:5])])
     for k, e in ents.items():
@@ -369,7 +371,8 @@ def uruguay_customs(sh, folder):
         yrs = sorted({x[0] for x in rows})
         sh.company("Uruguay", {"id": rid, "n": e["n"], "t": ("RUT " + e["t"]) if e["t"] else "", "e": "Company or organisation" if bc.CO_WORDS.search(e["n"]) or re.search(r"\b(S\.?A\.?S?|S\.?R\.?L\.?|LTDA)\.?$", e["n"], re.I) else "",
                                "s": "; ".join(f"{fl} USD {v:,}" for fl, v in sorted(e["tot"].items(), key=lambda x: -x[1])) + f" ({yrs[0]}–{yrs[-1]})" if yrs else "",
-                               "k": ("Latest year: " + rows[0][5])[:160] if rows else "", "x": "https://www.aduanas.gub.uy/", "src": "Uruguay customs declarations (DNA, DUA diarios)"})
+                               "k": ("Latest year: " + rows[0][5])[:160] if rows else "", "x": "https://www.aduanas.gub.uy/", "src": "Uruguay customs declarations (DNA, DUA diarios)",
+                               "g": ",".join(c for c, _ in sorted(e.get("ch", {}).items(), key=lambda x: -x[1])[:8] if c in HS), "v": sum(e["tot"].values())})
         sh.detail("Uruguay", rid, {"kv": [[fl + " (customs value, USD)", f"{v:,}"] for fl, v in sorted(e["tot"].items(), key=lambda x: -x[1])] + [["Years with declarations", f"{yrs[0]}–{yrs[-1]} ({len(yrs)})"]], "cu": rows[:80]})
     return len(ents)
 
