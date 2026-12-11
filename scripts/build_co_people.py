@@ -363,6 +363,147 @@ def resp_fiscal(folder):
     COUNTS["Colombia fiscal liability findings against companies"] = n
 
 
+# ---- co_regs: sanctions, declarations, campaign finance, oil and gas, supervised companies ----
+def regs_rows(folder, kind):
+    f = sorted(glob.glob(os.path.join(folder, f"co_regs_{kind}_*.csv.gz")))
+    if not f:
+        return []
+    return csv.DictReader(gzip.open(f[-1], "rt", encoding="utf-8-sig", errors="replace", newline=""))
+
+
+def num_co(x):
+    x = clean(x).replace("$", "").replace(" ", "")
+    try:
+        return float(x.replace(",", ""))
+    except ValueError:
+        return 0.0
+
+
+def regs(folder):
+    # SECOP II fines and SIC sanctions on companies
+    ents = {}
+    for r in regs_rows(folder, "secop2_multas"):
+        nm = v(r, "Nombre Proveedor Objeto de la Multa")
+        if not nm:
+            continue
+        e = ents.setdefault(("S", v(r, " Codigo Proveedor Objeto de la Multa") or v(r, "Codigo Proveedor Objeto de la Multa") or nm), {"n": nm, "rows": [], "src": "SECOP II fines and sanctions", "x": DS + "it5q-hg94"})
+        e["rows"].append([day(v(r, "Fecha Evento")), v(r, "Nombre Entidad Creadora"), v(r, "Tipo de Sancion") + (f" ({v(r, 'Descripcion Otro Tipo De Sancion')})" if v(r, "Descripcion Otro Tipo De Sancion") else ""),
+                          f"{num_co(v(r, 'Valor')):,.0f}", f"{num_co(v(r, 'Valor Pagado')):,.0f}", v(r, "Numero de Acto"), v(r, "ID Contrato") or v(r, "Referencia Proceso"), v(r, "Estado")])
+    for r in regs_rows(folder, "sic_sanciones"):
+        nm = v(r, "Multado")
+        if not nm:
+            continue
+        e = ents.setdefault(("C", bc._pkey(nm)), {"n": nm, "rows": [], "src": "Superintendencia de Industria y Comercio: final sanctions", "x": DS + "73dx-n59j"})
+        e["rows"].append([day(v(r, "Fecha Emitida")), "Superintendencia de Industria y Comercio", v(r, "Conducta") + (f" ({v(r, 'Sector')})" if v(r, "Sector") else ""), f"{num_co(v(r, 'Valor')):,.0f}", "",
+                          "Resolution " + v(r, "Resolución Sanción"), "Filing " + v(r, "Radicado"), ""])
+    for k, e in ents.items():
+        rid = "COFS" + H("|".join(k))
+        tot = sum(num_co(x[3]) for x in e["rows"])
+        SH.company(C, {"id": rid, "n": e["n"], "s": f"{len(e['rows'])} sanctions or fines, COP {tot:,.0f} in all ({e['src']})", "k": "; ".join(dict.fromkeys(x[2] for x in e["rows"]))[:200],
+                       "x": e["x"], "src": e["src"]})
+        SH.detail(C, rid, {"sx2": sorted(e["rows"], reverse=True)})
+    COUNTS["Colombia companies fined (SECOP II) or sanctioned by the SIC"] = len(ents)
+    # sanctioned accountants
+    n = 0
+    for r in regs_rows(folder, "contadores"):
+        nm = v(r, "Contador")
+        if not nm:
+            continue
+        doc = re.sub(r"\D", "", v(r, "Cédula"))
+        person({"n": nm, "r": "; ".join(x for x in (f"Accountant sanctioned by the Junta Central de Contadores: {v(r, 'Tipo').lower()}" + (f" for {v(r, 'Meses')} months" if v(r, "Meses") else ""),
+                                                   ("from " + day(v(r, "Fecha Inicio"))[:10]) if v(r, "Fecha Inicio") else "", ("to " + day(v(r, "Fecha Fin"))[:10]) if v(r, "Fecha Fin") else "",
+                                                   ("resolution " + v(r, "Resolución") + " of " + day(v(r, "Fecha Resolución"))[:10]) if v(r, "Resolución") else "", ("case " + v(r, "Proceso Jurídico")) if v(r, "Proceso Jurídico") else "",
+                                                   ("cédula " + doc) if doc else "") if x), "co": "Junta Central de Contadores", "x": DS + "fs36-azrv"}, doc, "sanctioned accountant"); n += 1
+    COUNTS["Colombia accountants and statutory auditors sanctioned (Junta Central de Contadores)"] = n
+    # asset and income declarations of public servants
+    QA = [("REPORTO_INGRESOS", "income"), ("CTAS_BANCARIAS_PN", "bank accounts"), ("BIENES_PATRIMONIALES_PN", "assets"), ("ACREENCIAS_OBLIGACIONES_PN", "debts"),
+          ("PARTICIP_JUNTAS_CONSEJOS_DIRECT", "seats on boards or councils"), ("PARTICIP_CORP_SOCIED_ASOC", "holdings in companies or associations"), ("ACTIV_ECONOM_PRIVADAS", "private economic activities")]
+    agg = {}
+    for r in regs_rows(folder, "declaraciones_bienes"):
+        doc = re.sub(r"\s", "", v(r, "NUMERO_DOCUMENTO"))
+        nm = " ".join(v(r, k) for k in ("PRIMER_NOMBRE_DECLARANTE_PN", "SEGUNDO_NOMBRE_DECLARANTE_PN", "PRIMER_APELLIDO_DECLARANTE_PN", "SEGUNDO_APELLIDO_DECLARANTE_PN") if v(r, k))
+        if not nm:
+            continue
+        a = agg.setdefault((doc, v(r, "NOMBRE_ENTIDAD")), {"n": nm, "dt": v(r, "TIPO_DOCUMENTO").lower(), "decl": [], "yes": {}, "posts": [], "contr": set()})
+        a["decl"].append((v(r, "TIPO_DECLARACION").lower(), v(r, "ANO_GRAVABLE_DECLARAC_IYR"), v(r, "NUMERO_FORMULARIO")))
+        p = v(r, "CARGO_DECLARANTE")
+        if p and p.upper() not in ("NO APLICA", "SIN CARGO REGISTRADO") and p not in a["posts"]:
+            a["posts"].append(p)
+        a["contr"].add(v(r, "DECLARANTE_ES_CONTRATISTA"))
+        for k, lab in QA:
+            if v(r, k) == "SI":
+                a["yes"].setdefault(lab, set()).add(v(r, "ANO_GRAVABLE_DECLARAC_IYR"))
+    for (doc, ent), a in agg.items():
+        decl = ", ".join(f"{t} {y}" + (f" (form {f})" if f else "") for t, y, f in sorted(a["decl"], key=lambda x: x[1], reverse=True)[:6])
+        yes = "; ".join(f"{lab} ({', '.join(sorted(x for x in ys if x))})" for lab, ys in a["yes"].items())
+        role = "state contractor" if a["contr"] == {"SI"} else "official"
+        person({"n": a["n"], "r": "; ".join(x for x in (f"Asset and income declarations (Ley 2013): {role}" + (", " + "; ".join(a["posts"][:3]).lower() if a["posts"] else ""), "filed: " + decl,
+                                                     ("declared: " + yes) if yes else "declared none of the items", (a["dt"] + " " + doc) if doc else "") if x)[:1200], "co": ent, "x": DS + "8tz7-h3eu"}, doc, "asset declaration")
+    COUNTS["Colombia asset and income declarations of officials and contractors"] = len(agg)
+    # Cuentas Claras 2019: campaign income by contributor
+    n = 0
+    cands = {}
+    for r in regs_rows(folder, "cuentas_claras_2019"):
+        cand = v(r, "NOMBRE_CANDIDATO"); who = v(r, "NOMBRE_PERSONA")
+        if not cand:
+            continue
+        place = ", ".join(x for x in (v(r, "MUN_NOMBRE").title(), v(r, "DEP_NOMBRE").title()) if x and x.upper() != "NO APLICA")
+        office = " ".join(x for x in (v(r, "CND_NOMBRE"), v(r, "CLA_NOMBRE").lower()) if x)
+        camp = f"Campaign of {cand} ({office}, {place}, 2019, {v(r, 'ORG_NOMBRE')})"
+        val = num_co(v(r, "ING_VALOR"))
+        c = cands.setdefault((v(r, "CAN_IDENTIFICACION"), cand), {"camp": camp, "tot": 0, "n": 0, "concepts": collections.Counter()})
+        c["tot"] += val; c["n"] += 1; c["concepts"][v(r, "TDO_NOMBRE")] += val
+        if who:
+            doc = re.sub(r"\D", "", v(r, "ING_IDENTIFICACION"))
+            person({"n": who, "r": "; ".join(x for x in (f"Campaign income 2019 ({v(r, 'TDO_NOMBRE').lower() or 'contribution'}): COP {val:,.0f} to {cand}" + (" (own contribution)" if bc._pkey(who) == bc._pkey(cand) else ""),
+                                                       ("concept: " + v(r, "ING_CONCEPTO").lower()[:160]) if v(r, "ING_CONCEPTO") else "", ("receipt " + v(r, "ING_COMPROBANTE") + " of " + day(v(r, "ING_FECHA_COMPROBANTE"))[:10]) if v(r, "ING_COMPROBANTE") else "",
+                                                       f"{v(r, 'TPE_NOMBRE').lower()}" if v(r, "TPE_NOMBRE") else "", (v(r, "TID_NOMBRE").lower() + " " + doc) if doc else "") if x)[:900], "co": camp, "x": DS + "jgra-rz2t"}, doc, "campaign contributor 2019")
+            n += 1
+    for (cid, cand), c in cands.items():
+        person({"n": cand, "r": f"Candidate 2019: campaign income COP {c['tot']:,.0f} in {c['n']} entries (" + "; ".join(f"{k.lower()} COP {x:,.0f}" for k, x in c["concepts"].most_common(4) if k) + ")" + (f"; cédula {cid}" if cid else ""),
+                "co": c["camp"], "x": DS + "jgra-rz2t"}, cid, "candidate 2019")
+    COUNTS["Colombia campaign income 2019 by contributor (Cuentas Claras, CNE)"] = n
+    # ANH: production by operator, field and year; royalties by field
+    ops = {}
+    c2op = {}
+    for kind, unit in (("anh_crudo", "ProduccionBls"), ("anh_gas", "ProduccionKpc")):
+        for r in regs_rows(folder, kind):
+            op = v(r, "Operadora")
+            if not op:
+                continue
+            o = ops.setdefault(bc._pkey(op), {"n": op, "rows": collections.defaultdict(float), "fields": set(), "deps": collections.Counter()})
+            key = (v(r, "Vigencia"), "Crude (barrels)" if kind == "anh_crudo" else "Gas (thousand cubic feet)", v(r, "Campo"), v(r, "Contrato"), v(r, "Municipio").title() + ", " + v(r, "Departamento").title())
+            o["rows"][key] += num_co(v(r, unit)); o["fields"].add(v(r, "Campo")); o["deps"][v(r, "Departamento").title()] += 1
+            c2op[v(r, "Contrato")] = bc._pkey(op)
+    roy = collections.defaultdict(float)
+    for r in regs_rows(folder, "anh_regalias"):
+        k = c2op.get(v(r, "Contrato"))
+        if k:
+            roy[(k, v(r, "Año"), v(r, "Campo"))] += num_co(v(r, "RegaliasCOP"))
+    for k, o in ops.items():
+        rid = "COHP" + H(k)
+        yrs = sorted({y for y, *_ in o["rows"]})
+        SH.company(C, {"id": rid, "n": o["n"], "e": "Company or organisation", "s": f"Oil and gas operator: {len(o['fields'])} fields, production reported {yrs[0]}–{yrs[-1]} (ANH)" if yrs else "Oil and gas operator (ANH)",
+                       "k": "Departments: " + ", ".join(d for d, _ in o["deps"].most_common(4)), "x": DS + "fdvb-hsrf", "src": "ANH: production by field and operator, royalties by field", "et": "crude,gas"})
+        rows = [[y, prod, f, ct, place, f"{q:,.0f}", f"{roy.get((k, y, f), 0):,.0f}" if roy.get((k, y, f)) else ""] for (y, prod, f, ct, place), q in o["rows"].items()]
+        SH.detail(C, rid, {"hp": sorted(rows, key=lambda x: (x[0], x[1], x[2]), reverse=True)[:400]})
+    COUNTS["Colombia oil and gas operators: production and royalties by field (ANH)"] = len(ops)
+    # Supersociedades: companies required to report
+    sup = {}
+    for r in regs_rows(folder, "supersoc_obligados"):
+        d = re.sub(r"\D", "", v(r, "NIT"))
+        if d:
+            sup.setdefault(d, []).append(r)
+    for d, rs in sup.items():
+        rs.sort(key=lambda r: day(v(r, "FECHA DE CORTE")), reverse=True)
+        r = rs[0]
+        SH.company(C, {"id": "COSS" + d, "n": v(r, "RAZON SOCIAL"), "t": f"NIT {d}-{v(r, 'DV')}" if v(r, "DV") else "NIT " + d, "e": "Company",
+                       "s": f"Reports to the Superintendencia de Sociedades: {v(r, 'ESTADO').lower()}" + ("; cut-off dates " + ", ".join(dict.fromkeys(day(v(x, "FECHA DE CORTE"))[:10] for x in rs))[:120]),
+                       "a": ", ".join(x for x in (v(r, "DIRECCION JUDICIAL"), v(r, "CIUDAD JUDICIAL").title(), v(r, "DEPARTAMENTO JUDICIAL").title()) if x), "x": DS + "dd55-74ss", "src": "Supersociedades: companies required to report"})
+    COUNTS["Colombia companies reporting to the Superintendencia de Sociedades"] = len(sup)
+
+
+
 # ---- flags on politically exposed persons ----
 def icij_officers(folder):
     """officers the leaked files link to Colombia: name key -> [(role, entity, jurisdiction, source)]"""
@@ -436,6 +577,8 @@ def flags(peps, icij_dir, sanc_dir):
 META = {"sd": {"title": "Legal representatives, board, statutory auditors and compliance officers", "src": "Superintendencia Financiera: officers of supervised entities (datos.gov.co h44k-fvv7)", "cols": ["Name", "Post", "From", "To", "ID type", "ID number"]},
         "hc": {"title": "Hydrocarbon contracts", "src": "Agencia Nacional de Hidrocarburos: contracts with contractors' shares, operator, basin and stage (datos.gov.co 2tv8-sxwz)",
                "cols": ["Contract", "Type", "Signed", "Status", "Current stage", "Area", "Basin", "Role", "Operator", "All contractors (shares)"]},
+        "sx2": {"title": "Fines and sanctions", "src": "SECOP II fines and sanctions (datos.gov.co it5q-hg94) and final sanctions of the Superintendencia de Industria y Comercio (73dx-n59j). Amounts in pesos", "cols": ["Date", "Imposed by", "Sanction or conduct", "Amount (COP)", "Paid (COP)", "Act", "Contract or filing", "Status"]},
+        "hp": {"title": "Oil and gas production by field and year", "src": "Agencia Nacional de Hidrocarburos: monitored production by operator and field (fdvb-hsrf, 5dux-bfvx) and royalties by field (j7js-yk74, matched by contract)", "cols": ["Year", "Product", "Field", "Contract", "Municipality", "Production", "Royalties (COP)"]},
         "gm": {"title": "Members of the consortium or temporary union", "src": "SECOP II supplier groups (datos.gov.co ceth-n4bn)", "cols": ["Member", "Tax ID", "Type", "Share", "Leader"]},
         "tp": {"title": "Headline accounts (Supersociedades ranking of the 10,000 largest companies)", "src": "Supersociedades via datos.gov.co (6cat-2gcs). Figures in trillions of pesos (billones), as published",
                "cols": ["Year", "Supervisor", "Operating revenue", "Profit (loss)", "Total assets", "Total liabilities", "Equity"]}}
@@ -448,7 +591,8 @@ def main():
     errors = []
     peps = {}
     part = os.environ.get("PART", "people")   # people: PEPs, sanctions, regulators, declarations; secop: SECOP suppliers and consortia
-    fns = (secop, secop_grupos, juntas, resp_fiscal) if part == "secop" else (pep, siri, sfc, hidrocarburos, top10000, conflictos)
+    regs_dir = os.environ.get("REGS_DIR", "")
+    fns = (secop, secop_grupos, juntas, resp_fiscal) if part == "secop" else ((lambda f: regs(regs_dir or f)),) if part == "regs" else (pep, siri, sfc, hidrocarburos, top10000, conflictos)
     for fn in fns:
         try:
             r = fn(folder)
@@ -459,7 +603,7 @@ def main():
     fl = flags(peps, icij_dir, sanc_dir) if part == "people" else {}
     bc.DT_META.clear(); bc.DT_META.update({C: META}); bc.DT_RAW = 2_000_000
     shards = bc.write(SH, out)
-    pre, setname = ("cs_", "cosecop") if part == "secop" else ("cp_", "copeople")
+    pre, setname = {"secop": ("cs_", "cosecop"), "regs": ("cr_", "coregs")}.get(part, ("cp_", "copeople"))
     for x in shards:
         (out / "z" / x["zip"]).rename(out / "z" / (pre + x["zip"])); x["zip"], x["set"] = pre + x["zip"], setname
     (out / f"{setname}.json").write_text(json.dumps({"counts": dict(COUNTS), "errors": errors, "shards": shards}, ensure_ascii=False))
