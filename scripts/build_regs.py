@@ -638,9 +638,103 @@ def ca_regs(folder):
     COUNTS["Nicaragua entities sanctioned by SIBOIF"] = sum(1 for _ in _tbl(_jl(folder, "ni_siboif_sanciones")))
 
 
+
+def hn_cnbs(folder):
+    """Honduras CNBS public registers published as PDFs: remittance companies (registration cards with representative,
+    directors and shareholders), loss adjusters and insurance auxiliaries (natural and legal persons). Individuals' identity
+    numbers, phones and emails are left out."""
+    C = "Honduras"
+    X = "https://www.cnbs.gob.hn/registros-publicos/"
+    n = 0
+    d = _jl(folder, "hn_cnbs_remesadoras__pdf")
+    if d:
+        full = "\n".join(d["pages"])
+        txt = re.sub(r"Gerencia de Protección al Usuario Financiero\s*\nDepartamento de Registros Públicos.*?P á g i n a\s+\d+ \| \d+\s*", "\n", full, flags=re.S)
+        asof = re.search(r"Honduras C\. A\., (\d+ de \w+ de \d{4})", full)
+        cards = re.split(r"TARJETA DE REGISTRO", txt)[1:]
+
+        def fld(c, lab):
+            m = re.search(r"(?m)^\s*" + lab + r"\s+(.+?)\s*$", c)
+            return clean(m.group(1)) if m else ""
+        for c in cards:
+            name = fld(c, "Razón Social")
+            if not name:
+                continue
+            rtn = fld(c, r"R\.T\.N\.?")
+            rid = "HNRM" + (re.sub(r"\D", "", rtn) if rtn else H(bc._pkey(name)))
+            addr = fld(c, "Dirección") + (", " + fld(c, "Ciudad") if fld(c, "Ciudad") else "")
+            kv = [["RTN", rtn], ["Trade name", fld(c, "Nombre Comercial")], ["Type", fld(c, "Tipo de Compañía")], ["Main activity", fld(c, "Actividad Principal del Negocio")],
+                  ["CNBS registration resolution", fld(c, r"No\. de Resolución de Inscripción")], ["Registered", fld(c, r"Fecha de resolución de Inscripción")], ["Commercial register", fld(c, r"No\. de Registro")],
+                  ["Subscribed capital", fld(c, "Capital Suscrito en Lempiras")], ["Paid capital", fld(c, "Capital Pagado en Lempiras")], ["Address", addr], ["Card date", asof.group(1) if asof else ""]]
+            officers = []
+            m = re.search(r"REPRESENTANTE LEGAL\s*\nNombre (.+?)\s*\nCargo (.+?)\s*\n", c)
+            if m:
+                officers.append([clean(m.group(1)), "Legal representative: " + clean(m.group(2)), "", ""])
+            m = re.search(r"GERENTE GENERAL\s*\n\s*Nombre (.+?)\s*\n", c)
+            if m and not any(o[0] == clean(m.group(1)) for o in officers):
+                officers.append([clean(m.group(1)), "General manager", "", ""])
+            m = re.search(r"AUDITOR EXTERNO\s*\n\s*Razón Social (.+?)\s*\n", c)
+            if m:
+                officers.append([clean(m.group(1)), "External auditor", "", ""])
+            for m in re.finditer(r"Nombre (.+?)\s*\n(?:Documento[^\n]*\n)?Nacionalidad (.+?)\s*\nCargo (.+?)\s*\nFecha de Inicio ([^\n]*)", c):
+                officers.append([clean(m.group(1)), "Director: " + clean(m.group(3)), clean(m.group(2)), clean(m.group(4))])
+            holders = []
+            for m in re.finditer(r"Nombre (.+?)\s*\n(?:Documento[^\n]*\n)?Nacionalidad (.+?)\s*\nMonto ([^\n]*)\nParticipación ([^\n]*)\n(?:Fecha de Inicio ([^\n]*))?", c):
+                holders.append([clean(m.group(1)), clean(m.group(4)), clean(m.group(3)), clean(m.group(2)), clean(m.group(5) or "")])
+            act = fld(c, "Actividad Principal del Negocio")
+            SH.company(C, {"id": rid, "n": name, "t": ("RTN " + rtn) if rtn else "", "e": "Company", "s": "Remittance company registered with the CNBS" + (f": {act}" if act else ""),
+                           "k": ("Shareholders: " + "; ".join(f"{h[0]} ({h[1]})" for h in holders[:5])) if holders else "", "o": "; ".join(f"{o[0]} ({o[1]})" for o in officers)[:600], "a": addr[:200],
+                           "x": X + "registro-de-sociedades-remesadoras/", "src": "CNBS: register of remittance companies", "et": "finance"})
+            dd = {"kv": [x for x in kv if x[1]]}
+            if officers:
+                dd["of"] = officers
+            if holders:
+                dd["hs"] = holders
+            SH.detail(C, rid, dd)
+            for o in officers:
+                SH.person(C, {"n": o[0], "r": o[1] + (f" ({o[2]})" if o[2] else "") + (f", since {o[3]}" if o[3] else ""), "co": name, "t": ("RTN " + rtn) if rtn else "", "x": X + "registro-de-sociedades-remesadoras/"})
+            for h in holders:
+                SH.person(C, {"n": h[0], "r": f"Shareholder, {h[1]}" + (f" ({h[3]})" if h[3] else ""), "co": name, "t": ("RTN " + rtn) if rtn else "", "x": X + "registro-de-sociedades-remesadoras/"})
+            n += 1
+    COUNTS["Honduras remittance companies registered with the CNBS"] = n
+    d = _jl(folder, "hn_cnbs_ajustadores__pdf")
+    m2 = 0
+    if d:
+        txt = "\n".join(d["pages"])
+        date = re.search(r"Honduras, (\d+ de \w+ de \d{4})", txt)
+        sec, kind = "", ""
+        for line in txt.split("\n"):
+            st = line.strip()
+            if re.match(r"(AJUSTADORES|INVESTIGADORES|INSPECTORES|LIQUIDADORES|AUXILIARES)[A-Z ÁÉÍÓÚ]+$", st) and len(st) > 12:
+                sec, kind = st.title(), ""
+                continue
+            if st in ("PERSONA NATURAL", "PERSONA JURÍDICA"):
+                kind = st
+                continue
+            m = re.match(r"\s*(\d{1,3}) (.+?) ([A-Z]{2,4}-\d+) (No\.\s?\d+/[\d-]+)", line)
+            if not m:
+                continue
+            name, reg, res = clean(m.group(2)), m.group(3), m.group(4)
+            lf = re.search(r"^(.+?\b(?:S\.? ?de R\.? ?L\.?(?: de C\.? ?V\.?)?|S\.? ?A\.?(?: de C\.? ?V\.?)?|C[ií]a\.?(?: Ltda\.?)?|Ltda\.?|Inc\.?)) ?(.*)$", name)
+            if lf or kind == "PERSONA JURÍDICA":
+                rep = clean(lf.group(2)) if lf else ""
+                name = clean(lf.group(1)) if lf else name
+                rid = "HNAJ" + H(bc._pkey(name) + reg)
+                SH.company(C, {"id": rid, "n": name, "e": "Company", "s": f"Registered with the CNBS as {sec.lower() or 'loss adjuster or insurance auxiliary'} ({reg}, resolution {res})", "o": (rep + " (legal representative)") if rep else "",
+                               "x": X + "registro-de-ajustadores-de-perdidas-y-auxiliares-de-seguros/", "src": "CNBS: register of loss adjusters and insurance auxiliaries", "et": "finance"})
+                SH.detail(C, rid, {"kv": [["Register number", reg], ["Registration resolution", res], ["Section", sec], ["Legal representative", rep], ["Register date", date.group(1) if date else ""]]})
+                if rep:
+                    SH.person(C, {"n": rep, "r": "Legal representative", "co": name, "x": X + "registro-de-ajustadores-de-perdidas-y-auxiliares-de-seguros/"})
+            else:
+                SH.person(C, {"n": name, "r": f"Registered with the CNBS as {sec.lower() or 'loss adjuster'} (natural person, {reg}, resolution {res})", "co": "Comisión Nacional de Bancos y Seguros (register)", "x": X + "registro-de-ajustadores-de-perdidas-y-auxiliares-de-seguros/"})
+            m2 += 1
+    COUNTS["Honduras loss adjusters and insurance auxiliaries registered with the CNBS"] = m2
+
 CA_META = {"sn": {"title": "Sanctions by the regulator", "src": "SUGEF (Costa Rica) and SIBOIF (Nicaragua) lists of sanctions imposed", "cols": ["Final / date", "Regulator's act", "Confirming resolution", "Sanction", "Amount", "Rules"]},
            "cg": {"title": "Financial conglomerate", "src": "SUGEF list of supervised entities: conglomerates and their member entities with share of aggregated assets", "cols": ["Conglomerate / entity", "Domicile", "Supervisor", "Share of assets"]}}
-META = {"Costa Rica": dict(CA_META), "Nicaragua": dict(CA_META), "Honduras": dict(CA_META),
+META = {"Costa Rica": dict(CA_META), "Nicaragua": dict(CA_META),
+        "Honduras": {**CA_META, "of": {"title": "Officers and directors", "src": "CNBS registration card (Departamento de Registros P\u00fablicos); identity numbers, phones and emails left out", "cols": ["Name", "Post", "Nationality", "Since"]},
+                     "hs": {"title": "Shareholders", "src": "CNBS registration card, section Participaci\u00f3n accionaria", "cols": ["Shareholder", "Stake", "Amount (L.)", "Nationality", "Since"]}},
         "Dominican Republic": {"mt": {"title": "Mining rights and applications", "src": "Dirección General de Minería: general list of mining rights and applications entered in the public register; Ministerio de Energía y Minas: concessions 1958 on (datos.gob.do)",
                                        "cols": ["Code", "Name", "Type", "Minerals", "Status", "Applied / changed", "Granted", "Expires", "Area (ha)", "Provinces", "Municipalities", "Source list"]}},
         "Ecuador": {"xp": {"title": "Products offered for export", "src": "PRO ECUADOR exporter directory: products listed by the exporter", "cols": ["Product"]}},
@@ -658,7 +752,7 @@ def main():
     out = pathlib.Path(sys.argv[1])
     inputs = dict(a.split("=", 1) for a in sys.argv[2:])
     errors = []
-    for fn, key in ((do_mining, "do_regs"), (pa_smv, "pa_regs"), (pa_asep, "pa_regs"), (pa_broadcast, "pa_regs"), (mx_padron, "mx_padron"), (gy_lifts, "gy_mnr"), (ec_exporters, "ec_proecuador"), (mx_pdn, "mx_pdn_s3"), (ca_regs, "ca_regs")):
+    for fn, key in ((do_mining, "do_regs"), (pa_smv, "pa_regs"), (pa_asep, "pa_regs"), (pa_broadcast, "pa_regs"), (mx_padron, "mx_padron"), (gy_lifts, "gy_mnr"), (ec_exporters, "ec_proecuador"), (mx_pdn, "mx_pdn_s3"), (ca_regs, "ca_regs"), (hn_cnbs, "ca_regs")):
         if key in inputs:
             try:
                 fn(inputs[key])
