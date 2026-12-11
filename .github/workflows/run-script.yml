@@ -1,0 +1,13 @@
+name: Run a probe script (manual)
+on:
+  workflow_dispatch:
+    inputs:
+      script: { description: "file under scripts/", required: true }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - env: { SCRIPT: "${{ inputs.script }}" }
+        run: pip -q install pypdf cryptography && cd scripts && python3 "$SCRIPT"
