@@ -304,12 +304,46 @@ def mexico_psm(sh, folder):
     return len(cos)
 
 
+def colombia_fines(sh, folder):
+    """Colombia: fines and penalties that public bodies imposed on their contractors (SECOP I register of 'multas y
+    sanciones'). One record per contractor. ID numbers are kept only for companies (NIT); individuals' are dropped."""
+    import gzip, glob
+    f = sorted(glob.glob(os.path.join(folder, "co_sanciones_multas_secop1_*.csv.gz")))
+    if not f:
+        return 0
+    ents = {}
+    for r in csv.DictReader(gzip.open(f[-1], "rt", encoding="utf-8", errors="replace")):
+        name = re.sub(r"\s+", " ", r.get("Nombre Contratista") or "").strip()
+        if len(name) < 3:
+            continue
+        doc = re.sub(r"\D", "", r.get("Documento Contratista") or "")
+        nit = doc if (len(doc) in (9, 10) and doc[0] in "89" and bc.CO_WORDS.search(name)) else ""
+        e = ents.setdefault(nit or ("P:" + bc._pkey(name)), {"n": name, "t": nit, "rows": [], "sum": 0.0})
+        d = (r.get("Fecha de Firmeza") or r.get("Fecha de Publicacion") or "")[:10]
+        ymd = f"{d[6:10]}-{d[0:2]}-{d[3:5]}" if re.match(r"\d\d/\d\d/\d{4}", d) else d
+        try:
+            val = float(r.get("Valor Sancion") or 0)
+        except ValueError:
+            val = 0.0
+        e["sum"] += val
+        e["rows"].append([ymd, (r.get("Nombre Entidad") or "").strip(), f"{val:,.0f}", (r.get("Numero de Resolucion") or "").strip(), (r.get("Numero de Contrato") or "").strip(),
+                          (r.get("Municipio") or "").strip(), (r.get("Ruta de Proceso") or "").strip()])
+    for k, e in ents.items():
+        rid = "COFN" + hashlib.sha1(k.encode()).hexdigest()[:12]
+        rows = sorted(e["rows"], reverse=True)
+        sh.company("Colombia", {"id": rid, "n": e["n"], "t": ("NIT " + e["t"]) if e["t"] else "", "s": f"{len(rows)} contract fine{'s' if len(rows) != 1 else ''} or penalt{'ies' if len(rows) != 1 else 'y'}, COP {e['sum']:,.0f} in total",
+                                "k": f"Latest: {rows[0][1]} ({rows[0][0]})"[:140], "a": rows[0][5], "x": "https://www.colombiacompra.gov.co/", "src": "SECOP I fines and penalties on state contractors"})
+        sh.detail("Colombia", rid, {"kv": [["Fines and penalties", str(len(rows))], ["Total (COP)", f"{e['sum']:,.0f}"]], "fn": rows[:100]})
+    return len(ents)
+
+
 META = {"Brazil": {"ac": {"title": "Aircraft", "src": "ANAC Registro Aeronáutico Brasileiro (RAB) open data; owners' CPF numbers are not kept", "cols": RAB_COLS},
                    "cc": {"title": "Fuel storage and loading contracts approved by ANP", "src": "ANP: storage-space and loading contracts between distributors", "cols": ["Contract", "Role", "Counterparty", "Facility (municipality/state)", "Volume (m3)", "Approval act", "ANP process"]},
                    "gas": {"title": "Natural-gas facility authorisations", "src": "ANP: authorisations to build and operate natural-gas facilities", "cols": ["Authorisation", "Facility type", "Facility", "Section", "Capacity / length", "Act", "Granted"]}},
         "Mexico": {"nt": {"title": "Company notices published", "src": "PSM, Sistema Electrónico de Publicaciones de Sociedades Mercantiles (Secretaría de Economía); search the number at psm.economia.gob.mx to open the notice", "cols": ["Date", "Notice", "Type as published", "Publication number"]},
                    "ntx": {"title": "Notice texts collected so far", "src": "PSM notice documents; individuals' RFC numbers removed", "cols": ["Date", "Notice", "Text"]}},
-        "Colombia": {"mt": {"title": "Mining titles and areas", "src": "ANM RUCOM (authorised operators) and National Mining Register annotations, via datos.gov.co", "cols": ["File", "Role", "Minerals", "Municipalities", "Departments", "Modality", "Legal status", "Latest annotation", "Annotations"]},
+        "Colombia": {"fn": {"title": "Fines and penalties imposed by public bodies", "src": "SECOP I register of fines and sanctions on contractors (Colombia Compra Eficiente, via datos.gov.co). These are contract penalties by Colombian public bodies, not international sanctions", "cols": ["Final on", "Public body", "Amount (COP)", "Resolution", "Contract", "Municipality", "Process"]},
+                     "mt": {"title": "Mining titles and areas", "src": "ANM RUCOM (authorised operators) and National Mining Register annotations, via datos.gov.co", "cols": ["File", "Role", "Minerals", "Municipalities", "Departments", "Modality", "Legal status", "Latest annotation", "Annotations"]},
                      "rc": {"title": "RUCOM certificates", "src": "ANM RUCOM: certified mineral traders, consumers and processing plants", "cols": ["Filing", "Type", "Minerals", "Status"]}}}
 
 
@@ -320,7 +354,8 @@ def main():
     bc.DT_META.clear(); bc.DT_META.update(META)
     for label, key, fn in (("Brazil aircraft owners and operators (ANAC RAB)", "br_rab", brazil_rab), ("Colombia mining title holders and mineral traders (ANM RUCOM)", "co_rucom", colombia_rucom),
                            ("Brazil fuel distributors and gas facilities (ANP)", "br_anp", brazil_anp), ("Brazil road cargo transport companies (ANTT RNTRC)", "br_rntrc", brazil_rntrc),
-                           ("Mexico companies with published notices (PSM)", "mx_psm", mexico_psm)):
+                           ("Mexico companies with published notices (PSM)", "mx_psm", mexico_psm),
+                           ("Colombia contractors fined or penalised by public bodies (SECOP)", "co_fines", colombia_fines)):
         if key not in inputs:
             continue
         try:
