@@ -54,7 +54,13 @@ CKAN = {"br_rntrc": ("Brazil: road cargo carriers register (ANTT RNTRC)", "https
 DIRECT = {"br_anp": ("Brazil: ANP authorised fuel distributors and gas facilities", [
     "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/dcl/planilha-aea-filiais.csv",
     "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/dcl/ce-cr.csv",
-    "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/autorizacoes-gas-natural/autorizacoes-construcao-operacao-gas-natural.csv"])}
+    "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/autorizacoes-gas-natural/autorizacoes-construcao-operacao-gas-natural.csv"]),
+          "uy_open": ("Uruguay: sanctions on companies, politically exposed persons, industrial companies, state-enterprise companies (open data catalogue)", [
+    "https://catalogodatos.gub.uy/dataset/85e54885-c53d-45b5-893c-02471cb0f44d/resource/fcdb2d2b-eecb-44c1-a079-92b79c2fefcb/download/datos_sanciones_2017_2025.csv",
+    "https://catalogodatos.gub.uy/dataset/8fa60d47-b81e-4780-86dc-8985ab3589d7/resource/4c6cf3a6-488a-41a7-a7e3-4061f682d2eb/download/registro-de-sanciones-marzo-2025.csv",
+    "https://catalogodatos.gub.uy/dataset/bcf06dc6-c41e-4307-b466-8168e7556542/resource/fdb17214-13a8-4604-acec-b11a1c612957/download/lista-actualizada-de-pep.csv",
+    "https://catalogodatos.gub.uy/dataset/575ccb87-ae74-4dcd-ba4b-cf050bd8e08a/resource/e56d1949-3e94-42a9-801f-c6d2523b185d/download/empresasdei_20230330.csv",
+    "https://transparenciapresupuestaria.opp.gub.uy/sites/default/files/datos-abiertos/eepp_SociedadesAnonimas2018.csv"])}
 
 
 def direct(sid, title, urls):
