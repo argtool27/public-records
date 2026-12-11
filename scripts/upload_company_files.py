@@ -65,7 +65,15 @@ def main():
             time.sleep(min(30 * (i + 1), 180))
         return f"{p.name} -> {tag}: {r.stderr.strip()[:160]}"
     with concurrent.futures.ThreadPoolExecutor(3) as ex:
-        bad = [b for b in ex.map(up, todo) if b]
+        res = list(ex.map(up, todo))
+    left = [job for job, b in zip(todo, res) if b]
+    for attempt in range(3):                                  # a second and third pass, one at a time, for anything that failed
+        if not left:
+            break
+        time.sleep(120)
+        res = [up(job) for job in left]
+        left = [job for job, b in zip(left, res) if b]
+    bad = [b for b in res if b] if left else []
     print("uploaded", len(todo) - len(bad), "failed", len(bad), bad[:5], flush=True)
     if bad:
         sys.exit(1)
