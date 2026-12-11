@@ -730,6 +730,158 @@ def hn_cnbs(folder):
             m2 += 1
     COUNTS["Honduras loss adjusters and insurance auxiliaries registered with the CNBS"] = m2
 
+
+# ---- Caribbean: BMA (Bermuda), FSRC (St Kitts and Nevis), FSC Barbados, FSC Jamaica ----
+KN_PAGES = {"kn_fsrc_credit_unions": "Credit union", "kn_fsrc_development_bank": "Development bank", "kn_fsrc_insurance_agents": "Insurance agent", "kn_fsrc_insurance_brokers": "Insurance broker",
+            "kn_fsrc_insurance_companies": "Insurance company", "kn_fsrc_escrow_agents": "Escrow agent", "kn_fsrc_casinos": "Casino", "kn_fsrc_distributor": "Gaming equipment distributor",
+            "kn_fsrc_internet_gaming": "Internet gaming operator", "kn_fsrc_lottery": "Lottery operator", "kn_fsrc_lottery_agents": "Lottery agent", "kn_fsrc_slot_operator": "Slot machine operator",
+            "kn_fsrc_slot_parlour": "Slot parlour", "kn_fsrc_supplier": "Gaming supplier", "kn_fsrc_money_services_businesses": "Money services business"}
+KN_NAV = {"Contact Information", "Law Library", "Regulated Entities", "Service Providers", "Insurance", "Stay Informed", "Explore", "Help Center", "Browse Topics", "Credit Unions", "Development Bank",
+          "Domestic Insurance", "Money Services Businesses", "Escrow Agents", "Gaming Entities", "Casinos", "Lottery", "Lottery Agents", "Slot Parlour", "Internet Gaming", "Slot Operator", "Distributor", "Supplier",
+          "Insurance Companies", "Insurance Brokers", "Insurance Agents", "Foundations", "Companies", "Limited Partnerships", "Trusts", "Financial Services"}
+
+
+def cb_regs(folder):
+    # Bermuda
+    C = "Bermuda"
+    d = _jl(folder, "bm_bma_entities")
+    n = 0
+    if d and d.get("tables"):
+        t = max(d["tables"], key=len)
+        for r in t[1:]:
+            cells = [c["t"] for c in r] + [""] * 5
+            name, sector, addr, contact, det = cells[:5]
+            if not name:
+                continue
+            pa = re.search(r"Principal Address\s*(.*?)(?:\s*Registered Address|$)", addr)
+            ra = re.search(r"Registered Address\s*(.*)$", addr)
+            lic = re.search(r"(?:License/Registration )?Type:\s*(.*?)(?:\s+(?:Effective Date|Liquidation Status|Class):|$)", det)
+            eff = re.search(r"Effective Date:\s*([^A-Z]*\d{4})", det)
+            liq = re.search(r"Liquidation Status:\s*(.*)$", det)
+            rid = "BMBA" + H(bc._pkey(name) + sector)
+            kv = [["Sector", sector], ["Licence / registration type", lic.group(1).strip() if lic else det.replace("---", "").strip()], ["Principal address", pa.group(1).strip() if pa else (addr if addr != "---" else "")],
+                  ["Registered address", ra.group(1).strip() if ra else ""], ["Effective date", eff.group(1).strip() if eff else ""], ["Liquidation status", liq.group(1).strip() if liq else ""],
+                  ["Contact (as published)", contact if contact and contact != "---" else ""]]
+            kv = [x for x in kv if x[1]]
+            SH.company(C, {"id": rid, "n": name, "e": "Entity regulated by the Bermuda Monetary Authority", "s": f"Regulated by the BMA: {sector}" + (f" ({lic.group(1).strip()})" if lic else "") + (f"; {liq.group(1).strip()}" if liq else ""),
+                           "a": (pa.group(1).strip() if pa else "")[:200], "x": "https://www.bma.bm/regulated-entities", "src": "Bermuda Monetary Authority: regulated entities", "et": "finance"})
+            SH.detail(C, rid, {"kv": kv})
+            n += 1
+    COUNTS["Bermuda entities regulated by the BMA"] = n
+    # St Kitts and Nevis
+    C = "Saint Kitts and Nevis"
+    kn = {}
+    for pid, label in KN_PAGES.items():
+        d = _jl(folder, pid)
+        if not d:
+            continue
+        for h in d.get("headings", []):
+            h = clean(h)
+            if not h or h in KN_NAV or len(h) < 3 or h.lower().startswith(("regulated", "help")):
+                continue
+            e = kn.setdefault(bc._pkey(h), {"n": h, "kinds": [], "url": d["url"]})
+            if label not in e["kinds"]:
+                e["kinds"].append(label)
+    for k, e in kn.items():
+        rid = "KNFS" + H(k)
+        person = any(x in e["kinds"] for x in ("Insurance agent", "Escrow agent", "Lottery agent")) and not bc.CO_WORDS.search(e["n"]) and not re.search(r"\b(Ltd|Limited|Inc|Co|Bar|Shop|Mart|Store|Services|Enterprises|Supermarket|Snackette|&)\b", e["n"], re.I)
+        if person:
+            SH.person(C, {"n": e["n"], "r": "Registered with the FSRC as " + ", ".join(e["kinds"]).lower(), "co": "Financial Services Regulatory Commission (register)", "x": e["url"]})
+        else:
+            SH.company(C, {"id": rid, "n": e["n"], "e": "Entity regulated by the FSRC", "s": "Regulated by the Financial Services Regulatory Commission: " + ", ".join(e["kinds"]), "x": e["url"], "src": "FSRC St Kitts and Nevis: regulated entities", "et": "finance"})
+            SH.detail(C, rid, {"kv": [["Categories", ", ".join(e["kinds"])]]})
+    COUNTS["Saint Kitts and Nevis entities regulated by the FSRC"] = len(kn)
+    # Barbados
+    C = "Barbados"
+    bb = {}
+    for i in ("", "1", "2", "3"):
+        d = _jl(folder, f"bb_fsc_entities__pdf{i}")
+        if not d:
+            continue
+        u = d["pdf_url"]
+        txt = "\n".join(d["pages"])
+        if "Securities" in u:
+            for line in txt.split("\n"):
+                line = clean(line)
+                if re.search(r"\b(Inc\.?|Limited|Ltd\.?|Bank|Corporation|Company|Trust|Capital|Markets|Management|Securities|Brokerage|Services)\b", line) and not line.startswith(("Securities Company", "Investment Adviser", "Registration date")):
+                    name = re.split(r"\s{2,}", line)[0]
+                    # the company name ends at a legal-form word; the rest of the line lists its brokers and traders
+                    m = re.match(r"^(.*?\b(?:Inc\.?|Limited|Ltd\.?|\(Barbados\) Ltd\.?|Corporation|Company|N\.V\.)(?:\s*\([^)]*\))?)\s*(.*)$", name)
+                    if not m:
+                        continue
+                    cname, rest = clean(m.group(1)), clean(m.group(2))
+                    e = bb.setdefault(bc._pkey(cname), {"n": cname, "cats": [], "people": []})
+                    if "Securities company or investment adviser" not in e["cats"]:
+                        e["cats"].append("Securities company or investment adviser")
+                    if rest:
+                        e["people"].append(rest)
+        elif "Insurance" in u or "licensed-Entities" in u:
+            sec, dormant, assoc = "", False, ""
+            SKIP = re.compile(r"^(No\. of|\(dissolved|NAME|ASSOCIATED INSURANCE COMPANY|LICENCE EFFECTIVE DATE|\(NEW LICENCEE\)|\d|NOVEMBER|Financial Services Commission|WWW\.|STATISTIC|CHART)")
+            for line in txt.split("\n"):
+                line = clean(line.replace("`", ""))
+                if not line or SKIP.search(line) or len(line) < 4:
+                    continue
+                m = re.match(r"^(INSURANCE COMPANIES - Class \d Licence|INSURANCE SALESMEN - Class \d Licence|REGISTERED INSURANCE [A-Z -]+|REGISTERED ASSOCIATION OF UNDERWRITERS|QUALIFYING INSURANCE[A-Z -]*|EXEMPT INSURANCE[A-Z -]*)\s*$", line)
+                if m:
+                    sec, dormant, assoc = m.group(1).title().replace(" Of ", " of ").replace(" - Class", ", class"), False, ""; continue
+                if line == "DORMANT":
+                    dormant = True; continue
+                individuals = bool(re.search(r"(?i)sub-agents|salesm", sec))
+                if individuals:
+                    if re.fullmatch(r"[A-Z0-9 .,&()'/-]{6,}", line):
+                        assoc = line.title().replace("'S", "'s"); continue
+                    if re.search(r"[\[\]\d]", line) or len(line.split()) < 2:
+                        continue
+                    bb.setdefault("__people", []).append([line, sec, assoc])
+                    continue
+                if re.fullmatch(r"[A-Z ,&()/-]{8,}", line):
+                    continue
+                e = bb.setdefault(bc._pkey(line), {"n": line, "cats": [], "people": []})
+                cat = (sec or "Licensed insurance entity") + (" (dormant)" if dormant else "")
+                if cat not in e["cats"]:
+                    e["cats"].append(cat)
+        elif "Credit" in u:
+            on = False
+            for line in txt.split("\n"):
+                line = clean(line)
+                if line.startswith("Credit Union Name"):
+                    on = True; continue
+                if on and line and not re.search(r"^(WWW|NOVEMBER|\d|Page)", line):
+                    e = bb.setdefault(bc._pkey(line), {"n": line, "cats": [], "people": []})
+                    if "Registered credit union" not in e["cats"]:
+                        e["cats"].append("Registered credit union")
+    for name, sec, assoc in bb.pop("__people", []):
+        SH.person(C, {"n": name, "r": f"{sec} (FSC Barbados list, 30 November 2026)", "co": assoc or "Financial Services Commission (register)", "x": "https://www.fsc.gov.bb/regulated-entities"})
+    for k, e in bb.items():
+        rid = "BBFS" + H(k)
+        SH.company(C, {"id": rid, "n": e["n"], "e": "Entity regulated by the FSC Barbados", "s": "Regulated by the Financial Services Commission (Barbados): " + "; ".join(e["cats"]), "o": "; ".join(e["people"])[:400],
+                       "x": "https://www.fsc.gov.bb/regulated-entities", "src": "FSC Barbados: lists of registered and licensed entities (insurance sections as they read in the PDF)", "et": "finance"})
+        SH.detail(C, rid, {"kv": [["Categories", "; ".join(e["cats"])]] + ([["Registered brokers and traders (as listed)", "; ".join(e["people"])]] if e["people"] else [])})
+    COUNTS["Barbados entities regulated by the FSC"] = len(bb)
+    # Jamaica
+    C = "Jamaica"
+    jm = {}
+    for i in ("", "1", "2"):
+        d = _jl(folder, f"jm_fsc_entities__pdf{i}")
+        if not d:
+            continue
+        txt = "\n".join(d["pages"])
+        m = re.search(r"Licensed ([A-Za-z &]+?) \(\d+\)", txt)
+        label = ("Licensed " + m.group(1).strip()) if m else "Licensed service provider"
+        for line in txt.split("\n"):
+            line = clean(line)
+            if not line or line.startswith("Financial Services Commission") or re.search(r"\(\d+\)\s*$", line):
+                continue
+            e = jm.setdefault(bc._pkey(line), {"n": line, "cats": []})
+            if label not in e["cats"]:
+                e["cats"].append(label)
+    for k, e in jm.items():
+        rid = "JMFS" + H(k)
+        SH.company(C, {"id": rid, "n": e["n"], "e": "Entity licensed by the FSC Jamaica", "s": "Licensed by the Financial Services Commission (Jamaica): " + "; ".join(e["cats"]), "x": "https://www.fscjamaica.org/regulated-entities-individuals/", "src": "FSC Jamaica: lists of licensed trust and corporate service providers", "et": "finance"})
+        SH.detail(C, rid, {"kv": [["Categories", "; ".join(e["cats"])]]})
+    COUNTS["Jamaica trust and corporate service providers licensed by the FSC"] = len(jm)
+
 CA_META = {"sn": {"title": "Sanctions by the regulator", "src": "SUGEF (Costa Rica) and SIBOIF (Nicaragua) lists of sanctions imposed", "cols": ["Final / date", "Regulator's act", "Confirming resolution", "Sanction", "Amount", "Rules"]},
            "cg": {"title": "Financial conglomerate", "src": "SUGEF list of supervised entities: conglomerates and their member entities with share of aggregated assets", "cols": ["Conglomerate / entity", "Domicile", "Supervisor", "Share of assets"]}}
 META = {"Costa Rica": dict(CA_META), "Nicaragua": dict(CA_META),
@@ -752,7 +904,7 @@ def main():
     out = pathlib.Path(sys.argv[1])
     inputs = dict(a.split("=", 1) for a in sys.argv[2:])
     errors = []
-    for fn, key in ((do_mining, "do_regs"), (pa_smv, "pa_regs"), (pa_asep, "pa_regs"), (pa_broadcast, "pa_regs"), (mx_padron, "mx_padron"), (gy_lifts, "gy_mnr"), (ec_exporters, "ec_proecuador"), (mx_pdn, "mx_pdn_s3"), (ca_regs, "ca_regs"), (hn_cnbs, "ca_regs")):
+    for fn, key in ((do_mining, "do_regs"), (pa_smv, "pa_regs"), (pa_asep, "pa_regs"), (pa_broadcast, "pa_regs"), (mx_padron, "mx_padron"), (gy_lifts, "gy_mnr"), (ec_exporters, "ec_proecuador"), (mx_pdn, "mx_pdn_s3"), (ca_regs, "ca_regs"), (hn_cnbs, "ca_regs"), (cb_regs, "cb_regs")):
         if key in inputs:
             try:
                 fn(inputs[key])
