@@ -13,7 +13,20 @@ permissions:
   contents: write
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      sources: ${{ steps.p.outputs.sources }}
+    steps:
+      - id: p
+        env:
+          ONLY: ${{ inputs.only }}
+        run: |
+          all='["br_stj", "co_cc", "ar_saij", "br_tcu", "bz_courts", "gt_cc", "ky_courts", "ecsc", "us_courts", "jm_supreme", "pr_tspr"]'
+          if [ -n "$ONLY" ]; then echo "sources=[\"$ONLY\"]" >> "$GITHUB_OUTPUT"; else echo "sources=$all" >> "$GITHUB_OUTPUT"; fi
+
   collect:
+    needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 100
     concurrency:
@@ -22,12 +35,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        source: [br_stj, co_cc, ar_saij, br_tcu, bz_courts, gt_cc, ky_courts, ecsc, us_courts, jm_supreme, pr_tspr]
+        source: ${{ fromJSON(needs.plan.outputs.sources) }}
     steps:
       - uses: actions/checkout@v4
-        if: ${{ inputs.only == '' || inputs.only == null || inputs.only == matrix.source }}
       - name: Collect ${{ matrix.source }}
-        if: ${{ inputs.only == '' || inputs.only == null || inputs.only == matrix.source }}
         continue-on-error: true
         timeout-minutes: 90
         env:
@@ -41,7 +52,7 @@ jobs:
           cd scripts
           if [ "${{ matrix.source }}" = ecsc ]; then python3 ecsc.py; else python3 courts.py ${{ matrix.source }}; fi
       - name: Save
-        if: ${{ always() && (inputs.only == '' || inputs.only == null || inputs.only == matrix.source) }}
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
