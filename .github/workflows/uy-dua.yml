@@ -7,16 +7,19 @@ on:
     inputs:
       test: { description: "1 = three files only, print, store nothing", required: false, default: "0" }
 
-concurrency:
-  group: uy-dua-${{ inputs.test || '0' }}
-  cancel-in-progress: false
-
 permissions:
   contents: write
 
 jobs:
   collect:
     runs-on: ubuntu-latest
+    concurrency:
+      group: uy-dua-${{ inputs.test || '0' }}-${{ matrix.years }}
+      cancel-in-progress: false
+    strategy:
+      fail-fast: false
+      matrix:
+        years: ["2022-2026", "2016-2021", "2007-2012", "2001-2006"]
     timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
@@ -25,16 +28,9 @@ jobs:
         env:
           MINUTES: "340"
           TEST: ${{ inputs.test || '0' }}
+          YEARS: ${{ matrix.years }}
           GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
           B2_KEY_ID: ${{ secrets.B2_KEY_ID }}
           B2_APP_KEY: ${{ secrets.B2_APP_KEY }}
           B2_BUCKET: ${{ secrets.B2_BUCKET }}
         run: cd scripts && python3 uy_dua.py
-      - name: Save
-        if: always()
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data || true
-          git commit -q -m "Update uy_dua ($(date -u +%Y-%m-%dT%H:%MZ))" || exit 0
-          for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && break; sleep 10; done

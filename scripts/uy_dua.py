@@ -103,23 +103,25 @@ def year(f, y, sample=None):
 
 
 def main():
-    man = load(f"{SID}/manifest.json", {"source": TITLE, "years": {}})
+    """Years are independent: each is one file in the release, named uy_dua3_<year>. A year already there is skipped
+    (except the current year). YEARS=a-b limits a run to a range, so several runs can work side by side."""
+    lo, hi = (int(x) for x in os.environ.get("YEARS", "1990-2100").split("-"))
+    have = subprocess.run(["gh", "release", "view", f"{SID}-files", "--json", "assets", "-q", ".assets[].name"], capture_output=True, text=True).stdout.split()
     f = connect()
     years = sorted((int(n) for n in f.nlst() if n.isdigit()), reverse=True)
     this = dt.date.today().year
     for y in years:
-        if man["years"].get(str(y), {}).get("complete") and man["years"][str(y)].get("v") == 3 and y != this:
+        if not lo <= y <= hi or (f"{SID}3_{y}.jsonl.gz" in have and y != this):
             continue
         p, n = year(f, y)
         if p is None:
             break
         if TEST:
             print(n, gzip.open(p, "rt", encoding="utf-8").read()[:3000]); return
-        store_release(f"{SID}-files", TITLE, p)
-        subprocess.run(["gh", "release", "upload", f"{SID}-files", str(p), "--clobber"], capture_output=True)
-        man["years"][str(y)] = {"complete": True, "v": 3, "traders": n, "asset": p.name, "updated": now()}
-        save(f"{SID}/manifest.json", man); print(y, n)
-    man["last_run"] = now(); save(f"{SID}/manifest.json", man)
+        p2 = p.with_name(f"{SID}3_{y}.jsonl.gz"); p.rename(p2)
+        store_release(f"{SID}-files", TITLE, p2)
+        subprocess.run(["gh", "release", "upload", f"{SID}-files", str(p2), "--clobber"], capture_output=True)
+        print(y, n)
 
 
 if __name__ == "__main__":

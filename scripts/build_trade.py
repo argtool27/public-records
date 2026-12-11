@@ -355,7 +355,7 @@ def uruguay_customs(sh, folder):
         cname = lambda c: c
     flow = {"I": "Imports", "E": "Exports", "T": "Transit"}
     ents = {}
-    for f in sorted(glob.glob(os.path.join(folder, "uy_dua_*.jsonl.gz"))):
+    for f in sorted(glob.glob(os.path.join(folder, "uy_dua3_*.jsonl.gz"))):
         for line in gzip.open(f, "rt", encoding="utf-8"):
             r = json.loads(line)
             name = r["name"].strip()
