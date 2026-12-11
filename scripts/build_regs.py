@@ -331,8 +331,42 @@ def gy_lifts(folder):
     COUNTS["Guyana government crude oil lifts (Ministry of Natural Resources)"] = len(rows)
 
 
+# ---- Ecuador: PRO ECUADOR exporter directory ----
+def ec_exporters(folder):
+    C = "Ecuador"
+    f = os.path.join(folder, "exporters.jsonl.gz")
+    if not os.path.exists(f):
+        return
+    n = 0
+    for line in gzip.open(f, "rt", encoding="utf-8"):
+        r = json.loads(line)
+        name = clean(r.get("name") or "")
+        if not name:
+            continue
+        ruc = (r.get("ruc") or "").strip()
+        rid = "ECPX" + (ruc if re.fullmatch(r"\d{13}", ruc) else H(bc._pkey(name)))
+        subs = ", ".join(r.get("subsectors") or [])
+        prods = r.get("products") or []
+        bits = [b for b in ((r.get("type") or "").capitalize(), (r.get("size") or "").split(" (")[0].capitalize(), subs) if b]
+        person = bool(ruc) and ruc[2:3] < "6" and not re.search(r"\b(S\.?A\.?S?|LTDA|CIA|C\.A\.|COMPA|ASOCIACION|CORP|E\.?P\.?)\b", name)
+        e = "Individual exporter (natural person with RUC)" if person else "Company or organisation"
+        SH.company(C, {"id": rid, "n": name, "e": e, "t": ruc, "s": "Exporter listed in PRO ECUADOR's directory: " + "; ".join(bits) + (f"; {len(prods)} products" if prods else ""),
+                       "k": ("Products: " + "; ".join(prods[:12])) if prods else "", "a": ", ".join(x for x in (r.get("city"), r.get("province")) if x),
+                       "x": r.get("url") or "http://sgrn.proecuadorb2b.com.ec/MIPYME/Exportador/Index", "src": "PRO ECUADOR exporter directory (MIPYME al mundo)", "et": "trade"})
+        kv = [[lab, r.get(k) or ""] for lab, k in (("RUC", "ruc"), ("Trade name", "trade_name"), ("Brand on card", "brand"), ("Company type", "type"), ("Size", "size"),
+                                                   ("Province", "province"), ("City", "city"), ("Website", "web"), ("Sectors", "subsectors"))]
+        kv = [[a, ", ".join(b) if isinstance(b, list) else b] for a, b in kv if b]
+        if r.get("social"):
+            kv.append(["Social networks", ", ".join(r["social"]) if isinstance(r["social"], list) else r["social"]])
+        kv.append(["Last seen in the directory", r.get("last_seen") or r.get("fetched", "")[:10]])
+        SH.detail(C, rid, {"kv": kv, "xp": [[p] for p in prods]})
+        n += 1
+    COUNTS["Ecuador exporters listed by PRO ECUADOR"] = n
+
+
 META = {"Dominican Republic": {"mt": {"title": "Mining rights and applications", "src": "Dirección General de Minería: general list of mining rights and applications entered in the public register; Ministerio de Energía y Minas: concessions 1958 on (datos.gob.do)",
                                        "cols": ["Code", "Name", "Type", "Minerals", "Status", "Applied / changed", "Granted", "Expires", "Area (ha)", "Provinces", "Municipalities", "Source list"]}},
+        "Ecuador": {"xp": {"title": "Products offered for export", "src": "PRO ECUADOR exporter directory: products listed by the exporter", "cols": ["Product"]}},
         "Guyana": {"gl": {"title": "Government crude oil lifts", "src": "Ministry of Natural Resources press releases on government entitlement lifts and payments into the Natural Resources Fund", "cols": ["Bill of lading date", "FPSO", "Barrels", "Value (USD)", "Press release"]},
                    "gp": {"title": "Press releases on lifts", "src": "Ministry of Natural Resources (mnr.gov.gy)", "cols": ["Date", "Title", "Link"]}},
         "Mexico": {"ps2": {"title": "Sector registrations", "src": "SAT: Padrón de Importadores de Sectores Específicos and Padrón de Exportadores Sectorial (sector number and description, registration date)", "cols": ["Register", "Sector", "Sector no.", "Registered"]},
@@ -345,7 +379,7 @@ def main():
     out = pathlib.Path(sys.argv[1])
     inputs = dict(a.split("=", 1) for a in sys.argv[2:])
     errors = []
-    for fn, key in ((do_mining, "do_regs"), (pa_smv, "pa_regs"), (pa_asep, "pa_regs"), (mx_padron, "mx_padron"), (gy_lifts, "gy_mnr")):
+    for fn, key in ((do_mining, "do_regs"), (pa_smv, "pa_regs"), (pa_asep, "pa_regs"), (mx_padron, "mx_padron"), (gy_lifts, "gy_mnr"), (ec_exporters, "ec_proecuador")):
         if key in inputs:
             try:
                 fn(inputs[key])
