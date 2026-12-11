@@ -68,7 +68,7 @@ def summarise(flow, ym, path):
     if missing:
         raise ValueError(f"{ym} {flow}: no column for {missing}; header: {head}")
     print(ym, flow, "columns:", {k: head[v] for k, v in pos.items() if v is not None}, flush=True)
-    g = lambda r, k: (r[pos[k]] if pos[k] is not None and pos[k] < len(r) else "")
+    g = lambda r, k: (r[pos[k]] if pos.get(k) is not None and pos[k] < len(r) else "")
     agg = {}
     masked = [0, 0.0]
     for r in it:
