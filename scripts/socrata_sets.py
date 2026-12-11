@@ -57,6 +57,11 @@ DIRECT = {"br_anp": ("Brazil: ANP authorised fuel distributors and gas facilitie
     "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/autorizacoes-gas-natural/autorizacoes-construcao-operacao-gas-natural.csv"]),
           "icij_fincen": ("ICIJ FinCEN Files: transactions flagged in US suspicious-activity reports (published dataset)", [
     "https://media.icij.org/uploads/2020/09/download_data_fincen_files.zip"]),
+          "sanctions": ("Sanctions lists: US Treasury OFAC (SDN and consolidated), United Nations Security Council, UK consolidated list", [
+    "https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/SDN.XML",
+    "https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/CONSOLIDATED.XML",
+    "https://scsanctions.un.org/resources/xml/en/consolidated.xml",
+    "https://ofsistorage.blob.core.windows.net/publishlive/2022format/ConList.csv"]),
           "uy_open": ("Uruguay: sanctions on companies, politically exposed persons, industrial companies, state-enterprise companies (open data catalogue)", [
     "https://catalogodatos.gub.uy/dataset/85e54885-c53d-45b5-893c-02471cb0f44d/resource/fcdb2d2b-eecb-44c1-a079-92b79c2fefcb/download/datos_sanciones_2017_2025.csv",
     "https://catalogodatos.gub.uy/dataset/8fa60d47-b81e-4780-86dc-8985ab3589d7/resource/4c6cf3a6-488a-41a7-a7e3-4061f682d2eb/download/registro-de-sanciones-marzo-2025.csv",
