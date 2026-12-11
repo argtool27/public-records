@@ -345,6 +345,10 @@ COURTS = {  # source id -> (app key, label, kept whole (all years) or by month f
 }
 
 
+# per source in the app's search: (from date, text characters, field characters). The archive file keeps everything.
+APP_LIMITS = {"br_stj": ("2025-01-01", 0, 1500), "co_cc": (SINCE, 8000, 2000), "ar_saij": (SINCE, 4000, 2500)}
+
+
 def field_lines(d, cap=6000):
     out = []
     for k, v in (d or {}).items():
@@ -366,12 +370,13 @@ def courts(o, tmp):
         with gzip.open(p, "rt", encoding="utf-8") as fh:
             for line in fh:
                 r = json.loads(line)
-                if not whole and (r.get("date") or "") < SINCE:
-                    continue  # older judgments stay in the archive file
+                since, cap, fcap = APP_LIMITS.get(sid, (SINCE, 15000, 6000))
+                if not whole and (r.get("date") or "") < since:
+                    continue  # older judgments stay in the archive file (the app's storage is finite)
                 head = "\n".join(x for x in [r.get("title", ""), f"Court: {r.get('court', '')}" + (f", {r['chamber']}" if r.get("chamber") else ""),
                                              f"Case: {r['case']}" if r.get("case") else "", f"Judge / rapporteur: {r['judge']}" if r.get("judge") else "",
                                              f"Date: {r.get('date', '')}", r.get("summary", "")] if x)
-                text = head + "\n\n" + (r.get("text") or "")[:15000] + "\n\nAll fields published by the source:\n" + field_lines(r.get("fields"))
+                text = head + "\n\n" + (r.get("text") or "")[:cap] + "\n\nFields published by the source:\n" + field_lines(r.get("fields"), fcap)
                 lead = (r.get("summary") or r.get("title") or "")[:400]
                 doc = {"src": label, "org": r.get("country", ""), "kind": r.get("kind", "Judgment"), "date": r.get("date", ""), "title": (r.get("title") or "")[:300],
                        "url": r.get("url") or r.get("pdf") or "", "archive": r.get("archive", ""), "lead": lead, "court": r.get("court", "")}
