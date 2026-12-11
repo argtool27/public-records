@@ -448,7 +448,7 @@ def main():
     errors = []
     peps = {}
     part = os.environ.get("PART", "people")   # people: PEPs, sanctions, regulators, declarations; secop: SECOP suppliers and consortia
-    fns = (secop, secop_grupos) if part == "secop" else (pep, siri, sfc, hidrocarburos, top10000, juntas, resp_fiscal, conflictos)
+    fns = (secop, secop_grupos, juntas, resp_fiscal) if part == "secop" else (pep, siri, sfc, hidrocarburos, top10000, conflictos)
     for fn in fns:
         try:
             r = fn(folder)
