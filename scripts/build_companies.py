@@ -137,6 +137,66 @@ def argentina_rns(sh, tmp):
     return n
 
 
+def argentina_ddjj(sh, tmp):
+    """Argentina: officials' public asset declarations (Oficina Anticorrupción). One entry per official with post, body and
+    declared totals for the latest year, and one entry per company holding declared (unlisted shares and quotas, sole
+    businesses, holdings abroad), plus the listed securities declared, for the three latest years."""
+    import collections, csv, gzip, shutil
+    a = [x for x in release_assets("ar_justicia-files") if re.search(r"declaraciones-juradas-\d{4}\.zip\.gz$", x["name"])]
+    if not a:
+        return 0
+    gz = fetch(sorted(a, key=lambda x: x["name"])[-1]["url"], tmp / "dj.zip.gz")
+    with gzip.open(gz, "rb") as fi, open(tmp / "dj.zip", "wb") as fo:
+        shutil.copyfileobj(fi, fo)
+    z = zipfile.ZipFile(tmp / "dj.zip")
+    X = "https://datos.jus.gob.ar/dataset/declaraciones-juradas-patrimoniales-integrales-de-caracter-publico"
+    names = z.namelist()
+    main = sorted(n for n in names if re.search(r"declaraciones-juradas-\d{4}-consolidado", n))
+    goods = sorted(n for n in names if "bienes" in n)
+    rd = lambda n: csv.DictReader(io.TextIOWrapper(z.open(n), encoding="utf-8-sig", errors="replace"))
+    money = lambda v: f"ARS {float(v):,.0f}" if re.fullmatch(r"-?\d+(\.\d+)?", v or "") and float(v) else ""
+    n = 0; latest = {}
+    for f in main[-3:]:
+        for r in rd(f):
+            k = r.get("cuit") or r.get("funcionario_apellido_nombre")
+            if k and (k not in latest or (r.get("anio", ""), r.get("rectificativa", "")) >= (latest[k].get("anio", ""), latest[k].get("rectificativa", ""))):
+                latest[k] = r
+    for k, r in latest.items():
+        name = (r.get("funcionario_apellido_nombre") or "").strip()
+        if len(name) < 4:
+            continue
+        since = r.get("desde") or ""
+        sh.person("Argentina", {"n": name, "r": "; ".join(x for x in (f"Public official ({r.get('anio')} asset declaration): {(r.get('cargo') or '').capitalize()}", ("since " + since[:4] + "-" + since[4:6]) if len(since) == 6 else "",
+                                ("CUIT " + r["cuit"]) if r.get("cuit") else "", ("declared assets " + money(r.get("total_bienes_final"))) if money(r.get("total_bienes_final")) else "", ("declared debts " + money(r.get("total_deudas_final"))) if money(r.get("total_deudas_final")) else "",
+                                "state supplier or contractor: yes" if (r.get("proveedor_contratista") or "").upper().startswith("S") else "") if x), "co": (r.get("organismo") or "").strip(), "x": X})
+        n += 1
+    HOLD = re.compile(r"SIN COTIZACION|PARTICIPACIONES SOCIETARIAS|PATRIMONIO DE EMPRESAS|TITULOS Y ACCIONES EN EL EXTERIOR")
+    LIST = re.compile(r"^ACCIONES")
+    seen = set(); listed = collections.defaultdict(dict)
+    for f in goods[-3:]:
+        for r in rd(f):
+            tipo = (r.get("bien_tipo") or "").strip(); name = (r.get("funcionario_apellido_nombre") or "").strip()
+            desc = re.sub(r"\s*-\s*Fecha de ingreso al patrimonio.*$", "", (r.get("bien_descripcion") or "").strip())
+            if len(name) < 4 or not desc:
+                continue
+            if HOLD.search(tipo):
+                co = re.sub(r"^CLASE \d+\s+", "", desc)[:120]
+                d = (r.get("cuit"), co.upper())
+                if d in seen:
+                    continue
+                seen.add(d)
+                val = money((r.get(" bien_importe") or r.get("bien_importe") or "").strip())
+                sh.person("Argentina", {"n": name, "r": "; ".join(x for x in (f"Declared holding ({r.get('anio')} asset declaration): {tipo.capitalize()}", ("ownership " + (r.get(" bien_titularidad") or r.get("bien_titularidad") or "").strip() + "%") if (r.get(" bien_titularidad") or r.get("bien_titularidad") or "").strip() else "",
+                                        ("declared value " + val) if val else "", ("funds: " + (r.get(" bien_origen_fondos") or "").strip().lower()) if (r.get(" bien_origen_fondos") or "").strip() else "", ("CUIT " + r["cuit"]) if r.get("cuit") else "") if x), "co": co, "x": X})
+                n += 1
+            elif LIST.search(tipo):
+                listed[(r.get("cuit"), name)][desc[:60]] = 1
+    for (cuit, name), ds in listed.items():
+        sh.person("Argentina", {"n": name, "r": f"Declared listed securities and funds (asset declarations): {'; '.join(list(ds)[:40])}" + (f"; CUIT {cuit}" if cuit else ""), "co": "Listed securities", "x": X})
+        n += 1
+    return n
+
+
 def argentina_afip(sh, tmp):
     """AFIP's list of every tax ID (CUIT) with its name; legal entities are the CUITs starting 30, 33 and 34. Names are cut at 30 characters by AFIP."""
     a = [x for x in release_assets("ar_afip-files") if "apellidoNombreDenominacion" in x["name"]]
@@ -1695,7 +1755,7 @@ def main():
     if only:  # a fast build of some countries; the apps keep every other country's live files
         g = globals()
         for name, country, pair in (("peru", "Peru", False), ("argentina", "Argentina", True), ("argentina_bo", "Argentina", False),
-                                    ("argentina_rns", "Argentina", False), ("argentina_afip", "Argentina", False), ("chile", "Chile", False), ("chile_probidad", "Chile", False),
+                                    ("argentina_rns", "Argentina", False), ("argentina_ddjj", "Argentina", False), ("argentina_afip", "Argentina", False), ("chile", "Chile", False), ("chile_probidad", "Chile", False),
                                     ("chile_cmf", "Chile", True), ("brazil", "Brazil", True), ("brazil_cvm", "Brazil", True),
                                     ("colombia", "Colombia", False), ("paraguay", "Paraguay", False), ("mexico", "Mexico", False),
                                     ("mexico_denue", "Mexico", False), ("ecuador", "Ecuador", False), ("uruguay", "Uruguay", False),
@@ -1714,7 +1774,7 @@ def main():
         counts["Argentina companies (IGJ register)"], counts["Argentina officers and partners (IGJ)"] = c, p
     except Exception as e:
         errors.append(f"argentina: {e!r}"[:300])
-    for label, fn in (("Argentina people in Boletín Oficial company notices", argentina_bo), ("Argentina national company register (RNS, all provinces)", argentina_rns), ("Argentina companies (AFIP tax register)", argentina_afip), ("Chile companies (SII and Register of Companies and Partnerships)", chile),
+    for label, fn in (("Argentina people in Boletín Oficial company notices", argentina_bo), ("Argentina national company register (RNS, all provinces)", argentina_rns), ("Argentina officials: asset declarations and declared company holdings (Oficina Anticorrupción)", argentina_ddjj), ("Argentina companies (AFIP tax register)", argentina_afip), ("Chile companies (SII and Register of Companies and Partnerships)", chile),
                       ("Colombia companies (chambers of commerce, RUES)", colombia), ("Paraguay companies (DNIT taxpayer register and DNCP state suppliers)", paraguay)):
         try:
             counts[label] = fn(sh, tmp)
