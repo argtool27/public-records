@@ -345,7 +345,7 @@ def ar_saij():
 
 
 # ---------------------------------------------------------------- Brazil, TCU
-TCU_TERMS = ["Odebrecht", "Novonor", "Braskem", "Lava Jato", "Petrobras corrupção", "Andrade Gutierrez", "Camargo Corrêa", "Construtora OAS", "UTC Engenharia",
+TCU_TERMS = ["Odebrecht", "Novonor", "Braskem", "Lava Jato", "Operação Lava Jato", "Andrade Gutierrez", "Camargo Corrêa", "Construtora OAS", "UTC Engenharia",
              "Queiroz Galvão", "Engevix", "Mendes Júnior", "Galvão Engenharia", "Eletronuclear", "Angra 3", "Abreu e Lima", "Comperj", "Sete Brasil", "Keppel Fels",
              "Samsung Heavy", "SBM Offshore", "Rolls-Royce", "J&F", "JBS", "Americanas", "Banco Master", "Vorcaro", "Reag Investimentos", "INSS descontos",
              "acordo de leniência", "Valec", "Belo Monte", "Transpetro"]
@@ -354,12 +354,18 @@ TCU = "https://pesquisa.apps.tcu.gov.br/rest/publico/base/acordao-completo/docum
 
 def br_tcu():
     st = Store("br_tcu")
+    if load("courts/br_tcu.json", {}).get("query") != "phrase-v2":  # the first run matched words separately: start again
+        st.recs.clear()
     for term in TCU_TERMS:
         i = 0
-        while left() > 240 and i < 2000:
-            j = jget(TCU.format(t=urllib.parse.quote(term), i=i), timeout=90)
+        must = re.compile(re.escape(term).replace("\\ ", r"\W+"), re.I)
+        while left() > 240 and i < 3000:
+            j = jget(TCU.format(t=urllib.parse.quote(f'"{term}"'), i=i), timeout=90)
             docs = (j or {}).get("documentos") or []
             for x in docs:
+                seen = re.sub(r"</?em>", "", " ".join(str(x.get(k) or "") for k in ("SUMARIO", "FRAGMENTO1", "FRAGMENTO2", "FRAGMENTO3", "TITULO")))
+                if not must.search(seen):
+                    continue  # the search also returns rulings that hold the words apart
                 d = re.match(r"(\d\d)/(\d\d)/(\d{4})", x.get("DATASESSAO") or "")
                 date = f"{d.group(3)}-{d.group(2)}-{d.group(1)}" if d else ""
                 num = f"{x.get('NUMACORDAO')}/{x.get('ANOACORDAO')}"
@@ -376,7 +382,7 @@ def br_tcu():
             if len(docs) < 100:
                 break
         print("tcu", term, i)
-    st.close()
+    st.close({"query": "phrase-v2"})
 
 
 # ---------------------------------------------------------------- WordPress court libraries (PDFs)
@@ -617,11 +623,16 @@ def us_doj():
     press-release API), with the documents attached to them (plea agreements, informations, deferred prosecution agreements,
     statements of facts) and their text; originals archived."""
     st = Store("us_doj")
+    if load("courts/us_doj.json", {}).get("query") != "title-v2":  # the first run's keyword parameter was ignored by the API: start again
+        st.recs.clear()
     for term in DOJ_TERMS:
         page = 0
+        word = term.replace(" bribery", "")
+        must = re.compile(re.escape(word).replace("\\ ", r"\W+"), re.I)
         while left() > 300 and page < 6:
             try:
-                j = jget(f"https://www.justice.gov/api/v1/press_releases.json?keyword={urllib.parse.quote(term)}&pagesize=50&page={page}", timeout=90)
+                # the API filters by title only (parameters[title]); every result is then checked to name the term
+                j = jget(f"https://www.justice.gov/api/v1/press_releases.json?parameters%5Btitle%5D={urllib.parse.quote(word)}&sort=created&direction=DESC&pagesize=50&page={page}", timeout=90, pause=1)
             except Stop:
                 break
             except Exception as e:
@@ -629,6 +640,10 @@ def us_doj():
             res = (j or {}).get("results") or []
             for x in res:
                 url = x.get("url") or ""
+                if not must.search(f"{x.get('title', '')} {x.get('body', '')}"):
+                    continue
+                if term.endswith(" bribery") and not re.search(r"(?i)brib|corrupt|FCPA|kickback", f"{x.get('title', '')} {x.get('body', '')}"):
+                    continue
                 rid = "DOJ" + str(x.get("uuid") or re.sub(r"\W", "", url)[-40:])
                 body = x.get("body") or ""
                 ts = x.get("date") or x.get("created")
@@ -670,7 +685,7 @@ def us_doj():
         if r.get("documents"):
             r["text"] = (r.get("text") or "")[:TEXT_MAX // 2] + "".join(f"\n\nAttached document ({d['url']}):\n{d.get('text', '')[:TEXT_MAX // 2]}" for d in r["documents"] if d.get("text"))[:TEXT_MAX]
             r["archive"] = next((d["archive"] for d in r["documents"] if d.get("archive")), r.get("archive", ""))
-    st.close()
+    st.close({"query": "title-v2"})
 
 
 # ---------------------------------------------------------------- United States, federal courts (CourtListener / RECAP)

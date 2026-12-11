@@ -56,8 +56,8 @@ class Out:
         self.n = 0
         self.ids = set()
 
-    def add(self, key, doc, text, always=False):
-        if not doc.get("date") or doc["date"] < SINCE:
+    def add(self, key, doc, text, always=False, since=None):
+        if not doc.get("date") or doc["date"] < (since or SINCE):
             if not always:
                 return
         self.n += 1
@@ -350,7 +350,7 @@ COURTS = {  # source id -> (app key, label, kept whole (all years) or by month f
     "br_stj": ("br_stj", "Brazil: Superior Court of Justice (STJ) judgments", False),
     "co_cc": ("co_cc", "Colombia: Constitutional Court judgments", False),
     "ar_saij": ("ar_saij", "Argentina: court rulings (SAIJ, incl. the Supreme Court)", False),
-    "br_tcu": ("br_tcu", "Brazil: Federal Audit Court (TCU) rulings on major cases", True),
+    "br_tcu": ("br_tcu", "Brazil: Federal Audit Court (TCU) rulings on major cases", False),
     "bz_courts": ("bz_courts", "Belize: Senior Courts judgments", False),
     "gt_cc": ("gt_cc", "Guatemala: Constitutional Court documents", False),
     "ky_courts": ("ky_courts", "Cayman Islands: court judgments and notices", False),
@@ -364,7 +364,7 @@ COURTS = {  # source id -> (app key, label, kept whole (all years) or by month f
 
 
 # per source in the app's search: (from date, text characters, field characters). The archive file keeps everything.
-APP_LIMITS = {"br_stj": ("2025-01-01", 0, 1500), "co_cc": (SINCE, 8000, 2000), "ar_saij": (SINCE, 4000, 2500)}
+APP_LIMITS = {"br_tcu": ("2014-01-01", 0, 3000), "br_stj": ("2025-01-01", 0, 1500), "co_cc": (SINCE, 8000, 2000), "ar_saij": (SINCE, 4000, 2500)}
 
 
 def field_lines(d, cap=6000):
@@ -401,7 +401,7 @@ def courts(o, tmp):
                 for k in ("case", "judge", "pdf", "note"):
                     if r.get(k):
                         doc[k] = r[k]
-                o.add(key, doc, text, always=whole)
+                o.add(key, doc, text, always=whole, since=since)
 
 
 def doc_library(o, tmp, sid, key, label, country, kind, publisher):
