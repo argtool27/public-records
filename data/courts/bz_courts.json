@@ -1,10 +1,10 @@
 {
  "complete": true,
- "last_run": "2026-12-11T14:27:29+00:00",
- "new_last_run": 0,
- "newest": "2026-12-09",
+ "last_run": "2026-12-11T20:10:21+00:00",
+ "new_last_run": 2,
+ "newest": "2026-12-11",
  "oldest": "2023-11-02",
- "records": 1910,
+ "records": 1912,
  "source": "bz_courts",
  "uploaded": true
 }
