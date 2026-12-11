@@ -487,6 +487,57 @@ def uruguay_open(sh, folder):
     return n
 
 
+def peru_customs(sh, folder):
+    """Peru: importers and exporters in SUNAT's weekly customs databases (definitive regimes), merged over the weeks
+    collected: FOB value, products with their trade descriptions, countries, ports, foreign suppliers and consignees."""
+    import gzip, glob, collections
+    import pycountry
+    cn = lambda c: getattr(pycountry.countries.get(alpha_2=c), "name", c) if c else ""
+    ents = {}
+    for f in sorted(glob.glob(os.path.join(folder, "pe_aduanas_*.jsonl.gz"))):
+        for line in gzip.open(f, "rt", encoding="utf-8"):
+            r = json.loads(line)
+            name = r["name"].strip()
+            if len(name) < 3:
+                continue
+            e = ents.setdefault(r["doc"] or ("N:" + bc._pkey(name)), {"n": name, "doc": r["doc"], "dt": r.get("doc_type", ""), "tot": {}, "decl": {}, "kg": {}, "ncm": {}, "ctry": collections.Counter(), "port": collections.Counter(),
+                                                                       "par": collections.Counter(), "en": [], "weeks": set(), "ch": collections.Counter()})
+            fl = "Imports" if r["flow"] == "I" else "Exports"
+            e["tot"][fl] = e["tot"].get(fl, 0) + r["fob"]; e["decl"][fl] = e["decl"].get(fl, 0) + r["declarations"]; e["kg"][fl] = e["kg"].get(fl, 0) + r["kg"]; e["weeks"].add(r["week"])
+            for k, v, d in r["ncm"]:
+                x = e["ncm"].setdefault((fl, k), [0, d]); x[0] += v; e["ch"][k[:2]] += v
+            for k, v in r["countries"]:
+                e["ctry"][(fl, k)] += v
+            for k, v in r["ports"]:
+                e["port"][(fl, k)] += v
+            for k, v in r["partners"]:
+                e["par"][(fl, k)] += v
+            for m, h, c, v2, kg in r.get("energy", []):
+                e["en"].append([f"{m[:4]}-{m[4:6]}", fl, f"{EN.get(h, 'Other fuel product')} ({h})", cn(c), f"{kg:,}", f"{v2:,}"])
+    wk = lambda w: f"20{w[6:8]}-{w[4:6]}-{w[2:4]}"
+    for k, e in ents.items():
+        rid = "PECU" + hashlib.sha1(k.encode()).hexdigest()[:12]
+        ws = sorted(wk(w) for w in e["weeks"])
+        doc = ("RUC " + e["doc"]) if str(e["dt"]) == "4" and e["doc"] else ((f"document type {e['dt']}: {e['doc']}") if e["doc"] else "")
+        prods = sorted(e["ncm"].items(), key=lambda x: -x[1][0])
+        sh.company("Peru", {"id": rid, "n": e["n"], "t": doc, "e": "Company or organisation" if e["doc"].startswith("20") else "",
+                            "s": "; ".join(f"{fl} USD {v:,} FOB" for fl, v in sorted(e["tot"].items(), key=lambda x: -x[1])) + f" (weeks to {ws[0]}–{ws[-1]})",
+                            "k": ("Main: " + "; ".join(f"{d or HS.get(c[:2], c)} ({c})" for (fl, c), (v, d) in prods[:3]))[:180], "x": "http://www.aduanet.gob.pe/aduanas/informae/presentacion_bases_web.htm",
+                            "o": "; ".join(f"{nm} ({'supplier' if fl == 'Imports' else 'consignee'})" for (fl, nm), v in e["par"].most_common(12))[:900],
+                            "src": "Peru customs declarations (SUNAT weekly databases)", "g": ",".join(c for c, _ in e["ch"].most_common(8) if c in HS), "v": sum(e["tot"].values())})
+        d = {"kv": [[f"{fl} (FOB, USD)", f"{v:,}"] for fl, v in e["tot"].items()] + [[f"{fl}: declarations", f"{v:,}"] for fl, v in e["decl"].items()] + [[f"{fl}: net weight (kg)", f"{v:,}"] for fl, v in e["kg"].items()]
+                   + [["Weeks covered", f"{len(ws)} weekly files, {ws[0]} to {ws[-1]}"]],
+             "pp": [[fl, c, d2 or "", HS.get(c[:2], ""), f"{v:,}"] for (fl, c), (v, d2) in prods[:60]],
+             "pc": [[fl, cn(c), f"{v:,}"] for (fl, c), v in e["ctry"].most_common(30)]}
+        if e["par"]: d["ps"] = [[("Supplier" if fl == "Imports" else "Consignee"), nm, f"{v:,}"] for (fl, nm), v in e["par"].most_common(40)]
+        if e["port"]: d["pt"] = [[fl, c, f"{v:,}"] for (fl, c), v in e["port"].most_common(15)]
+        if e["en"]: d["en"] = sorted(e["en"], reverse=True)[:300]
+        sh.detail("Peru", rid, d)
+        for (fl, nm), v in e["par"].most_common(40):
+            sh.person("Peru", {"n": nm, "r": ("Foreign supplier to" if fl == "Imports" else "Foreign consignee of") + f" (USD {v:,} FOB)", "co": e["n"], "t": doc, "x": "http://www.aduanet.gob.pe/aduanas/informae/presentacion_bases_web.htm"})
+    return len(ents)
+
+
 META = {"Brazil": {"ac": {"title": "Aircraft", "src": "ANAC Registro Aeronáutico Brasileiro (RAB) open data; owners' CPF numbers are not kept", "cols": RAB_COLS},
                    "cc": {"title": "Fuel storage and loading contracts approved by ANP", "src": "ANP: storage-space and loading contracts between distributors", "cols": ["Contract", "Role", "Counterparty", "Facility (municipality/state)", "Volume (m3)", "Approval act", "ANP process"]},
                    "gas": {"title": "Natural-gas facility authorisations", "src": "ANP: authorisations to build and operate natural-gas facilities", "cols": ["Authorisation", "Facility type", "Facility", "Section", "Capacity / length", "Act", "Granted"]}},
@@ -500,6 +551,11 @@ META = {"Brazil": {"ac": {"title": "Aircraft", "src": "ANAC Registro Aeronáutic
                     "fl": {"title": "Periodic filings (financial statements and reports)", "src": "BCU register: información periódica; the link opens the filed document on the BCU site", "cols": ["Period", "Filing", "Product", "Document"]},
                     "en": {"title": "Fuel and energy products, month by month", "src": "Dirección Nacional de Aduanas daily DUA files: customs chapter 27 only, by month, product heading and country of origin (imports) or destination (exports). Net weight in kg; customs value in US dollars", "cols": ["Month", "Flow", "Product", "Country", "Net weight (kg)", "Customs value (USD)"]},
                     "cu": {"title": "Customs declarations by year", "src": "Dirección Nacional de Aduanas, daily DUA files published under Ley 19.438 art. 43. Values are customs values in US dollars; product names are the customs chapter, with the 8-digit NCM code", "cols": ["Year", "Flow", "Declarations", "Customs value (USD)", "Net weight (kg)", "Main products (value)", "Main countries of origin or destination (value)"]}},
+        "Peru": {"pp": {"title": "Products traded", "src": "SUNAT weekly customs databases; the description is the trade description on one of the trader's declarations for that code", "cols": ["Flow", "Tariff code", "Description", "Category", "FOB (USD)"]},
+                 "pc": {"title": "Countries of origin (imports) and destination (exports)", "src": "SUNAT weekly customs databases", "cols": ["Flow", "Country", "FOB (USD)"]},
+                 "ps": {"title": "Foreign suppliers and consignees named on the declarations", "src": "SUNAT weekly customs databases (import 'ejemplar B' supplier field; export consignee field); SUNAT leaves many suppliers blank", "cols": ["Role", "Name", "FOB (USD)"]},
+                 "pt": {"title": "Ports of loading or destination", "src": "SUNAT weekly customs databases; UN port codes", "cols": ["Flow", "Port", "FOB (USD)"]},
+                 "en": {"title": "Fuel and energy products, month by month", "src": "SUNAT weekly customs databases: tariff chapter 27, by month, product heading and country", "cols": ["Month", "Flow", "Product", "Country", "Net weight (kg)", "FOB (USD)"]}},
         "Colombia": {"fn": {"title": "Fines and penalties imposed by public bodies", "src": "SECOP I register of fines and sanctions on contractors (Colombia Compra Eficiente, via datos.gov.co). These are contract penalties by Colombian public bodies, not international sanctions", "cols": ["Final on", "Public body", "Amount (COP)", "Resolution", "Contract", "Municipality", "Process"]},
                      "mt": {"title": "Mining titles and areas", "src": "ANM RUCOM (authorised operators) and National Mining Register annotations, via datos.gov.co", "cols": ["File", "Role", "Minerals", "Municipalities", "Departments", "Modality", "Legal status", "Latest annotation", "Annotations"]},
                      "rc": {"title": "RUCOM certificates", "src": "ANM RUCOM: certified mineral traders, consumers and processing plants", "cols": ["Filing", "Type", "Minerals", "Status"]}}}
@@ -516,7 +572,8 @@ def main():
                            ("Colombia contractors fined or penalised by public bodies (SECOP)", "co_fines", colombia_fines),
                            ("Uruguay importers and exporters (customs declarations)", "uy_dua", uruguay_customs),
                            ("Uruguay financial institutions, issuers and state companies (BCU registers)", "uy_bcu", uruguay_bcu),
-                           ("Uruguay sanctioned companies, industrial directory and politically exposed persons", "uy_open", uruguay_open)):
+                           ("Uruguay sanctioned companies, industrial directory and politically exposed persons", "uy_open", uruguay_open),
+                           ("Peru importers and exporters (customs declarations)", "pe_aduanas", peru_customs)):
         if key not in inputs:
             continue
         try:
