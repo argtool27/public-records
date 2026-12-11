@@ -96,7 +96,9 @@ def main():
         except Stop:
             break
         except Exception as e:
-            r["detail"] = "error"; continue
+            r["detail"] = "error"
+            budget += 50  # each failure uses up a share of this run's detail budget, so a timing-out API is not asked hundreds of times
+            continue
         body = (d.get("content") or {}).get("rendered", "")
         pdfs = list(dict.fromkeys(re.findall(r'https?://[^"\'\s<>]+\.pdf', json.dumps(d))))
         text = _h.unescape(re.sub(r"<[^>]+>", " ", body))
