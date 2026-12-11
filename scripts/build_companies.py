@@ -1616,7 +1616,7 @@ DT_META = {"Guatemala": {"news": {"src": "CICIG case pages and press releases th
            "Ecuador": {"fin": {"cur": "USD", "src": "Annual accounts filed with the Superintendencia de Compañías (ranking data)", "cols": EC_COLS},
                        "ct": {"cur": "USD", "src": "SERCOP public procurement data (OCDS), via the Open Contracting Partnership data registry, 2023 on",
                               "link": "https://www.compraspublicas.gob.ec/ProcesoContratacion/compras/"}}}
-DT_RAW = 3_000_000  # raw bytes of detail per file (about 0.5-1 MB zipped)
+DT_RAW = 700_000  # raw bytes of detail per file (about 100-250 KB zipped, so a profile opens quickly)
 
 
 def dt_bucket(rid, n):
