@@ -14,6 +14,8 @@ Usage: python3 courts.py <source_id>
              corporate cases (Lava Jato companies, Petrobras works, Americanas, Banco Master, INSS and others).
   bz_courts  Belize, Judiciary: judgments and rulings (PDFs) of the Senior Courts, from the judiciary's own site.
   gt_cc      Guatemala, Corte de Constitucionalidad: documents published on its site (PDFs).
+  cl_tdlc    Chile, competition tribunal (TDLC): judgments, resolutions and settlements (PDFs).
+  pe_oece    Peru, procurement tribunal (OECE/OSCE): sanction and appeal resolutions (PDFs).
   ky_courts  Cayman Islands, Judicial Administration: published judgments, lists and notices (PDFs).
   jm_supreme Jamaica, Supreme Court: judgments list (case number, parties, judge, date) and each judgment's PDF.
   pr_tspr    Puerto Rico, Supreme Court: opinions (TSPR) from 2010, with PDFs.
@@ -438,7 +440,8 @@ def br_tcu():
 
 
 # ---------------------------------------------------------------- WordPress court libraries (PDFs)
-WP = {"bz_courts": ("https://www.belizejudiciary.org", "Belize", "Senior Courts of Belize"),
+WP = {"cl_tdlc": ("https://www.tdlc.cl", "Chile", "Tribunal de Defensa de la Libre Competencia (TDLC)"),
+      "bz_courts": ("https://www.belizejudiciary.org", "Belize", "Senior Courts of Belize"),
       "gt_cc": ("https://www.cc.gob.gt", "Guatemala", "Corte de Constitucionalidad"),
       "ky_courts": ("https://judicial.ky", "Cayman Islands", "Judicial Administration of the Cayman Islands")}
 
@@ -702,6 +705,70 @@ def sv_corrupcion():
     st.close()
 
 
+# ---------------------------------------------------------------- Peru, public-procurement tribunal (OECE, formerly OSCE)
+PE_OECE = "https://www.gob.pe/institucion/oece/colecciones/716-resoluciones-del-tribunal-de-contrataciones-del-estado"
+
+
+def pe_oece():
+    """Resolutions of Peru's public-procurement tribunal (Tribunal de Contrataciones del Estado): sanctions on suppliers and
+    appeals, from the gob.pe collection pages, each resolution's PDF with its text; originals archived."""
+    st = Store("pe_oece")
+    page = 1
+    while left() > 300 and page < 400:
+        try:
+            h = get(f"{PE_OECE}?sheet={page}", timeout=90).decode("utf-8", "replace")
+        except Stop:
+            break
+        except Exception as e:
+            print("oece page", page, str(e)[:120]); break
+        items = re.findall(r'(?s)<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', h)
+        fresh = 0
+        for href, inner in items:
+            txt = flat(html.unescape(re.sub(r"<[^>]+>", " ", inner)))
+            if not re.search(r"(?i)resoluci[oó]n", txt) or "/institucion/oece/" not in href and "/rails/active_storage/" not in href:
+                continue
+            url = href if href.startswith("http") else "https://www.gob.pe" + href
+            rid = "OECE" + hashlib.sha1(url.encode()).hexdigest()[:14]
+            if st.has(rid):
+                continue
+            fresh += 1
+            d = re.search(r"(\d{1,2}) de (\w+) de (\d{4})", txt) or re.search(r"(\d{4})-(\d\d)-(\d\d)", txt)
+            months = {"enero": 1, "febrero": 2, "marzo": 3, "abril": 4, "mayo": 5, "junio": 6, "julio": 7, "agosto": 8, "septiembre": 9, "setiembre": 9, "octubre": 10, "noviembre": 11, "diciembre": 12}
+            date = (f"{d.group(3)}-{months.get(d.group(2).lower(), 1):02d}-{int(d.group(1)):02d}" if d and d.group(2).isalpha() else d.group(0) if d else "")
+            st.put({"id": rid, "country": "Peru", "court": "Tribunal de Contrataciones del Estado (OECE)", "kind": "Procurement tribunal resolution", "date": date, "title": txt[:300], "url": url, "fields": {"listing": txt, "href": href}})
+        if not fresh and page > 2 and load("courts/pe_oece.json", {}).get("complete"):
+            break
+        if not items or "sheet=" + str(page + 1) not in h:
+            break
+        page += 1
+    for r in sorted((x for x in st.recs.values() if not x.get("archive") and not x.get("fetch_error")), key=lambda x: x.get("date") or "", reverse=True):
+        if left() < 240:
+            break
+        try:
+            h = get(r["url"], timeout=90).decode("utf-8", "replace")
+            pdfs = [u if u.startswith("http") else "https://www.gob.pe" + u for u in re.findall(r'href="([^"]*(?:/rails/active_storage/[^"]+|\.pdf))"', h)]
+            page_text = strip_html(h)
+            r["summary"] = page_text[:1200]
+            if pdfs:
+                b = get(pdfs[0], timeout=180)
+                if b[:4] == b"%PDF":
+                    tx = flat(pdf_text(b))
+                    r["pdf"] = pdfs[0]
+                    r["text"] = tx[:TEXT_MAX]
+                    r["archive"] = st.original((r.get("date") or "undated")[:7], r["id"] + ".pdf", b)
+                    m = re.search(r"(\d{1,2}) de (\w+) de (\d{4})", tx[:3000])
+                    if m and not r.get("date"):
+                        r["date"] = f"{m.group(3)}-{ {'enero': 1, 'febrero': 2, 'marzo': 3, 'abril': 4, 'mayo': 5, 'junio': 6, 'julio': 7, 'agosto': 8, 'septiembre': 9, 'setiembre': 9, 'octubre': 10, 'noviembre': 11, 'diciembre': 12}.get(m.group(2).lower(), 1):02d}-{int(m.group(1)):02d}"
+            else:
+                r["text"] = page_text[:TEXT_MAX]
+                r["fetch_error"] = "no PDF on the page"
+        except Stop:
+            break
+        except Exception as e:
+            r["fetch_error"] = str(e)[:120]
+    st.close({"complete": True} if left() > 300 else {})
+
+
 # ---------------------------------------------------------------- United States, DOJ press releases and released case documents
 DOJ_TERMS = ["Odebrecht", "Braskem", "Petrobras", "Petroleo Brasileiro", "PDVSA", "Petroleos de Venezuela", "Petroecuador", "Pemex", "Petroleos Mexicanos",
              "Ecopetrol", "Embraer", "Vitol", "Trafigura", "Gunvor", "Glencore Brazil", "Sargeant Marine", "Freepoint", "Stericycle Latin America",
@@ -850,7 +917,7 @@ def us_courts_api():
 
 if __name__ == "__main__":
     sid = sys.argv[1]
-    fn = {"br_stj": br_stj, "co_cc": co_cc, "ar_saij": ar_saij, "br_tcu": br_tcu, "us_courts": us_courts, "jm_supreme": jm_supreme, "pr_tspr": pr_tspr, "sv_corrupcion": sv_corrupcion, "us_doj": us_doj, "co_registers": co_registers}.get(sid)
+    fn = {"br_stj": br_stj, "co_cc": co_cc, "ar_saij": ar_saij, "br_tcu": br_tcu, "us_courts": us_courts, "jm_supreme": jm_supreme, "pr_tspr": pr_tspr, "sv_corrupcion": sv_corrupcion, "us_doj": us_doj, "co_registers": co_registers, "pe_oece": pe_oece}.get(sid)
     try:
         fn() if fn else wp_pdfs(sid)
     except Exception as e:
