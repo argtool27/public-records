@@ -1,0 +1,40 @@
+{
+ "errors": [
+  "2026-12-11T01:22:19+00:00 https://data.open-contracting.org/en/publication/120/download?name=2026.jsonl.gz#pa_dgcp_2026.jsonl.gz: HTTP Error 404: Not Found",
+  "2026-12-11T01:22:19+00:00 https://data.open-contracting.org/en/publication/120/download?name=2025.jsonl.gz#pa_dgcp_2025.jsonl.gz: HTTP Error 404: Not Found"
+ ],
+ "files": {
+  "https://data.open-contracting.org/en/publication/120/download?name=2023.jsonl.gz#pa_dgcp_2023.jsonl.gz": {
+   "last_checked": "2026-12-11T01:23:21+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-11_02df250190_pa_dgcp_2023.jsonl.gz",
+     "bytes": 10346741,
+     "fetched": "2026-12-11T01:23:21+00:00",
+     "sha256": "02df25019067cd86d0a84f0383d42c9c79028287a204489bc86174e8b9caf513",
+     "stored": true
+    }
+   ]
+  },
+  "https://data.open-contracting.org/en/publication/120/download?name=2024.jsonl.gz#pa_dgcp_2024.jsonl.gz": {
+   "last_checked": "2026-12-11T01:22:27+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-11_9dce2b0fd6_pa_dgcp_2024.jsonl.gz",
+     "bytes": 1581155,
+     "fetched": "2026-12-11T01:22:27+00:00",
+     "sha256": "9dce2b0fd6bad8317b219fabf8d66c4ecec88ddf7a2bf7ee4691ca8afeb70329",
+     "stored": true
+    }
+   ]
+  }
+ },
+ "last_run": "2026-12-11T01:23:21+00:00",
+ "links_seen": [
+  "https://data.open-contracting.org/en/publication/120/download?name=2026.jsonl.gz#pa_dgcp_2026.jsonl.gz",
+  "https://data.open-contracting.org/en/publication/120/download?name=2025.jsonl.gz#pa_dgcp_2025.jsonl.gz",
+  "https://data.open-contracting.org/en/publication/120/download?name=2024.jsonl.gz#pa_dgcp_2024.jsonl.gz",
+  "https://data.open-contracting.org/en/publication/120/download?name=2023.jsonl.gz#pa_dgcp_2023.jsonl.gz"
+ ],
+ "source": "Panama: PanamaCompra procurement data (DGCP, OCDS), via the Open Contracting Partnership data registry"
+}
