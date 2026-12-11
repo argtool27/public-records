@@ -197,6 +197,60 @@ def argentina_ddjj(sh, tmp):
     return n
 
 
+def brazil_tse(sh, tmp):
+    """Brazil: everyone who stood in the 2022 and 2024 elections (TSE open data), with office sought, place, party, result,
+    occupation, and the assets they declared; company holdings declared (quotas, shares, other equity) become separate
+    entries so a company search finds the candidates who declared owning part of it."""
+    import collections, csv
+    assets = release_assets("br_tse-files")
+    X = "https://divulgacandcontas.tse.jus.br/"
+    HOLD = re.compile(r"(?i)quotas|quinh|a[cç][oõ]es|participa[cç]")
+    n = 0
+    for year in ("2024", "2022"):
+        ca = sorted((x for x in assets if f"consulta_cand_{year}" in x["name"]), key=lambda x: x["name"])
+        ba = sorted((x for x in assets if f"bem_candidato_{year}" in x["name"]), key=lambda x: x["name"])
+        if not ca:
+            continue
+        tot = collections.defaultdict(lambda: [0.0, 0]); hold = collections.defaultdict(list)
+        if ba:
+            z = zipfile.ZipFile(fetch(ba[-1]["url"], tmp / f"tse_bem_{year}.zip"))
+            for nm in z.namelist():
+                if not nm.endswith(".csv") or "BRASIL" in nm:
+                    continue
+                for r in csv.DictReader(io.TextIOWrapper(z.open(nm), encoding="latin-1"), delimiter=";"):
+                    try:
+                        v = float((r.get("VR_BEM_CANDIDATO") or "0").replace(".", "").replace(",", ".")) if "," in (r.get("VR_BEM_CANDIDATO") or "") else float(r.get("VR_BEM_CANDIDATO") or 0)
+                    except ValueError:
+                        v = 0.0
+                    t = tot[r["SQ_CANDIDATO"]]; t[0] += v; t[1] += 1
+                    if HOLD.search(r.get("DS_TIPO_BEM_CANDIDATO") or "") and len(hold[r["SQ_CANDIDATO"]]) < 25:
+                        hold[r["SQ_CANDIDATO"]].append((r.get("DS_TIPO_BEM_CANDIDATO", ""), (r.get("DS_BEM_CANDIDATO") or "").strip(), v))
+        z = zipfile.ZipFile(fetch(ca[-1]["url"], tmp / f"tse_cand_{year}.zip"))
+        seen = set()
+        for nm in z.namelist():
+            if not nm.endswith(".csv") or "BRASIL" in nm:
+                continue
+            for r in csv.DictReader(io.TextIOWrapper(z.open(nm), encoding="latin-1"), delimiter=";"):
+                sq = r.get("SQ_CANDIDATO"); name = (r.get("NM_CANDIDATO") or "").strip()
+                if not sq or sq in seen or len(name) < 4:
+                    continue
+                seen.add(sq)
+                ok = lambda v: v and not v.startswith("#") and v not in ("-1", "-4", "NÃO DIVULGÁVEL")
+                t = tot.get(sq)
+                who = "; ".join(x for x in ((("CPF " + r["NR_CPF_CANDIDATO"]) if ok(r.get("NR_CPF_CANDIDATO")) else ""), ("born " + r["DT_NASCIMENTO"]) if ok(r.get("DT_NASCIMENTO")) else "") if x)
+                sh.person("Brazil", {"n": name.title(), "r": "; ".join(x for x in (f"Election candidate {year}: {(r.get('DS_CARGO') or '').capitalize()} in {(r.get('NM_UE') or '').title()}-{r.get('SG_UF', '')}", "result: " + (r.get("DS_SIT_TOT_TURNO") or "").lower() if ok(r.get("DS_SIT_TOT_TURNO")) else "",
+                                     ("candidacy " + (r.get("DS_SITUACAO_CANDIDATURA") or "").lower()) if ok(r.get("DS_SITUACAO_CANDIDATURA")) else "", ("ballot name " + r["NM_URNA_CANDIDATO"].title()) if ok(r.get("NM_URNA_CANDIDATO")) else "",
+                                     ("occupation: " + r["DS_OCUPACAO"].lower()) if ok(r.get("DS_OCUPACAO")) else "", (f"declared assets R$ {t[0]:,.0f} in {t[1]} item{'s' if t[1] != 1 else ''}") if t else "", who, ("email " + r["DS_EMAIL"].lower()) if ok(r.get("DS_EMAIL")) else "") if x)[:700],
+                                     "co": f"{r.get('SG_PARTIDO', '')} ({(r.get('NM_PARTIDO') or '').title()})", "x": X})
+                n += 1
+                for tipo, desc, v in hold.get(sq, []):
+                    if len(desc) < 3:
+                        continue
+                    sh.person("Brazil", {"n": name.title(), "r": f"Declared holding ({year} candidacy): {tipo.capitalize()}: {desc[:300]}; declared value R$ {v:,.0f}" + ("; " + who if who else ""), "co": desc[:110], "x": X})
+                    n += 1
+    return n
+
+
 def argentina_afip(sh, tmp):
     """AFIP's list of every tax ID (CUIT) with its name; legal entities are the CUITs starting 30, 33 and 34. Names are cut at 30 characters by AFIP."""
     a = [x for x in release_assets("ar_afip-files") if "apellidoNombreDenominacion" in x["name"]]
@@ -1756,7 +1810,7 @@ def main():
         g = globals()
         for name, country, pair in (("peru", "Peru", False), ("argentina", "Argentina", True), ("argentina_bo", "Argentina", False),
                                     ("argentina_rns", "Argentina", False), ("argentina_ddjj", "Argentina", False), ("argentina_afip", "Argentina", False), ("chile", "Chile", False), ("chile_probidad", "Chile", False),
-                                    ("chile_cmf", "Chile", True), ("brazil", "Brazil", True), ("brazil_cvm", "Brazil", True),
+                                    ("chile_cmf", "Chile", True), ("brazil", "Brazil", True), ("brazil_cvm", "Brazil", True), ("brazil_tse", "Brazil", False),
                                     ("colombia", "Colombia", False), ("paraguay", "Paraguay", False), ("mexico", "Mexico", False),
                                     ("mexico_denue", "Mexico", False), ("ecuador", "Ecuador", False), ("uruguay", "Uruguay", False),
                                     ("dominican_republic", "Dominican Republic", False)):
@@ -1799,6 +1853,10 @@ def main():
         counts["Brazil listed companies (CVM)"], counts["Brazil listed-company directors and shareholders (CVM)"] = c, p
     except Exception as e:
         errors.append(f"brazil_cvm: {e!r}"[:300])
+    try:
+        counts["Brazil election candidates and their declared assets (TSE 2022, 2024)"] = brazil_tse(sh, tmp)
+    except Exception as e:
+        errors.append(f"brazil_tse: {e!r}"[:300])
     for label, fn in (("Guatemala state suppliers (Guatecompras)", lambda sh, tmp: ocds_suppliers(sh, "Guatemala", "gt_ocds-files", "GT", "NIT", "GTQ", "Guatecompras, 2025 on", "https://www.guatecompras.gt/")),
                       ("Honduras state suppliers (HonduCompras, ONCAE)", lambda sh, tmp: ocds_suppliers(sh, "Honduras", "hn_ocds-files", "HN", "RTN", "HNL", "HonduCompras (ONCAE), 2023 on", "https://h2.honducompras.gob.hn/")),
                       ("Panama state suppliers (PanamaCompra, DGCP)", lambda sh, tmp: ocds_suppliers(sh, "Panama", "pa_ocds-files", "PA", "RUC", "USD", "PanamaCompra (DGCP)", "https://www.panamacompra.gob.pa/")),
