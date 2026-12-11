@@ -143,8 +143,15 @@ Overlooked registers still to collect, in order:
 4. Colombia, more: Supersociedades full NIIF statements (cash flow, OCI), MinTrabajo sanctions, SIMIT (no: individuals' traffic fines).
 5. Ecuador, Guatemala (catalogue APIs refuse GitHub: 403), Costa Rica (522), Honduras (timeout), El Salvador (no DNS): check
    each regulator's own site (Supercias, SRI, ARCOM, MEM Ecuador; Guatecompras; SUGEF/SUGEVAL; ONCAE) case by case.
-6. Peru: SMV filings (directors, shareholders), INGEMMET concessions, OSINERGMIN registers, visitor logs (datosabiertos.gob.pe did
-   not resolve from GitHub: retry, or use gob.pe/datosabiertos).
+6. Peru: SMV publishes board composition and material events on datosabiertos.gob.pe (group superintendencia-del-mercado-de-valores-smv),
+   but that portal answers 418 (bot block) to GitHub's runners, and geocatmin.ingemmet.gob.pe and osinergmin.gob.pe do not answer:
+   not to be routed around; ask the user for the files, or use the SMV's own site (smv.gob.pe/SIMV) if it allows automated access.
+Verified 2026-12-11 (item 7): no open declaration-level customs data with trader names for Ecuador (SENAE: paid request only),
+   Mexico (pedimentos not public; SAT padrón lists collected as mx_padron), Dominican Republic (ONE microdata and DGA files have no
+   importer; DGA/ONE catalogue blocks GitHub), Argentina (ARCA aggregates only; register suspensions in the Boletín Oficial).
+   Mirror-trade view built from DIAN counterparties (build_mirror.py); SUNAT withholds supplier and consignee names. Still to check on
+   their own sites: Panama ANA, Nicaragua DGA, Belize Customs (answer from GitHub); Costa Rica, Guatemala, Bolivia (pages moved);
+   Honduras, El Salvador (403). Port vessel-call lists: not yet checked (Panama Canal publishes aggregates only).
 7. (added 05:24/05:26) Customs and trade, remaining countries. Verify declaration-level data for Ecuador (SENAE: check
    whether the importer RUC/name is published), Mexico (importer/exporter registers), Dominican Republic (DGA), Costa Rica,
    Panama, Guatemala, Bolivia, Honduras, El Salvador, Nicaragua, Belize, Argentina. Load what exists. For the rest (and for
