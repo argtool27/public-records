@@ -2,7 +2,7 @@ name: Collect court records
 
 on:
   schedule:
-    - cron: "40 */3 * * *"
+    - cron: "40 */6 * * *"
   workflow_dispatch:
     inputs:
       only:

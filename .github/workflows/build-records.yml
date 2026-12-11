@@ -10,7 +10,7 @@ on:
         description: "Rebuild the search index now (any value)"
         required: false
   schedule:
-    - cron: "12 * * * *"
+    - cron: "12 */2 * * *"
   workflow_run:
     workflows: ["Collect public records", "Collect court records", "Brazil case documents (Americanas, Banco Master)"]
     types: [completed]
@@ -44,6 +44,7 @@ jobs:
           # by title while they wait for the next rebuild
           h=$(date -u +%H); if [ $((10#$h % 6)) -eq 0 ] || [ "${{ github.event_name }}" = "workflow_dispatch" -a -n "${{ inputs.index }}" ]; then python3 build_index.py /tmp/app; else echo "index: not this hour"; fi
       - name: Remove release files no manifest uses (GitHub allows 1,000 per release)
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
         run: |
