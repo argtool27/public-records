@@ -332,6 +332,36 @@ def chile_sma(sh, tmp):
     return len(by)
 
 
+def argentina_cnv(sh, tmp):
+    """Argentina: every agent on the securities regulator's public register (CNV, Registros Públicos > Agentes): brokers,
+    settlement and clearing agents, global investment advisers, producers (people and firms): licence number, CUIT/CUIL
+    as published, type. Firms are companies; individual producers are searchable people."""
+    a = [x for x in release_assets("ar_cnv-files") if x["name"].endswith(".jsonl.gz")]
+    if not a:
+        return 0
+    X = "https://www.cnv.gov.ar/SitioWeb/RegistrosPublicos/Agentes"
+    KIND = {"AAGI": "Global investment adviser (AAGI)", "ACVN": "Securities brokerage agent (ACVN)", "ALYC - Integral": "Settlement and clearing agent, integral (ALyC)", "ALYC - PD": "Settlement and clearing agent, direct participant (ALyC)",
+            "ALYC - Propio": "Settlement and clearing agent, own account (ALyC)", "ALYC INTEGRAL AGRO": "Settlement and clearing agent, integral agro (ALyC)", "AN - Persona Juridica": "Trading agent (AN)", "AN RUCA": "Trading agent, agro register (AN RUCA)",
+            "AP - Persona Humana": "Producer agent, individual (AP)", "AP - Persona Juridica": "Producer agent, firm (AP)", "PLAT. FINAN. COLECT.": "Crowdfunding platform"}
+    n = 0
+    for line in gzip.open(fetch(a[-1]["url"], tmp / "ar_cnv.jsonl.gz"), "rt", encoding="utf-8"):
+        r = json.loads(line)
+        name = (r.get("apellidoRzonSocial") or "").strip()
+        if len(name) < 3:
+            continue
+        c = re.sub(r"\D", "", str(r.get("cuitCuil") or ""))
+        t = f"{c[:2]}-{c[2:10]}-{c[10:]}" if len(c) == 11 else ""
+        kind = KIND.get((r.get("tipoAgente") or "").strip(), (r.get("tipoAgente") or "").strip())
+        lic = f"CNV licence no. {r.get('matricula')}" if r.get("matricula") else ""
+        if (r.get("tipoPersona") or "").upper().startswith("JUR"):
+            sh.company("Argentina", {"id": f"ARCNV{r.get('tipoAgenteId')}{r.get('id')}", "n": name, "t": ("CUIT " + t) if t else "", "e": kind, "s": "; ".join(x for x in ("Registered with the securities regulator (CNV)", lic) if x),
+                                     "x": X, "src": "Argentina securities-market agents (CNV register)"})
+        else:
+            sh.person("Argentina", {"n": name, "r": "; ".join(x for x in (kind + " registered with the securities regulator (CNV)", lic) if x), "co": "CNV register of market agents", "t": t, "x": X})
+        n += 1
+    return n
+
+
 def argentina_bcra(sh, tmp):
     """Argentina: every financial institution on the central bank's public register (BCRA): CUIT, address, type, and its
     shareholders with their share of capital and votes, directors and officers, external auditors and customer-service
@@ -2275,7 +2305,7 @@ def main():
     if only:  # a fast build of some countries; the apps keep every other country's live files
         g = globals()
         for name, country, pair in (("peru", "Peru", False), ("argentina", "Argentina", True), ("argentina_bo", "Argentina", False),
-                                    ("argentina_rns", "Argentina", False), ("argentina_ddjj", "Argentina", False), ("argentina_bcra", "Argentina", False), ("argentina_afip", "Argentina", False), ("chile", "Chile", False), ("chile_sma", "Chile", False), ("chile_contracts", "Chile", False), ("brazil_contracts", "Brazil", False), ("chile_probidad", "Chile", False),
+                                    ("argentina_rns", "Argentina", False), ("argentina_ddjj", "Argentina", False), ("argentina_bcra", "Argentina", False), ("argentina_cnv", "Argentina", False), ("argentina_afip", "Argentina", False), ("chile", "Chile", False), ("chile_sma", "Chile", False), ("chile_contracts", "Chile", False), ("brazil_contracts", "Brazil", False), ("chile_probidad", "Chile", False),
                                     ("chile_cmf", "Chile", True), ("brazil", "Brazil", True), ("brazil_cvm", "Brazil", True), ("brazil_tse", "Brazil", False), ("brazil_aneel", "Brazil", False), ("brazil_paranagua", "Brazil", False), ("brazil_santos", "Brazil", False), ("brazil_cvm_extra", "Brazil", False),
                                     ("colombia", "Colombia", False), ("paraguay", "Paraguay", False), ("paraguay_sanciones", "Paraguay", False), ("mexico", "Mexico", False),
                                     ("mexico_denue", "Mexico", False), ("ecuador", "Ecuador", False), ("uruguay", "Uruguay", False),
@@ -2294,7 +2324,7 @@ def main():
         counts["Argentina companies (IGJ register)"], counts["Argentina officers and partners (IGJ)"] = c, p
     except Exception as e:
         errors.append(f"argentina: {e!r}"[:300])
-    for label, fn in (("Argentina people in Boletín Oficial company notices", argentina_bo), ("Argentina national company register (RNS, all provinces)", argentina_rns), ("Argentina officials: asset declarations and declared company holdings (Oficina Anticorrupción)", argentina_ddjj), ("Argentina financial institutions with shareholders, directors and auditors (BCRA)", argentina_bcra), ("Argentina companies (AFIP tax register)", argentina_afip), ("Chile companies (SII and Register of Companies and Partnerships)", chile), ("Chile environmental sanction proceedings by facility (SMA)", chile_sma), ("Chile companies with public contracts won (ChileCompra)", chile_contracts),
+    for label, fn in (("Argentina people in Boletín Oficial company notices", argentina_bo), ("Argentina national company register (RNS, all provinces)", argentina_rns), ("Argentina officials: asset declarations and declared company holdings (Oficina Anticorrupción)", argentina_ddjj), ("Argentina financial institutions with shareholders, directors and auditors (BCRA)", argentina_bcra), ("Argentina securities-market agents: brokers, clearing agents, advisers, producers (CNV)", argentina_cnv), ("Argentina companies (AFIP tax register)", argentina_afip), ("Chile companies (SII and Register of Companies and Partnerships)", chile), ("Chile environmental sanction proceedings by facility (SMA)", chile_sma), ("Chile companies with public contracts won (ChileCompra)", chile_contracts),
                       ("Colombia companies (chambers of commerce, RUES)", colombia), ("Paraguay companies (DNIT taxpayer register and DNCP state suppliers)", paraguay), ("Paraguay sanctioned and debarred state suppliers (DNCP)", paraguay_sanciones)):
         try:
             counts[label] = fn(sh, tmp)
