@@ -22,7 +22,7 @@ jobs:
           run-id: ${{ inputs.run_id }}
           github-token: ${{ secrets.GH_PAT || github.token }}
       - env:
-          GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
+          GH_TOKEN: ${{ github.token }}  # the repository token has its own API quota, apart from the PAT the collectors use
         run: |
           curl -sSfL -o /tmp/old.json https://github.com/argtool27/public-records/releases/download/app-data/manifest.json || echo '{}' > /tmp/old.json
           python3 - <<'PY'

@@ -36,7 +36,7 @@ jobs:
           restore-keys: ocr-
       - name: Build records
         env:
-          GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
+          GH_TOKEN: ${{ github.token }}  # the repository token has its own API quota, apart from the PAT the collectors use
         run: |
           cd scripts && python3 build_app.py /tmp/app
           # the search index renumbers every record when new ones arrive, so a rebuild re-uploads all its files (hundreds of
@@ -60,7 +60,7 @@ jobs:
         if: steps.guard.outputs.ok == 'true'
         continue-on-error: true
         env:
-          GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
+          GH_TOKEN: ${{ github.token }}  # the repository token has its own API quota, apart from the PAT the collectors use
         run: |
           curl -sSfL -o /tmp/cur.json https://github.com/argtool27/public-records/releases/download/app-data/manifest.json || exit 0
           rid=$(gh api "repos/${{ github.repository }}/releases/tags/app-data" --jq .id)
@@ -82,7 +82,7 @@ jobs:
       - name: Upload changed record files
         if: steps.guard.outputs.ok == 'true'
         env:
-          GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
+          GH_TOKEN: ${{ github.token }}  # the repository token has its own API quota, apart from the PAT the collectors use
         run: |
           gh release view app-data >/dev/null 2>&1 || gh release create app-data --title "App data (rebuilt every hour)" --notes "Search data for the records app, rebuilt from the archive. Derived files, replaced on each build; the originals are in the other releases."
           curl -sSfL -o /tmp/old_manifest.json https://github.com/argtool27/public-records/releases/download/app-data/manifest.json || echo '{}' > /tmp/old_manifest.json
@@ -109,7 +109,7 @@ jobs:
       - name: Upload changed search-index files
         if: steps.guard.outputs.ok == 'true'
         env:
-          GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
+          GH_TOKEN: ${{ github.token }}  # the repository token has its own API quota, apart from the PAT the collectors use
         run: |
           [ -f /tmp/app/ix.json ] || { echo "no index rebuilt this run"; exit 0; }
           # the word index and result summaries live in their own release (GitHub allows 1,000 files per release)
@@ -135,7 +135,7 @@ jobs:
       - name: Publish the records manifest now (company entries kept as they are; the publish job merges again later)
         if: steps.guard.outputs.ok == 'true'
         env:
-          GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
+          GH_TOKEN: ${{ github.token }}  # the repository token has its own API quota, apart from the PAT the collectors use
         run: |
           # the companies job can run for hours; without this the records app would wait for it before seeing new records
           curl -sSfL -o /tmp/old_manifest.json https://github.com/argtool27/public-records/releases/download/app-data/manifest.json || echo '{}' > /tmp/old_manifest.json
