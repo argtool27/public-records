@@ -49,6 +49,18 @@
     }
    ]
   },
+  "http://courts.bs/wp-content/uploads/2023/05/Great-Lakes-Insurance-v-Briland-Gas-and-Oil-Ruling-on-Costs-for-two-counsel.pdf": {
+   "last_checked": "2026-12-11T00:39:56+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-11_2713ef1289_Great-Lakes-Insurance-v-Briland-Gas-and-Oil-Ruling-on-Costs-for-two-counsel.pdf",
+     "bytes": 31912,
+     "fetched": "2026-12-11T00:39:56+00:00",
+     "sha256": "2713ef128928865932fa99d7a0dda006bae4d24bbe91abbf5e4247e706508fdb",
+     "stored": false
+    }
+   ]
+  },
   "http://courts.bs/wp-content/uploads/2023/05/Junkanoo-Estates-Ltd.-et-al-v.-UBS-Bahamas-Ltld-01620-of-2014-01451-of-2015-RULING.pdf": {
    "last_checked": "2026-12-10T22:29:58+00:00",
    "versions": [
@@ -890,7 +902,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2023/08/JUDICIAL-ASSIGNMENTS-TO-DIVISIONS-OF-THE-SUPREME-COURT.pdf": {
-   "last_checked": "2026-12-10T03:23:01+00:00",
+   "last_checked": "2026-12-10T23:54:22+00:00",
    "versions": [
     {
      "asset": "2026-12-10_639a906277_JUDICIAL-ASSIGNMENTS-TO-DIVISIONS-OF-THE-SUPREME-COURT.pdf",
@@ -11054,7 +11066,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/02/Lightbourne_07012026091435.pdf": {
-   "last_checked": "2026-12-10T04:01:16+00:00",
+   "last_checked": "2026-12-11T00:31:50+00:00",
    "versions": [
     {
      "asset": "2026-12-10_50d0dc7c80_Lightbourne_07012026091435.pdf",
@@ -12566,7 +12578,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/06/Alpha-Aviation-Limited-v-Randy-Butler-et-al-2024.CLE_.gen_.00487-LF-Ruling-11-June-2026.pdf": {
-   "last_checked": "2026-12-10T04:05:51+00:00",
+   "last_checked": "2026-12-11T00:37:30+00:00",
    "versions": [
     {
      "asset": "2026-12-10_570c36c455_Alpha-Aviation-Limited-v-Randy-Butler-et-al-2024.CLE_.gen_.00487-LF-Ruling-11-June-2026.pdf",
@@ -12578,7 +12590,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/06/Carlos-Butler_Final-.pdf": {
-   "last_checked": "2026-12-10T04:07:14+00:00",
+   "last_checked": "2026-12-11T00:38:32+00:00",
    "versions": [
     {
      "asset": "2026-12-10_2a55077289_Carlos-Butler_Final-.pdf",
@@ -12590,7 +12602,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/06/Chandler-v-Hiscox-Dedicated-Corporate-Member-Ltd-et-al-RULING-ON-PRELIMINARY-ISSUES.pdf": {
-   "last_checked": "2026-12-10T04:05:00+00:00",
+   "last_checked": "2026-12-11T00:35:53+00:00",
    "versions": [
     {
      "asset": "2026-12-10_27cdb3698c_Chandler-v-Hiscox-Dedicated-Corporate-Member-Ltd-et-al-RULING-ON-PRELIMINARY-ISSUES.pdf",
@@ -12650,7 +12662,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/06/Decision-on-Costs-Petition-of-Doon-McKinney.pdf": {
-   "last_checked": "2026-12-10T04:04:24+00:00",
+   "last_checked": "2026-12-11T00:34:31+00:00",
    "versions": [
     {
      "asset": "2026-12-10_ae14fa441c_Decision-on-Costs-Petition-of-Doon-McKinney.pdf",
@@ -12662,7 +12674,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/06/Federico-Riege-v-Sarkis-Izmirlian-et-al.pdf": {
-   "last_checked": "2026-12-10T04:04:20+00:00",
+   "last_checked": "2026-12-11T00:34:28+00:00",
    "versions": [
     {
      "asset": "2026-12-10_ebaf0a2d9e_Federico-Riege-v-Sarkis-Izmirlian-et-al.pdf",
@@ -12674,7 +12686,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/06/Judgment-Monique-Bastian-v-Ricardo-Newman-The-Estate-of-Viola-Coker.pdf": {
-   "last_checked": "2026-12-10T04:05:04+00:00",
+   "last_checked": "2026-12-11T00:35:55+00:00",
    "versions": [
     {
      "asset": "2026-12-10_1c8154514f_Judgment-Monique-Bastian-v-Ricardo-Newman-The-Estate-of-Viola-Coker.pdf",
@@ -12686,7 +12698,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/06/Judgment-Tomlinhess-Investments-Inc-v-Lamalot-Ltd.pdf": {
-   "last_checked": "2026-12-10T04:07:35+00:00",
+   "last_checked": "2026-12-11T00:38:43+00:00",
    "versions": [
     {
      "asset": "2026-12-10_3b1e555410_Judgment-Tomlinhess-Investments-Inc-v-Lamalot-Ltd.pdf",
@@ -12722,7 +12734,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/06/MLHG-v-SHG-Ruling-24.6.2026.pdf": {
-   "last_checked": "2026-12-10T04:03:55+00:00",
+   "last_checked": "2026-12-11T00:34:25+00:00",
    "versions": [
     {
      "asset": "2026-12-10_d67d9ffd2d_MLHG-v-SHG-Ruling-24.6.2026.pdf",
@@ -12746,7 +12758,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/06/Platts-Ruling-on-Damages-29-June-2026.pdf": {
-   "last_checked": "2026-12-10T04:05:12+00:00",
+   "last_checked": "2026-12-11T00:36:10+00:00",
    "versions": [
     {
      "asset": "2026-12-10_37197dc123_Platts-Ruling-on-Damages-29-June-2026.pdf",
@@ -12758,7 +12770,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/06/R-v-Jakyle-Barry-sentencing.pdf": {
-   "last_checked": "2026-12-10T04:02:07+00:00",
+   "last_checked": "2026-12-11T00:32:58+00:00",
    "versions": [
     {
      "asset": "2026-12-10_fa0cab4ec3_R-v-Jakyle-Barry-sentencing.pdf",
@@ -12770,7 +12782,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/06/RAW-v-LSW-Ruling-24.6.26.pdf": {
-   "last_checked": "2026-12-10T04:03:31+00:00",
+   "last_checked": "2026-12-11T00:34:11+00:00",
    "versions": [
     {
      "asset": "2026-12-10_16c7f7134e_RAW-v-LSW-Ruling-24.6.26.pdf",
@@ -12794,7 +12806,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/06/RULING-J.K.B-v.-C.B.-signed-2026-06-30-02.40.40-PM.pdf": {
-   "last_checked": "2026-12-10T04:00:49+00:00",
+   "last_checked": "2026-12-11T00:31:40+00:00",
    "versions": [
     {
      "asset": "2026-12-10_0568d5523b_RULING-J.K.B-v.-C.B.-signed-2026-06-30-02.40.40-PM.pdf",
@@ -12806,7 +12818,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/06/RULING-J.L-v.-E.L.-signed-2026-06-08-10.01.13-AM.pdf": {
-   "last_checked": "2026-12-10T04:06:11+00:00",
+   "last_checked": "2026-12-11T00:38:05+00:00",
    "versions": [
     {
      "asset": "2026-12-10_9de675cef4_RULING-J.L-v.-E.L.-signed-2026-06-08-10.01.13-AM.pdf",
@@ -12842,7 +12854,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/06/Re-TSKJ-a-minor.pdf": {
-   "last_checked": "2026-12-10T04:06:02+00:00",
+   "last_checked": "2026-12-11T00:37:59+00:00",
    "versions": [
     {
      "asset": "2026-12-10_85d1c786a9_Re-TSKJ-a-minor.pdf",
@@ -12866,7 +12878,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/06/Ruling-Cashard-Smith.pdf": {
-   "last_checked": "2026-12-10T04:04:36+00:00",
+   "last_checked": "2026-12-11T00:34:45+00:00",
    "versions": [
     {
      "asset": "2026-12-10_7cb8bedacc_Ruling-Cashard-Smith.pdf",
@@ -12878,7 +12890,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/06/Ruling-Cooper-v-Rose.pdf": {
-   "last_checked": "2026-12-10T04:06:16+00:00",
+   "last_checked": "2026-12-11T00:38:15+00:00",
    "versions": [
     {
      "asset": "2026-12-10_9df66c0de3_Ruling-Cooper-v-Rose.pdf",
@@ -12902,7 +12914,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/06/Ruling-Ekrale-Ltd.pdf": {
-   "last_checked": "2026-12-10T04:07:18+00:00",
+   "last_checked": "2026-12-11T00:38:34+00:00",
    "versions": [
     {
      "asset": "2026-12-10_e7c0a67b17_Ruling-Ekrale-Ltd.pdf",
@@ -12938,7 +12950,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/06/Ruling-JG-v-IG.pdf": {
-   "last_checked": "2026-12-10T04:06:39+00:00",
+   "last_checked": "2026-12-11T00:38:18+00:00",
    "versions": [
     {
      "asset": "2026-12-10_b17399d280_Ruling-JG-v-IG.pdf",
@@ -12950,7 +12962,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/06/Ruling-for-Upload-2023CLEgen00781-Gateway-Ascendancy-Limited-v-R-R-Holdings-Ltd.pdf": {
-   "last_checked": "2026-12-10T04:01:28+00:00",
+   "last_checked": "2026-12-11T00:32:13+00:00",
    "versions": [
     {
      "asset": "2026-12-10_0125932e6c_Ruling-for-Upload-2023CLEgen00781-Gateway-Ascendancy-Limited-v-R-R-Holdings-Ltd.pdf",
@@ -12962,7 +12974,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/06/Ruling-for-Upload-2026CLEGEN00433-Lawagoma-Limited-v-Ambrose-Nixon.pdf": {
-   "last_checked": "2026-12-10T04:05:21+00:00",
+   "last_checked": "2026-12-11T00:36:56+00:00",
    "versions": [
     {
      "asset": "2026-12-10_5f6cab242b_Ruling-for-Upload-2026CLEGEN00433-Lawagoma-Limited-v-Ambrose-Nixon.pdf",
@@ -12974,7 +12986,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/06/Ruling-for-Upload-2026PUBjrv00014-Isaacs-v-JLSC-AG.pdf": {
-   "last_checked": "2026-12-10T04:00:44+00:00",
+   "last_checked": "2026-12-11T00:31:17+00:00",
    "versions": [
     {
      "asset": "2026-12-10_4dafc47f77_Ruling-for-Upload-2026PUBjrv00014-Isaacs-v-JLSC-AG.pdf",
@@ -12998,7 +13010,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/06/Ruling-on-Strike-Out-Application-Between-Daphne-Patricia-Patton-and-Commonwealth-Brewery-Ltd.pdf": {
-   "last_checked": "2026-12-10T04:03:23+00:00",
+   "last_checked": "2026-12-11T00:34:08+00:00",
    "versions": [
     {
      "asset": "2026-12-10_8de7ee2e05_Ruling-on-Strike-Out-Application-Between-Daphne-Patricia-Patton-and-Commonwealth-Brewery-Ltd.pdf",
@@ -13010,7 +13022,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/06/Scotiabank-v-Sonia-Sands-Ruling-on-Strike-out-application.pdf": {
-   "last_checked": "2026-12-10T04:03:12+00:00",
+   "last_checked": "2026-12-11T00:34:05+00:00",
    "versions": [
     {
      "asset": "2026-12-10_c4ebfc1bb6_Scotiabank-v-Sonia-Sands-Ruling-on-Strike-out-application.pdf",
@@ -13022,7 +13034,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/06/Torry-Armstrong-v-Sol-Petroleum-Bahamas-Ltd.pdf": {
-   "last_checked": "2026-12-10T04:05:16+00:00",
+   "last_checked": "2026-12-11T00:36:32+00:00",
    "versions": [
     {
      "asset": "2026-12-10_807a517509_Torry-Armstrong-v-Sol-Petroleum-Bahamas-Ltd.pdf",
@@ -13034,7 +13046,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/07/2023CLEGEN00214-Widline-Guillaume-v-Dr.-Agatha-Foulkes-Mackey-and-Public-Hospitals-Authority.pdf": {
-   "last_checked": "2026-12-10T03:53:46+00:00",
+   "last_checked": "2026-12-11T00:23:40+00:00",
    "versions": [
     {
      "asset": "2026-12-10_497c6635c7_2023CLEGEN00214-Widline-Guillaume-v-Dr.-Agatha-Foulkes-Mackey-and-Public-Hospitals-Authority.pdf",
@@ -13046,7 +13058,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/07/2023CLEGEN00781-Gateway-Ascendancy-Limited-v-RR-Holdings-Limited.pdf": {
-   "last_checked": "2026-12-10T03:55:03+00:00",
+   "last_checked": "2026-12-11T00:25:23+00:00",
    "versions": [
     {
      "asset": "2026-12-10_cfee5b2804_2023CLEGEN00781-Gateway-Ascendancy-Limited-v-RR-Holdings-Limited.pdf",
@@ -13058,7 +13070,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/07/2023COMLAB00049-Trevor-Roberts-v-Water-and-Sewerage-Corporation.pdf": {
-   "last_checked": "2026-12-10T03:53:30+00:00",
+   "last_checked": "2026-12-11T00:23:37+00:00",
    "versions": [
     {
      "asset": "2026-12-10_0341b04069_2023COMLAB00049-Trevor-Roberts-v-Water-and-Sewerage-Corporation.pdf",
@@ -13070,7 +13082,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/07/2024CLEGEN01218-Linda-Sands-et.-al.-v-Dave-Beckford-et.-al.pdf": {
-   "last_checked": "2026-12-10T03:53:13+00:00",
+   "last_checked": "2026-12-11T00:23:16+00:00",
    "versions": [
     {
      "asset": "2026-12-10_86a525041f_2024CLEGEN01218-Linda-Sands-et.-al.-v-Dave-Beckford-et.-al.pdf",
@@ -13082,7 +13094,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/07/2025.PUB_.jrv_.00028.pdf": {
-   "last_checked": "2026-12-10T03:56:14+00:00",
+   "last_checked": "2026-12-11T00:26:30+00:00",
    "versions": [
     {
      "asset": "2026-12-10_cd3bdde470_2025.PUB_.jrv_.00028.pdf",
@@ -13094,7 +13106,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/07/2025APPSTS00034-Machinery-Energy-Limited-V-The-Comptroller-of-Value-Added-Tax.pdf": {
-   "last_checked": "2026-12-10T03:58:43+00:00",
+   "last_checked": "2026-12-11T00:28:22+00:00",
    "versions": [
     {
      "asset": "2026-12-10_5033d7ec07_2025APPSTS00034-Machinery-Energy-Limited-V-The-Comptroller-of-Value-Added-Tax.pdf",
@@ -13106,7 +13118,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/07/2026COMCOM00025-Edward-Colson-v-James-Ferguson.pdf": {
-   "last_checked": "2026-12-10T03:52:49+00:00",
+   "last_checked": "2026-12-11T00:23:01+00:00",
    "versions": [
     {
      "asset": "2026-12-10_d8c0aa74a1_2026COMCOM00025-Edward-Colson-v-James-Ferguson.pdf",
@@ -13118,7 +13130,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/07/61.-RULING-Nicholas-Ward-signed-2026-07-23-10.21.38-AM.pdf": {
-   "last_checked": "2026-12-10T03:54:38+00:00",
+   "last_checked": "2026-12-11T00:24:26+00:00",
    "versions": [
     {
      "asset": "2026-12-10_ff842896df_61.-RULING-Nicholas-Ward-signed-2026-07-23-10.21.38-AM.pdf",
@@ -13130,7 +13142,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/07/Assessment-of-Damages-Ruling-6-July-2026.pdf": {
-   "last_checked": "2026-12-10T03:59:35+00:00",
+   "last_checked": "2026-12-11T00:29:26+00:00",
    "versions": [
     {
      "asset": "2026-12-10_90ee2b21b7_Assessment-of-Damages-Ruling-6-July-2026.pdf",
@@ -13142,7 +13154,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/07/BOB-v-Karon-Carter-and-Darwish-Whylly-Ruling-on-Default-Judgment.pdf": {
-   "last_checked": "2026-12-10T03:53:20+00:00",
+   "last_checked": "2026-12-11T00:23:32+00:00",
    "versions": [
     {
      "asset": "2026-12-10_2843dadb67_BOB-v-Karon-Carter-and-Darwish-Whylly-Ruling-on-Default-Judgment.pdf",
@@ -13166,7 +13178,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/07/Bail-Ruling-Fredson-Fredric.pdf": {
-   "last_checked": "2026-12-10T04:06:07+00:00",
+   "last_checked": "2026-12-11T00:38:02+00:00",
    "versions": [
     {
      "asset": "2026-12-10_41773d3375_Bail-Ruling-Fredson-Fredric.pdf",
@@ -13178,7 +13190,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/07/Bail-Ruling-Isfrain-Ferrerio-Jr.pdf": {
-   "last_checked": "2026-12-10T04:04:40+00:00",
+   "last_checked": "2026-12-11T00:35:07+00:00",
    "versions": [
     {
      "asset": "2026-12-10_c1e6a3512c_Bail-Ruling-Isfrain-Ferrerio-Jr.pdf",
@@ -13226,7 +13238,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/07/Chandler-v-Hiscox-Dedicated-Corporate-Member-Ltd-et-al-RULING-ON-LEAVE-TO-APPEAL.pdf": {
-   "last_checked": "2026-12-10T03:59:11+00:00",
+   "last_checked": "2026-12-11T00:29:22+00:00",
    "versions": [
     {
      "asset": "2026-12-10_029dd773b1_Chandler-v-Hiscox-Dedicated-Corporate-Member-Ltd-et-al-RULING-ON-LEAVE-TO-APPEAL.pdf",
@@ -13238,7 +13250,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/07/Costs-Executive-Marine-Management-Ltd-v-Fowlco-Maritime-Project-Services-Limited.pdf": {
-   "last_checked": "2026-12-10T04:05:58+00:00",
+   "last_checked": "2026-12-11T00:37:36+00:00",
    "versions": [
     {
      "asset": "2026-12-10_4656221b7f_Costs-Executive-Marine-Management-Ltd-v-Fowlco-Maritime-Project-Services-Limited.pdf",
@@ -13250,7 +13262,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/07/Costs-Judgment-Salvador-Moreno-Gross-v-Credit-Suisse-Trust-Limited-Ors-16-July-2026.pdf": {
-   "last_checked": "2026-12-10T03:56:51+00:00",
+   "last_checked": "2026-12-11T00:26:55+00:00",
    "versions": [
     {
      "asset": "2026-12-10_8e17e0e039_Costs-Judgment-Salvador-Moreno-Gross-v-Credit-Suisse-Trust-Limited-Ors-16-July-2026.pdf",
@@ -13262,7 +13274,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/07/Deborah-Seymour-v-Superintendent-Stephen-Carey-et-al-Ruling.pdf": {
-   "last_checked": "2026-12-10T04:00:40+00:00",
+   "last_checked": "2026-12-11T00:31:02+00:00",
    "versions": [
     {
      "asset": "2026-12-10_e59b6f600c_Deborah-Seymour-v-Superintendent-Stephen-Carey-et-al-Ruling.pdf",
@@ -13274,7 +13286,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/07/Donald-Ferguson-v-DPP-Bail-Application-Ruling-14July2026.pdf": {
-   "last_checked": "2026-12-10T03:58:27+00:00",
+   "last_checked": "2026-12-11T00:28:19+00:00",
    "versions": [
     {
      "asset": "2026-12-10_a71c4a6397_Donald-Ferguson-v-DPP-Bail-Application-Ruling-14July2026.pdf",
@@ -13286,7 +13298,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/07/Harbour-Island-Villas-Condominium-Assoc.-Phase-I-II-v-Lee-Prosenjak-et-al.pdf": {
-   "last_checked": "2026-12-10T04:00:23+00:00",
+   "last_checked": "2026-12-11T00:30:36+00:00",
    "versions": [
     {
      "asset": "2026-12-10_b52579ff17_Harbour-Island-Villas-Condominium-Assoc.-Phase-I-II-v-Lee-Prosenjak-et-al.pdf",
@@ -13298,7 +13310,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/07/ISSUE-Ruling-Judicial-Review-Omar-Munroe-et-al-v-Minister-of-Immigration-1.pdf": {
-   "last_checked": "2026-12-10T03:58:47+00:00",
+   "last_checked": "2026-12-11T00:28:25+00:00",
    "versions": [
     {
      "asset": "2026-12-10_9c8daaabbb_ISSUE-Ruling-Judicial-Review-Omar-Munroe-et-al-v-Minister-of-Immigration-1.pdf",
@@ -13310,7 +13322,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/07/ITM-of-The-A-Settlement.pdf": {
-   "last_checked": "2026-12-10T03:56:42+00:00",
+   "last_checked": "2026-12-11T00:26:47+00:00",
    "versions": [
     {
      "asset": "2026-12-10_95f64324fd_ITM-of-The-A-Settlement.pdf",
@@ -13322,7 +13334,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/07/JUDGMENT-Basil-Dmaianos-v-DeWayne-Richardson.pdf": {
-   "last_checked": "2026-12-10T03:56:38+00:00",
+   "last_checked": "2026-12-11T00:26:33+00:00",
    "versions": [
     {
      "asset": "2026-12-10_3abb463613_JUDGMENT-Basil-Dmaianos-v-DeWayne-Richardson.pdf",
@@ -13334,7 +13346,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/07/JUDGMENT-Dr.-Bertram-Sears-v-The-Bahamas-Medical-Council.pdf": {
-   "last_checked": "2026-12-10T03:51:49+00:00",
+   "last_checked": "2026-12-11T00:21:55+00:00",
    "versions": [
     {
      "asset": "2026-12-10_e46a561859_JUDGMENT-Dr.-Bertram-Sears-v-The-Bahamas-Medical-Council.pdf",
@@ -13346,7 +13358,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/07/JUDGMENT-Gabriele-Volpi-v-Delanson-Services-Limited-et-al.pdf": {
-   "last_checked": "2026-12-10T03:51:53+00:00",
+   "last_checked": "2026-12-11T00:21:58+00:00",
    "versions": [
     {
      "asset": "2026-12-10_b73fbc94d5_JUDGMENT-Gabriele-Volpi-v-Delanson-Services-Limited-et-al.pdf",
@@ -13358,7 +13370,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/07/JUDGMENT-Gameli-Agbotui-v-Office-of-the-Attorney-General-et-al.pdf": {
-   "last_checked": "2026-12-10T03:52:17+00:00",
+   "last_checked": "2026-12-11T00:22:12+00:00",
    "versions": [
     {
      "asset": "2026-12-10_a3fbd7bddb_JUDGMENT-Gameli-Agbotui-v-Office-of-the-Attorney-General-et-al.pdf",
@@ -13370,7 +13382,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/07/Jamal-Cleare-v-The-Atty-General-et.-al-Ruling-on-Interim-Payment-Application.pdf": {
-   "last_checked": "2026-12-10T03:59:58+00:00",
+   "last_checked": "2026-12-11T00:29:28+00:00",
    "versions": [
     {
      "asset": "2026-12-10_132efe4e50_Jamal-Cleare-v-The-Atty-General-et.-al-Ruling-on-Interim-Payment-Application.pdf",
@@ -13382,7 +13394,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/07/Javae-Ruling-06.29.2026.pdf": {
-   "last_checked": "2026-12-10T04:01:52+00:00",
+   "last_checked": "2026-12-11T00:32:36+00:00",
    "versions": [
     {
      "asset": "2026-12-10_bfbb6ec2bf_Javae-Ruling-06.29.2026.pdf",
@@ -13394,7 +13406,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/07/Kevin-Adams-v-Christopher-Bainbridge-Wheaton-26-June-2026.pdf": {
-   "last_checked": "2026-12-10T04:03:06+00:00",
+   "last_checked": "2026-12-11T00:33:42+00:00",
    "versions": [
     {
      "asset": "2026-12-10_30286a265e_Kevin-Adams-v-Christopher-Bainbridge-Wheaton-26-June-2026.pdf",
@@ -13406,7 +13418,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/07/Khaula-Reid-v-The-Public-Hospitals-Authority-Set-Aside-Application-FINAL.pdf": {
-   "last_checked": "2026-12-10T03:54:14+00:00",
+   "last_checked": "2026-12-11T00:24:23+00:00",
    "versions": [
     {
      "asset": "2026-12-10_b423c4d152_Khaula-Reid-v-The-Public-Hospitals-Authority-Set-Aside-Application-FINAL.pdf",
@@ -13430,7 +13442,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/07/Michael-Lightfoot-v-Royalstar-Ins.-16.7.2026.pdf": {
-   "last_checked": "2026-12-10T03:56:56+00:00",
+   "last_checked": "2026-12-11T00:27:05+00:00",
    "versions": [
     {
      "asset": "2026-12-10_5fdf08152e_Michael-Lightfoot-v-Royalstar-Ins.-16.7.2026.pdf",
@@ -13442,7 +13454,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/07/R.-v.-Devon-Ellis-Section-66-Application-to-Adduce-Statement-of-Deceased-Witness-June-2026.pdf": {
-   "last_checked": "2026-12-10T04:02:31+00:00",
+   "last_checked": "2026-12-11T00:33:21+00:00",
    "versions": [
     {
      "asset": "2026-12-10_5c0d799e31_R.-v.-Devon-Ellis-Section-66-Application-to-Adduce-Statement-of-Deceased-Witness-June-2026.pdf",
@@ -13454,7 +13466,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/07/R.-v.-Missick-Section-66-Application-to-Adduce-Statement-of-Deceased-Witness-June-2026.pdf": {
-   "last_checked": "2026-12-10T04:02:55+00:00",
+   "last_checked": "2026-12-11T00:33:24+00:00",
    "versions": [
     {
      "asset": "2026-12-10_3757b39467_R.-v.-Missick-Section-66-Application-to-Adduce-Statement-of-Deceased-Witness-June-2026.pdf",
@@ -13466,7 +13478,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/07/RULING-DMM-v.-MCM-signed-2026-07-22.pdf": {
-   "last_checked": "2026-12-10T03:54:42+00:00",
+   "last_checked": "2026-12-11T00:24:29+00:00",
    "versions": [
     {
      "asset": "2026-12-10_7c335d6e9b_RULING-DMM-v.-MCM-signed-2026-07-22.pdf",
@@ -13478,7 +13490,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/07/RULING-W-v.-W-2024FAMDIV436.pdf": {
-   "last_checked": "2026-12-10T03:55:27+00:00",
+   "last_checked": "2026-12-11T00:25:45+00:00",
    "versions": [
     {
      "asset": "2026-12-10_b062dcfe1a_RULING-W-v.-W-2024FAMDIV436.pdf",
@@ -13490,7 +13502,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/07/Ruling-2026CLEGEN00293-Yvonne-Gibson-Sands-et-al-v-Clarence-Ferguson-et-al.pdf": {
-   "last_checked": "2026-12-10T04:00:35+00:00",
+   "last_checked": "2026-12-11T00:30:59+00:00",
    "versions": [
     {
      "asset": "2026-12-10_fd2d25bdf0_Ruling-2026CLEGEN00293-Yvonne-Gibson-Sands-et-al-v-Clarence-Ferguson-et-al.pdf",
@@ -13502,7 +13514,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/07/Ruling-CRI.BAL_.00292.2018-LAVARDO-NEWTON.pdf": {
-   "last_checked": "2026-12-10T04:00:19+00:00",
+   "last_checked": "2026-12-11T00:30:13+00:00",
    "versions": [
     {
      "asset": "2026-12-10_0827aea379_Ruling-CRI.BAL_.00292.2018-LAVARDO-NEWTON.pdf",
@@ -13514,7 +13526,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/07/Ruling-CRI.BAL_.00472.2020-ALCOTT-FOX.pdf": {
-   "last_checked": "2026-12-10T04:00:03+00:00",
+   "last_checked": "2026-12-11T00:29:51+00:00",
    "versions": [
     {
      "asset": "2026-12-10_76857b7c47_Ruling-CRI.BAL_.00472.2020-ALCOTT-FOX.pdf",
@@ -13562,7 +13574,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/07/Ruling-Gay-Francine-Pinder-v-Alfred-N-Culmer-et-al-13-July-2026.pdf": {
-   "last_checked": "2026-12-10T03:58:55+00:00",
+   "last_checked": "2026-12-11T00:28:31+00:00",
    "versions": [
     {
      "asset": "2026-12-10_9c7fede451_Ruling-Gay-Francine-Pinder-v-Alfred-N-Culmer-et-al-13-July-2026.pdf",
@@ -13586,7 +13598,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/07/Ruling-Orry-J-Sands-Co-Ltd-v-Insurance-Commission-of-Bahamas.pdf": {
-   "last_checked": "2026-12-10T04:01:11+00:00",
+   "last_checked": "2026-12-11T00:31:46+00:00",
    "versions": [
     {
      "asset": "2026-12-10_d71cde8576_Ruling-Orry-J-Sands-Co-Ltd-v-Insurance-Commission-of-Bahamas.pdf",
@@ -13598,7 +13610,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/07/Ruling-Pictet-Bank-Trust-Limited-v-Edelweiss-Investments-Inc-Panama-et-al-08-June-2026.pdf": {
-   "last_checked": "2026-12-10T04:07:09+00:00",
+   "last_checked": "2026-12-11T00:38:27+00:00",
    "versions": [
     {
      "asset": "2026-12-10_a93b23a71a_Ruling-Pictet-Bank-Trust-Limited-v-Edelweiss-Investments-Inc-Panama-et-al-08-June-2026.pdf",
@@ -13610,7 +13622,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/07/Ruling-for-Upload-2025CLEGEN00546-Elisha-Dwight-Rolle-V-Perry-Viscount-A.-Ingraham-Strachan.pdf": {
-   "last_checked": "2026-12-10T03:57:11+00:00",
+   "last_checked": "2026-12-11T00:27:28+00:00",
    "versions": [
     {
      "asset": "2026-12-10_5b9903fe1d_Ruling-for-Upload-2025CLEGEN00546-Elisha-Dwight-Rolle-V-Perry-Viscount-A.-Ingraham-Strachan.pdf",
@@ -13622,7 +13634,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/07/Ruling-on-Default-Judgment-Executive-Marine-Management-Ltd-v-Fowlco-Maritime-Project-Service-Limited-et-al-15-June-2026.pdf": {
-   "last_checked": "2026-12-10T04:05:38+00:00",
+   "last_checked": "2026-12-11T00:37:23+00:00",
    "versions": [
     {
      "asset": "2026-12-10_c9885b0d86_Ruling-on-Default-Judgment-Executive-Marine-Management-Ltd-v-Fowlco-Maritime-Project-Service-Limited-et-al-15-June-2026.",
@@ -13646,7 +13658,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/07/Stcherbatcheff-Barbara-Lynn-Murphy-Bail-Ruling-CRI.BAL_.00030.2025.pdf": {
-   "last_checked": "2026-12-10T03:59:07+00:00",
+   "last_checked": "2026-12-11T00:29:20+00:00",
    "versions": [
     {
      "asset": "2026-12-10_e87714a793_Stcherbatcheff-Barbara-Lynn-Murphy-Bail-Ruling-CRI.BAL_.00030.2025.pdf",
@@ -13658,7 +13670,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/08/2023.QUI_.No_.566-In-The-Matter-Of-the-Petition-of-Valerie-Jane-Nee-Albury-Ruling.pdf": {
-   "last_checked": "2026-12-10T03:49:41+00:00",
+   "last_checked": "2026-12-11T00:20:19+00:00",
    "versions": [
     {
      "asset": "2026-12-10_6ae4159801_2023.QUI_.No_.566-In-The-Matter-Of-the-Petition-of-Valerie-Jane-Nee-Albury-Ruling.pdf",
@@ -13670,7 +13682,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/08/2024.CLE_.GEN_.01081-Palm-Cay-Development-Co.LTD-v-Mindy-Lee-Hall-Ruling.pdf": {
-   "last_checked": "2026-12-10T03:47:35+00:00",
+   "last_checked": "2026-12-11T00:16:55+00:00",
    "versions": [
     {
      "asset": "2026-12-10_cab9b4f888_2024.CLE_.GEN_.01081-Palm-Cay-Development-Co.LTD-v-Mindy-Lee-Hall-Ruling.pdf",
@@ -13682,7 +13694,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/08/62.-RULING-KMD-v.-MED-signed-2026-08-04-02.45.37-PM.pdf": {
-   "last_checked": "2026-12-10T03:50:08+00:00",
+   "last_checked": "2026-12-11T00:20:25+00:00",
    "versions": [
     {
      "asset": "2026-12-10_37db2ef596_62.-RULING-KMD-v.-MED-signed-2026-08-04-02.45.37-PM.pdf",
@@ -13694,7 +13706,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/08/63.-RULING-WFK-v.-JF-signed-2026-08-06-01.37.18-PM.pdf": {
-   "last_checked": "2026-12-10T03:49:24+00:00",
+   "last_checked": "2026-12-11T00:19:33+00:00",
    "versions": [
     {
      "asset": "2026-12-10_dc44c6f472_63.-RULING-WFK-v.-JF-signed-2026-08-06-01.37.18-PM.pdf",
@@ -13706,7 +13718,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/08/64.-RULING-ARF-v.-WWF-signed-2026-08-06-01.35.37-PM.pdf": {
-   "last_checked": "2026-12-10T03:49:19+00:00",
+   "last_checked": "2026-12-11T00:19:10+00:00",
    "versions": [
     {
      "asset": "2026-12-10_033cd5ff3a_64.-RULING-ARF-v.-WWF-signed-2026-08-06-01.35.37-PM.pdf",
@@ -13718,7 +13730,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/08/AQM-v-DEM-Ruling-10.8.2026.pdf": {
-   "last_checked": "2026-12-10T03:48:04+00:00",
+   "last_checked": "2026-12-11T00:17:49+00:00",
    "versions": [
     {
      "asset": "2026-12-10_ebe20544f8_AQM-v-DEM-Ruling-10.8.2026.pdf",
@@ -13730,7 +13742,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/08/Adoption-matter_08062026122749.pdf": {
-   "last_checked": "2026-12-10T03:48:32+00:00",
+   "last_checked": "2026-12-11T00:18:52+00:00",
    "versions": [
     {
      "asset": "2026-12-10_fbfabca189_Adoption-matter_08062026122749.pdf",
@@ -13742,7 +13754,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/08/Athena-Marche-v-The-Attorney-General-of-the-Commonwealth-of-the-Bahamas-2025.PUB_.jrv_.00012-LF-Ruling-24-August-2026.pdf": {
-   "last_checked": "2026-12-10T03:44:53+00:00",
+   "last_checked": "2026-12-11T00:14:29+00:00",
    "versions": [
     {
      "asset": "2026-12-10_9923aeb4e0_Athena-Marche-v-The-Attorney-General-of-the-Commonwealth-of-the-Bahamas-2025.PUB_.jrv_.00012-LF-Ruling-24-August-2026.pd",
@@ -13754,7 +13766,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/08/BVC-v-SDC-Ruling-26.08.2026.pdf": {
-   "last_checked": "2026-12-10T03:44:11+00:00",
+   "last_checked": "2026-12-11T00:14:04+00:00",
    "versions": [
     {
      "asset": "2026-12-10_a029a3e421_BVC-v-SDC-Ruling-26.08.2026.pdf",
@@ -13766,7 +13778,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/08/Bail-Ruling-Davan-Brennen.pdf": {
-   "last_checked": "2026-12-10T03:55:50+00:00",
+   "last_checked": "2026-12-11T00:26:08+00:00",
    "versions": [
     {
      "asset": "2026-12-10_b0c0e717a0_Bail-Ruling-Davan-Brennen.pdf",
@@ -13778,7 +13790,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/08/Bail-Ruling-Dekellson-Thompson.pdf": {
-   "last_checked": "2026-12-10T03:57:35+00:00",
+   "last_checked": "2026-12-11T00:27:50+00:00",
    "versions": [
     {
      "asset": "2026-12-10_d6799422b8_Bail-Ruling-Dekellson-Thompson.pdf",
@@ -13790,7 +13802,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/08/Bail-Ruling-Deon-Burrows.pdf": {
-   "last_checked": "2026-12-10T03:53:58+00:00",
+   "last_checked": "2026-12-11T00:24:00+00:00",
    "versions": [
     {
      "asset": "2026-12-10_b46fc00d3f_Bail-Ruling-Deon-Burrows.pdf",
@@ -13802,7 +13814,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/08/Bail-Ruling-Peter-Johnson.pdf": {
-   "last_checked": "2026-12-10T03:53:54+00:00",
+   "last_checked": "2026-12-11T00:23:46+00:00",
    "versions": [
     {
      "asset": "2026-12-10_a566b00c66_Bail-Ruling-Peter-Johnson.pdf",
@@ -13814,7 +13826,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/08/Bail-Ruling-Ronald-Telfort.pdf": {
-   "last_checked": "2026-12-10T03:50:32+00:00",
+   "last_checked": "2026-12-11T00:20:28+00:00",
    "versions": [
     {
      "asset": "2026-12-10_2dd6c6c046_Bail-Ruling-Ronald-Telfort.pdf",
@@ -13826,7 +13838,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/08/Barbara-Vivian-Murphy-v.-DPP-1.pdf": {
-   "last_checked": "2026-12-10T03:45:44+00:00",
+   "last_checked": "2026-12-11T00:15:06+00:00",
    "versions": [
     {
      "asset": "2026-12-10_974880b461_Barbara-Vivian-Murphy-v.-DPP-1.pdf",
@@ -13838,7 +13850,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/08/CRI.VBI_.261.10.2024-The-Director-of-Public-Prosecution-v.-Dane-Derrick-Reynolds.pdf": {
-   "last_checked": "2026-12-10T03:48:56+00:00",
+   "last_checked": "2026-12-11T00:18:55+00:00",
    "versions": [
     {
      "asset": "2026-12-10_c8e8493b03_CRI.VBI_.261.10.2024-The-Director-of-Public-Prosecution-v.-Dane-Derrick-Reynolds.pdf",
@@ -13850,7 +13862,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/08/Cherelle-Cartwright-v-Sapodilla-of-West-Bay-assessment-of-damages-ruling-1.pdf": {
-   "last_checked": "2026-12-10T03:49:35+00:00",
+   "last_checked": "2026-12-11T00:19:56+00:00",
    "versions": [
     {
      "asset": "2026-12-10_0e329823a3_Cherelle-Cartwright-v-Sapodilla-of-West-Bay-assessment-of-damages-ruling-1.pdf",
@@ -13862,7 +13874,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/08/Collie-v-Collie_08242026182640.pdf": {
-   "last_checked": "2026-12-10T03:46:51+00:00",
+   "last_checked": "2026-12-11T00:16:05+00:00",
    "versions": [
     {
      "asset": "2026-12-10_38aa79d08b_Collie-v-Collie_08242026182640.pdf",
@@ -13874,7 +13886,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/08/Costs-Ruling-Fabia-Invest-Ltd-v-Xaibas-Inc-21-July-2026-2.pdf": {
-   "last_checked": "2026-12-10T03:54:59+00:00",
+   "last_checked": "2026-12-11T00:25:00+00:00",
    "versions": [
     {
      "asset": "2026-12-10_7f4c5394c3_Costs-Ruling-Fabia-Invest-Ltd-v-Xaibas-Inc-21-July-2026-2.pdf",
@@ -13886,7 +13898,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/08/DPP-Vs.-Seantino-Rolle-00030.2025-Ruling.pdf": {
-   "last_checked": "2026-12-10T03:46:04+00:00",
+   "last_checked": "2026-12-11T00:15:20+00:00",
    "versions": [
     {
      "asset": "2026-12-10_a2770fef56_DPP-Vs.-Seantino-Rolle-00030.2025-Ruling.pdf",
@@ -13898,7 +13910,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/08/DPP-v.-Warder-Joseph-71.3.2026-Ruling.pdf": {
-   "last_checked": "2026-12-10T03:46:27+00:00",
+   "last_checked": "2026-12-11T00:15:43+00:00",
    "versions": [
     {
      "asset": "2026-12-10_831145692b_DPP-v.-Warder-Joseph-71.3.2026-Ruling.pdf",
@@ -13910,7 +13922,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/08/Dre-Health-Corp-and-Berkeley-Equity-Ltd-et-al-Decision-of-Justice-Williams.pdf": {
-   "last_checked": "2026-12-10T03:44:02+00:00",
+   "last_checked": "2026-12-11T00:14:01+00:00",
    "versions": [
     {
      "asset": "2026-12-10_896572d963_Dre-Health-Corp-and-Berkeley-Equity-Ltd-et-al-Decision-of-Justice-Williams.pdf",
@@ -13922,7 +13934,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/08/Final-Ruling-2018.CLE_.GEN_.00615-Thorne-Clarke-vs-The-Commissioner-of-Police-of-The-Commonwealth-of-The-Bahamas-etal.pdf": {
-   "last_checked": "2026-12-10T03:45:20+00:00",
+   "last_checked": "2026-12-11T00:15:03+00:00",
    "versions": [
     {
      "asset": "2026-12-10_36f40d68ae_Final-Ruling-2018.CLE_.GEN_.00615-Thorne-Clarke-vs-The-Commissioner-of-Police-of-The-Commonwealth-of-The-Bahamas-etal.pd",
@@ -13934,7 +13946,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/08/Final-Ruling-Carin-C.-Bullard-v-Makia-S.-Cooper-and-Renaldo-Shurland-2025.PRO_.cpr_.FP_.00011.pdf": {
-   "last_checked": "2026-12-10T03:53:50+00:00",
+   "last_checked": "2026-12-11T00:23:43+00:00",
    "versions": [
     {
      "asset": "2026-12-10_e8e8c2c5c3_Final-Ruling-Carin-C.-Bullard-v-Makia-S.-Cooper-and-Renaldo-Shurland-2025.PRO_.cpr_.FP_.00011.pdf",
@@ -13946,7 +13958,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/08/In-the-Matter-of-an-Application-by-Joseph-Rolle-for-Constitutional-Relief-Justice-Franklyn-Willaims-Ruling.pdf": {
-   "last_checked": "2026-12-10T03:58:59+00:00",
+   "last_checked": "2026-12-11T00:28:35+00:00",
    "versions": [
     {
      "asset": "2026-12-10_8af10936ce_In-the-Matter-of-an-Application-by-Joseph-Rolle-for-Constitutional-Relief-Justice-Franklyn-Willaims-Ruling.pdf",
@@ -13958,7 +13970,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/08/In-the-matter-of-an-Application-by-Price-Albert-Symonette-Jr.-for-Judicial-Review-Justice-Franklyn-Williams-Ruling.pdf": {
-   "last_checked": "2026-12-10T03:48:20+00:00",
+   "last_checked": "2026-12-11T00:18:03+00:00",
    "versions": [
     {
      "asset": "2026-12-10_e057b94fc2_In-the-matter-of-an-Application-by-Price-Albert-Symonette-Jr.-for-Judicial-Review-Justice-Franklyn-Williams-Ruling.pdf",
@@ -13970,7 +13982,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/08/JUDGMENT-Edith-Albury-v-Colina-Insurance-Limited.pdf": {
-   "last_checked": "2026-12-10T03:46:55+00:00",
+   "last_checked": "2026-12-11T00:16:28+00:00",
    "versions": [
     {
      "asset": "2026-12-10_8cc4cffcc2_JUDGMENT-Edith-Albury-v-Colina-Insurance-Limited.pdf",
@@ -13982,7 +13994,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/08/JUDGMENT-The-Estate-of-Kensell-Burrows.pdf": {
-   "last_checked": "2026-12-10T03:47:10+00:00",
+   "last_checked": "2026-12-11T00:16:51+00:00",
    "versions": [
     {
      "asset": "2026-12-10_e665df901f_JUDGMENT-The-Estate-of-Kensell-Burrows.pdf",
@@ -13994,7 +14006,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/08/Jermaine-Williams-v-The-Attorney-General-of-the-Commonwealth-of-the-Bahamas-et-al-2025.cle_.gen_.00745-ruling-13-August-2026-by-Farquharson-J.pdf": {
-   "last_checked": "2026-12-10T03:47:39+00:00",
+   "last_checked": "2026-12-11T00:16:58+00:00",
    "versions": [
     {
      "asset": "2026-12-10_53e470d6e9_Jermaine-Williams-v-The-Attorney-General-of-the-Commonwealth-of-the-Bahamas-et-al-2025.cle_.gen_.00745-ruling-13-August-",
@@ -14006,7 +14018,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/08/Julian-Shaquille-Gibson-et-al-v-Pablo-Conde-Jr.-et-al-Injunction-Ruling-7-August-2026.pdf": {
-   "last_checked": "2026-12-10T03:48:28+00:00",
+   "last_checked": "2026-12-11T00:18:30+00:00",
    "versions": [
     {
      "asset": "2026-12-10_5404e79512_Julian-Shaquille-Gibson-et-al-v-Pablo-Conde-Jr.-et-al-Injunction-Ruling-7-August-2026.pdf",
@@ -14018,7 +14030,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/08/Lightbourne-v-Lightbourne-et-al_08062026094154.pdf": {
-   "last_checked": "2026-12-10T03:51:45+00:00",
+   "last_checked": "2026-12-11T00:21:41+00:00",
    "versions": [
     {
      "asset": "2026-12-10_80f2f83992_Lightbourne-v-Lightbourne-et-al_08062026094154.pdf",
@@ -14030,7 +14042,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/08/R.-v.-Bjorn-Ferguson-Application-for-Stay-Ruling.pdf": {
-   "last_checked": "2026-12-10T03:49:45+00:00",
+   "last_checked": "2026-12-11T00:20:22+00:00",
    "versions": [
     {
      "asset": "2026-12-10_60215b308f_R.-v.-Bjorn-Ferguson-Application-for-Stay-Ruling.pdf",
@@ -14042,7 +14054,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/08/RBC-V-CARLA-NEELEY.pdf": {
-   "last_checked": "2026-12-10T03:51:12+00:00",
+   "last_checked": "2026-12-11T00:21:13+00:00",
    "versions": [
     {
      "asset": "2026-12-10_a374e9716c_RBC-V-CARLA-NEELEY.pdf",
@@ -14054,7 +14066,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/08/RULING-L-v-L-2025FAMDIV332.pdf": {
-   "last_checked": "2026-12-10T03:44:57+00:00",
+   "last_checked": "2026-12-11T00:14:32+00:00",
    "versions": [
     {
      "asset": "2026-12-10_6361419bc5_RULING-L-v-L-2025FAMDIV332.pdf",
@@ -14066,7 +14078,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/08/RULING-McClean-v-Hudson.pdf": {
-   "last_checked": "2026-12-10T03:45:48+00:00",
+   "last_checked": "2026-12-11T00:15:09+00:00",
    "versions": [
     {
      "asset": "2026-12-10_a8ab39d5fa_RULING-McClean-v-Hudson.pdf",
@@ -14078,7 +14090,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/08/Ruling-Arnold-Cooper-Brandon-Dean-v-CSP-Roberto-Goodman-et-al-1.3-2-1.pdf": {
-   "last_checked": "2026-12-10T03:45:17+00:00",
+   "last_checked": "2026-12-11T00:14:49+00:00",
    "versions": [
     {
      "asset": "2026-12-10_18866176f1_Ruling-Arnold-Cooper-Brandon-Dean-v-CSP-Roberto-Goodman-et-al-1.3-2-1.pdf",
@@ -14090,7 +14102,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/08/Ruling-CM-v-CM-31.07.2026.pdf": {
-   "last_checked": "2026-12-10T03:51:41+00:00",
+   "last_checked": "2026-12-11T00:21:38+00:00",
    "versions": [
     {
      "asset": "2026-12-10_7aed63dd3f_Ruling-CM-v-CM-31.07.2026.pdf",
@@ -14102,7 +14114,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/08/Ruling-Dames-v-Hansen.pdf": {
-   "last_checked": "2026-12-10T03:45:13+00:00",
+   "last_checked": "2026-12-11T00:14:47+00:00",
    "versions": [
     {
      "asset": "2026-12-10_228e0ccd5c_Ruling-Dames-v-Hansen.pdf",
@@ -14114,7 +14126,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/08/Ruling-In-the-matter-of-an-Application-for-Leave-to-Apply-for-Judicial-Review.pdf": {
-   "last_checked": "2026-12-10T03:51:36+00:00",
+   "last_checked": "2026-12-11T00:21:16+00:00",
    "versions": [
     {
      "asset": "2026-12-10_785f31f7c2_Ruling-In-the-matter-of-an-Application-for-Leave-to-Apply-for-Judicial-Review.pdf",
@@ -14126,7 +14138,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/08/Ruling-Re-FDC-a-minor-31.7.2026.pdf": {
-   "last_checked": "2026-12-10T03:50:55+00:00",
+   "last_checked": "2026-12-11T00:21:08+00:00",
    "versions": [
     {
      "asset": "2026-12-10_c192ce084e_Ruling-Re-FDC-a-minor-31.7.2026.pdf",
@@ -14138,7 +14150,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/08/Ruling-for-Upload-2026CLEGEN00293-Yvonne-Sands-vs-Clarence-Ferguson-et-al.pdf": {
-   "last_checked": "2026-12-10T03:52:21+00:00",
+   "last_checked": "2026-12-11T00:22:35+00:00",
    "versions": [
     {
      "asset": "2026-12-10_7df97c012e_Ruling-for-Upload-2026CLEGEN00293-Yvonne-Sands-vs-Clarence-Ferguson-et-al.pdf",
@@ -14150,7 +14162,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/08/Ruling-for-Upload-2026CLEGEN00423-Jaccion-Russell-v-Bradley-Ezra-Russell.pdf": {
-   "last_checked": "2026-12-10T03:52:33+00:00",
+   "last_checked": "2026-12-11T00:22:58+00:00",
    "versions": [
     {
      "asset": "2026-12-10_d18ca98c53_Ruling-for-Upload-2026CLEGEN00423-Jaccion-Russell-v-Bradley-Ezra-Russell.pdf",
@@ -14162,7 +14174,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/08/Williams-v-Dpp_08192026094400.pdf": {
-   "last_checked": "2026-12-10T03:48:00+00:00",
+   "last_checked": "2026-12-11T00:17:46+00:00",
    "versions": [
     {
      "asset": "2026-12-10_ea9b9390a1_Williams-v-Dpp_08192026094400.pdf",
@@ -14174,7 +14186,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/09/2021.CLE_.GEN_.01050-Fitzroy-Edwards-The-Hon-Frederick-Mitchell-M.P-Stephen-Laroda.pdf": {
-   "last_checked": "2026-12-10T03:41:05+00:00",
+   "last_checked": "2026-12-11T00:11:31+00:00",
    "versions": [
     {
      "asset": "2026-12-10_eb16916a9d_2021.CLE_.GEN_.01050-Fitzroy-Edwards-The-Hon-Frederick-Mitchell-M.P-Stephen-Laroda.pdf",
@@ -14186,7 +14198,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/09/2025-PUB-jrv-00020-Sampson-Cay-Ruling-September-3-2026.pdf": {
-   "last_checked": "2026-12-10T03:43:43+00:00",
+   "last_checked": "2026-12-11T00:13:41+00:00",
    "versions": [
     {
      "asset": "2026-12-10_90d61d2bb7_2025-PUB-jrv-00020-Sampson-Cay-Ruling-September-3-2026.pdf",
@@ -14198,7 +14210,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/09/2025.APP_.MAG_.00027-Keira-Coleby-vs-Darrion-Brown-Yvonne-Brown.pdf": {
-   "last_checked": "2026-12-10T03:47:50+00:00",
+   "last_checked": "2026-12-11T00:17:01+00:00",
    "versions": [
     {
      "asset": "2026-12-10_000dbafc07_2025.APP_.MAG_.00027-Keira-Coleby-vs-Darrion-Brown-Yvonne-Brown.pdf",
@@ -14210,7 +14222,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/09/2025.PUB_.jrv_.00020-The-King-v-ex-parte-Sampson-Cay-Ruling-23-September-2026.pdf": {
-   "last_checked": "2026-12-10T03:38:36+00:00",
+   "last_checked": "2026-12-11T00:09:05+00:00",
    "versions": [
     {
      "asset": "2026-12-10_a80752b4cf_2025.PUB_.jrv_.00020-The-King-v-ex-parte-Sampson-Cay-Ruling-23-September-2026.pdf",
@@ -14222,7 +14234,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/09/2025PUBjrv00020-The-King-V-The-Rt.-Hon.-Philip-Edward-Davis-et-al.-Ex-Parte-Sampson-Cay-Retreat-Limited-10th-September-2026.pdf": {
-   "last_checked": "2026-12-10T03:42:36+00:00",
+   "last_checked": "2026-12-11T00:12:14+00:00",
    "versions": [
     {
      "asset": "2026-12-10_bda68cbd18_2025PUBjrv00020-The-King-V-The-Rt.-Hon.-Philip-Edward-Davis-et-al.-Ex-Parte-Sampson-Cay-Retreat-Limited-10th-September-2",
@@ -14234,7 +14246,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/09/65.-RULING-JEB-v.NEB-signed-2026-09-04-12.48.07-PM.pdf": {
-   "last_checked": "2026-12-10T03:43:31+00:00",
+   "last_checked": "2026-12-11T00:13:16+00:00",
    "versions": [
     {
      "asset": "2026-12-10_8ff46c5e70_65.-RULING-JEB-v.NEB-signed-2026-09-04-12.48.07-PM.pdf",
@@ -14246,7 +14258,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/09/Antonio-Glinto-Bail-Decision-FINAL-.pdf": {
-   "last_checked": "2026-12-10T03:57:59+00:00",
+   "last_checked": "2026-12-11T00:28:12+00:00",
    "versions": [
     {
      "asset": "2026-12-10_d264d7e7b6_Antonio-Glinto-Bail-Decision-FINAL-.pdf",
@@ -14258,7 +14270,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/09/Colyn-Hollingsworth-v-The-Bahamas-Telecommunications-Company-Limited-18-September-2026.pdf": {
-   "last_checked": "2026-12-10T03:39:26+00:00",
+   "last_checked": "2026-12-11T00:10:22+00:00",
    "versions": [
     {
      "asset": "2026-12-10_307ac660e6_Colyn-Hollingsworth-v-The-Bahamas-Telecommunications-Company-Limited-18-September-2026.pdf",
@@ -14270,7 +14282,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/09/Decision-Hanna-v-COP-17.09.2026.pdf": {
-   "last_checked": "2026-12-10T03:40:06+00:00",
+   "last_checked": "2026-12-11T00:10:39+00:00",
    "versions": [
     {
      "asset": "2026-12-10_664ebab3b6_Decision-Hanna-v-COP-17.09.2026.pdf",
@@ -14282,7 +14294,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/09/Final-Ruling-Power-Windsun-Limited-vs-Warren-Aranha-et-al-2023CLEGEN00862.pdf": {
-   "last_checked": "2026-12-10T03:43:58+00:00",
+   "last_checked": "2026-12-11T00:13:58+00:00",
    "versions": [
     {
      "asset": "2026-12-10_ad226fa112_Final-Ruling-Power-Windsun-Limited-vs-Warren-Aranha-et-al-2023CLEGEN00862.pdf",
@@ -14306,7 +14318,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/09/ISSUE-Darryl-Elmer-Bartlett-v-BCAA-AND-AG-1.pdf": {
-   "last_checked": "2026-12-10T03:44:29+00:00",
+   "last_checked": "2026-12-11T00:14:07+00:00",
    "versions": [
     {
      "asset": "2026-12-10_9b8bc7b155_ISSUE-Darryl-Elmer-Bartlett-v-BCAA-AND-AG-1.pdf",
@@ -14318,7 +14330,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/09/ISSUE-Rechiel-Smith-v-Percival-Walden-et-al-RE-INTERLOCUTORY-APPLICATIONS.pdf": {
-   "last_checked": "2026-12-10T03:47:56+00:00",
+   "last_checked": "2026-12-11T00:17:23+00:00",
    "versions": [
     {
      "asset": "2026-12-10_c0dd04811c_ISSUE-Rechiel-Smith-v-Percival-Walden-et-al-RE-INTERLOCUTORY-APPLICATIONS.pdf",
@@ -14330,7 +14342,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/09/ISSUE-Ruling-Terri-Bellot-v-Italia-Davis-and-ACEA-1.pdf": {
-   "last_checked": "2026-12-10T03:41:33+00:00",
+   "last_checked": "2026-12-11T00:11:38+00:00",
    "versions": [
     {
      "asset": "2026-12-10_2b8f45c9b2_ISSUE-Ruling-Terri-Bellot-v-Italia-Davis-and-ACEA-1.pdf",
@@ -14342,7 +14354,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/09/Irina-Valdykina-v-Deltec-Bank-Trust-Limited-9-September-2026.pdf": {
-   "last_checked": "2026-12-10T03:43:22+00:00",
+   "last_checked": "2026-12-11T00:12:58+00:00",
    "versions": [
     {
      "asset": "2026-12-10_2438fecbf9_Irina-Valdykina-v-Deltec-Bank-Trust-Limited-9-September-2026.pdf",
@@ -14354,7 +14366,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/09/JUDGMENT-ON-COSTS-Gabriele-Volpi-v-Delanson-Services-Ltd-et-al.pdf": {
-   "last_checked": "2026-12-10T03:41:52+00:00",
+   "last_checked": "2026-12-11T00:12:04+00:00",
    "versions": [
     {
      "asset": "2026-12-10_683913d968_JUDGMENT-ON-COSTS-Gabriele-Volpi-v-Delanson-Services-Ltd-et-al.pdf",
@@ -14366,7 +14378,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/09/JUDGMENT-Timica-Burrows-v-National-Sports-Authority-et-al.pdf": {
-   "last_checked": "2026-12-10T03:41:29+00:00",
+   "last_checked": "2026-12-11T00:11:35+00:00",
    "versions": [
     {
      "asset": "2026-12-10_b764503b4b_JUDGMENT-Timica-Burrows-v-National-Sports-Authority-et-al.pdf",
@@ -14378,7 +14390,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/09/Jonathan-Davis-Bail-Decision.pdf": {
-   "last_checked": "2026-12-10T03:37:50+00:00",
+   "last_checked": "2026-12-11T00:08:11+00:00",
    "versions": [
     {
      "asset": "2026-12-10_e8718f3459_Jonathan-Davis-Bail-Decision.pdf",
@@ -14390,7 +14402,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/09/Judgment-GB-Dev-v-Port-Lucaya-17.09.2026.pdf": {
-   "last_checked": "2026-12-10T03:39:42+00:00",
+   "last_checked": "2026-12-11T00:10:24+00:00",
    "versions": [
     {
      "asset": "2026-12-10_20b1f5ba9a_Judgment-GB-Dev-v-Port-Lucaya-17.09.2026.pdf",
@@ -14414,7 +14426,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/09/Mogul-Trading-Limited-v-Store-Away-Limited.pdf": {
-   "last_checked": "2026-12-10T03:43:26+00:00",
+   "last_checked": "2026-12-11T00:13:01+00:00",
    "versions": [
     {
      "asset": "2026-12-10_df22c57111_Mogul-Trading-Limited-v-Store-Away-Limited.pdf",
@@ -14426,7 +14438,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/09/Ruling-Ambrose-Nixon-v-Harvey-Nixon-et-al-11-September-2026.pdf": {
-   "last_checked": "2026-12-10T03:42:32+00:00",
+   "last_checked": "2026-12-11T00:12:11+00:00",
    "versions": [
     {
      "asset": "2026-12-10_42483eb3cb_Ruling-Ambrose-Nixon-v-Harvey-Nixon-et-al-11-September-2026.pdf",
@@ -14438,7 +14450,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/09/Ruling-Bahamas-Nurses-Union-vs-Muriel-Lightbourn.pdf": {
-   "last_checked": "2026-12-10T03:36:42+00:00",
+   "last_checked": "2026-12-11T00:07:17+00:00",
    "versions": [
     {
      "asset": "2026-12-10_a7fc5c4ac9_Ruling-Bahamas-Nurses-Union-vs-Muriel-Lightbourn.pdf",
@@ -14450,7 +14462,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/09/Ruling-DPP-v-Bevans-Application-.pdf": {
-   "last_checked": "2026-12-10T03:53:17+00:00",
+   "last_checked": "2026-12-11T00:23:18+00:00",
    "versions": [
     {
      "asset": "2026-12-10_b67ca5a3c1_Ruling-DPP-v-Bevans-Application-.pdf",
@@ -14462,7 +14474,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/09/SCANNED-RULING-HOSNELL-SAMUEL-LINCOLN-MCKENZIE-ET-AL-2023PUBCON011.pdf": {
-   "last_checked": "2026-12-10T03:43:54+00:00",
+   "last_checked": "2026-12-11T00:13:44+00:00",
    "versions": [
     {
      "asset": "2026-12-10_9fe5b30123_SCANNED-RULING-HOSNELL-SAMUEL-LINCOLN-MCKENZIE-ET-AL-2023PUBCON011.pdf",
@@ -14498,7 +14510,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/09/Terino-Fisher-Bail-Decision.pdf": {
-   "last_checked": "2026-12-10T04:05:25+00:00",
+   "last_checked": "2026-12-11T00:37:18+00:00",
    "versions": [
     {
      "asset": "2026-12-10_aac73b3320_Terino-Fisher-Bail-Decision.pdf",
@@ -14510,7 +14522,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/09/Thorne-Clarke-v-Attorney-General-and-Commissioner-of-Police-2018-CLE-gen-615-Judgment-on-Assessment-of-Damages.pdf": {
-   "last_checked": "2026-12-10T03:39:06+00:00",
+   "last_checked": "2026-12-11T00:09:54+00:00",
    "versions": [
     {
      "asset": "2026-12-10_c6cdb85afc_Thorne-Clarke-v-Attorney-General-and-Commissioner-of-Police-2018-CLE-gen-615-Judgment-on-Assessment-of-Damages.pdf",
@@ -14522,7 +14534,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/09/Trevor-Russell-v-RBPF-final-ruling.pdf": {
-   "last_checked": "2026-12-10T03:43:38+00:00",
+   "last_checked": "2026-12-11T00:13:18+00:00",
    "versions": [
     {
      "asset": "2026-12-10_9b0baf074e_Trevor-Russell-v-RBPF-final-ruling.pdf",
@@ -14534,7 +14546,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/09/Written-Reasons-for-Judgment-Smed-v-Allen-et-al-22-September-2026.pdf": {
-   "last_checked": "2026-12-10T03:39:02+00:00",
+   "last_checked": "2026-12-11T00:09:31+00:00",
    "versions": [
     {
      "asset": "2026-12-10_43cf5e5e1d_Written-Reasons-for-Judgment-Smed-v-Allen-et-al-22-September-2026.pdf",
@@ -14546,7 +14558,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/10/2020.CLE_.GEN_.01025-Ashley-Reid-v.-West-Bay-Management.pdf": {
-   "last_checked": "2026-12-10T03:35:11+00:00",
+   "last_checked": "2026-12-11T00:05:28+00:00",
    "versions": [
     {
      "asset": "2026-12-10_5dbeeb0a57_2020.CLE_.GEN_.01025-Ashley-Reid-v.-West-Bay-Management.pdf",
@@ -14558,7 +14570,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/10/2022-CLE-gen-01152-Arthur-Lightbourne-v-Abaco-Outboard-Engines-Ruling-15-October-2026.pdf": {
-   "last_checked": "2026-12-10T03:34:13+00:00",
+   "last_checked": "2026-12-11T00:04:19+00:00",
    "versions": [
     {
      "asset": "2026-12-10_0a636c3c8a_2022-CLE-gen-01152-Arthur-Lightbourne-v-Abaco-Outboard-Engines-Ruling-15-October-2026.pdf",
@@ -14570,7 +14582,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/10/66.-RULING-Ijeoma-v.-Rolle-signed-2026-10-07-11.49.10-AM.pdf": {
-   "last_checked": "2026-12-10T03:35:22+00:00",
+   "last_checked": "2026-12-11T00:05:48+00:00",
    "versions": [
     {
      "asset": "2026-12-10_ba5cda74b9_66.-RULING-Ijeoma-v.-Rolle-signed-2026-10-07-11.49.10-AM.pdf",
@@ -14582,7 +14594,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/10/68.-RULING-W.B.-v-N.B.pdf": {
-   "last_checked": "2026-12-10T03:33:30+00:00",
+   "last_checked": "2026-12-11T00:03:59+00:00",
    "versions": [
     {
      "asset": "2026-12-10_9aa38590fc_68.-RULING-W.B.-v-N.B.pdf",
@@ -14606,7 +14618,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/10/BAIL-KNOWLES-LIGHTFOOT-1-2.pdf": {
-   "last_checked": "2026-12-10T03:50:51+00:00",
+   "last_checked": "2026-12-11T00:20:45+00:00",
    "versions": [
     {
      "asset": "2026-12-10_af6d3775b7_BAIL-KNOWLES-LIGHTFOOT-1-2.pdf",
@@ -14618,7 +14630,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/10/BAIL-STEVE-DEROSIER-.pdf": {
-   "last_checked": "2026-12-10T03:33:07+00:00",
+   "last_checked": "2026-12-11T00:03:56+00:00",
    "versions": [
     {
      "asset": "2026-12-10_a20ec917b1_BAIL-STEVE-DEROSIER-.pdf",
@@ -14630,7 +14642,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/10/Bardon-Major-bail-decision-3.pdf": {
-   "last_checked": "2026-12-10T03:59:03+00:00",
+   "last_checked": "2026-12-11T00:28:57+00:00",
    "versions": [
     {
      "asset": "2026-12-10_279cc3946d_Bardon-Major-bail-decision-3.pdf",
@@ -14642,7 +14654,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/10/CHARLES-SEALY-III-Decision.pdf": {
-   "last_checked": "2026-12-10T03:34:47+00:00",
+   "last_checked": "2026-12-11T00:05:04+00:00",
    "versions": [
     {
      "asset": "2026-12-10_934123478c_CHARLES-SEALY-III-Decision.pdf",
@@ -14654,7 +14666,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/10/Decision-Poitier-v-COP.pdf": {
-   "last_checked": "2026-12-10T03:41:48+00:00",
+   "last_checked": "2026-12-11T00:11:41+00:00",
    "versions": [
     {
      "asset": "2026-12-10_d7208e34f2_Decision-Poitier-v-COP.pdf",
@@ -14666,7 +14678,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/10/Decision-Wallace-v-COP-30.09.2026.pdf": {
-   "last_checked": "2026-12-10T03:36:46+00:00",
+   "last_checked": "2026-12-11T00:07:20+00:00",
    "versions": [
     {
      "asset": "2026-12-10_7d36b980dc_Decision-Wallace-v-COP-30.09.2026.pdf",
@@ -14678,7 +14690,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/10/Delay-Decision-Terry-Sweeting-v-DPP.pdf": {
-   "last_checked": "2026-12-10T03:38:21+00:00",
+   "last_checked": "2026-12-11T00:08:50+00:00",
    "versions": [
     {
      "asset": "2026-12-10_448020229c_Delay-Decision-Terry-Sweeting-v-DPP.pdf",
@@ -14690,7 +14702,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/10/Doobensky-Antoine-v-DPP.pdf": {
-   "last_checked": "2026-12-10T03:35:18+00:00",
+   "last_checked": "2026-12-11T00:05:45+00:00",
    "versions": [
     {
      "asset": "2026-12-10_85f01a9af4_Doobensky-Antoine-v-DPP.pdf",
@@ -14702,7 +14714,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/10/Dorothea-Collie-Helen-Saunders-Lombard-odier-and-CIE.pdf": {
-   "last_checked": "2026-12-10T03:37:03+00:00",
+   "last_checked": "2026-12-11T00:07:45+00:00",
    "versions": [
     {
      "asset": "2026-12-10_102f45fd76_Dorothea-Collie-Helen-Saunders-Lombard-odier-and-CIE.pdf",
@@ -14714,7 +14726,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/10/Eric-Bendickson-et-al-v-Susan-Gaddis-et-al.pdf": {
-   "last_checked": "2026-12-10T03:31:56+00:00",
+   "last_checked": "2026-12-11T00:02:48+00:00",
    "versions": [
     {
      "asset": "2026-12-10_94d4cd73ba_Eric-Bendickson-et-al-v-Susan-Gaddis-et-al.pdf",
@@ -14726,7 +14738,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/10/Hamby-Ltd.-v-Hermitage-Estates-Ltd.-et-al.pdf": {
-   "last_checked": "2026-12-10T03:36:29+00:00",
+   "last_checked": "2026-12-11T00:06:51+00:00",
    "versions": [
     {
      "asset": "2026-12-10_2af4250c91_Hamby-Ltd.-v-Hermitage-Estates-Ltd.-et-al.pdf",
@@ -14738,7 +14750,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/10/ISSUE-RULING-Junkanoo-Estates-Ltd.-et-al-v-UBS-Re-strike-out-Applications-on-behalf-of-5th-and-6th-Defendant.pdf": {
-   "last_checked": "2026-12-10T03:33:58+00:00",
+   "last_checked": "2026-12-11T00:04:16+00:00",
    "versions": [
     {
      "asset": "2026-12-10_b1fbeceb09_ISSUE-RULING-Junkanoo-Estates-Ltd.-et-al-v-UBS-Re-strike-out-Applications-on-behalf-of-5th-and-6th-Defendant.pdf",
@@ -14750,7 +14762,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/10/ISSUE-Ruling-re-Applications-for-Reconsideration-and-for-leave-to-appeal-Junkanoo-Estates-v-UBS-October-16-2026.pdf": {
-   "last_checked": "2026-12-10T03:33:54+00:00",
+   "last_checked": "2026-12-11T00:04:02+00:00",
    "versions": [
     {
      "asset": "2026-12-10_e122ed42df_ISSUE-Ruling-re-Applications-for-Reconsideration-and-for-leave-to-appeal-Junkanoo-Estates-v-UBS-October-16-2026.pdf",
@@ -14762,7 +14774,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/10/JAVON-FORBES.pdf": {
-   "last_checked": "2026-12-10T03:36:25+00:00",
+   "last_checked": "2026-12-11T00:06:28+00:00",
    "versions": [
     {
      "asset": "2026-12-10_5e22099900_JAVON-FORBES.pdf",
@@ -14786,7 +14798,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/10/Javalo-Brice-sentencing.pdf": {
-   "last_checked": "2026-12-10T03:50:35+00:00",
+   "last_checked": "2026-12-11T00:20:31+00:00",
    "versions": [
     {
      "asset": "2026-12-10_5cf6eca937_Javalo-Brice-sentencing.pdf",
@@ -14798,7 +14810,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/10/Jonathan-Pratt-v-Sun-Oil-Ruling.pdf": {
-   "last_checked": "2026-12-10T03:32:20+00:00",
+   "last_checked": "2026-12-11T00:03:10+00:00",
    "versions": [
     {
      "asset": "2026-12-10_e6861b0069_Jonathan-Pratt-v-Sun-Oil-Ruling.pdf",
@@ -14822,7 +14834,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/10/Judgment-In-the-matter-of-Victor-Knowles-2026-10-22-01.37.32-PM.pdf": {
-   "last_checked": "2026-12-10T03:58:23+00:00",
+   "last_checked": "2026-12-11T00:28:16+00:00",
    "versions": [
     {
      "asset": "2026-12-10_4bd3714490_Judgment-In-the-matter-of-Victor-Knowles-2026-10-22-01.37.32-PM.pdf",
@@ -14834,7 +14846,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/10/Judgment-JLS-v-SSS-2026-10-22-01.34.41-PM.pdf": {
-   "last_checked": "2026-12-10T04:04:55+00:00",
+   "last_checked": "2026-12-11T00:35:30+00:00",
    "versions": [
     {
      "asset": "2026-12-10_8795989ab3_Judgment-JLS-v-SSS-2026-10-22-01.34.41-PM.pdf",
@@ -14846,7 +14858,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/10/Judgment-Wilson-v-Butler-2026-10-22-01.40.19-PM.pdf": {
-   "last_checked": "2026-12-10T03:37:54+00:00",
+   "last_checked": "2026-12-11T00:08:26+00:00",
    "versions": [
     {
      "asset": "2026-12-10_29f5ecce21_Judgment-Wilson-v-Butler-2026-10-22-01.40.19-PM.pdf",
@@ -14882,7 +14894,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/10/RULING-Mary-Carolyn-Papai-New-Providence-Community-Church-v.-Ronald-Harcourt-Knowles-et.-al.pdf": {
-   "last_checked": "2026-12-10T03:32:44+00:00",
+   "last_checked": "2026-12-11T00:03:33+00:00",
    "versions": [
     {
      "asset": "2026-12-10_fd5c62d943_RULING-Mary-Carolyn-Papai-New-Providence-Community-Church-v.-Ronald-Harcourt-Knowles-et.-al.pdf",
@@ -14894,7 +14906,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/10/RULING-NMN-v.-MSCN-signed-2026-10-13-02.04.18-PM.pdf": {
-   "last_checked": "2026-12-10T03:36:02+00:00",
+   "last_checked": "2026-12-11T00:06:06+00:00",
    "versions": [
     {
      "asset": "2026-12-10_f7d0b91d80_RULING-NMN-v.-MSCN-signed-2026-10-13-02.04.18-PM.pdf",
@@ -14906,7 +14918,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/10/Ruling-Antonio-Albury-vs-Scotiabank-Bah.-Ltd.pdf": {
-   "last_checked": "2026-12-10T03:31:49+00:00",
+   "last_checked": "2026-12-11T00:02:31+00:00",
    "versions": [
     {
      "asset": "2026-12-10_2eb6949907_Ruling-Antonio-Albury-vs-Scotiabank-Bah.-Ltd.pdf",
@@ -14918,7 +14930,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/10/Ruling-Gaitor-v-Taylor.pdf": {
-   "last_checked": "2026-12-10T03:34:43+00:00",
+   "last_checked": "2026-12-11T00:04:41+00:00",
    "versions": [
     {
      "asset": "2026-12-10_46e4b0c992_Ruling-Gaitor-v-Taylor.pdf",
@@ -14930,7 +14942,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/10/Ruling-IVRC-v-LRA-22.10.2026.pdf": {
-   "last_checked": "2026-12-10T03:31:53+00:00",
+   "last_checked": "2026-12-11T00:02:34+00:00",
    "versions": [
     {
      "asset": "2026-12-10_35b1f587f4_Ruling-IVRC-v-LRA-22.10.2026.pdf",
@@ -14942,7 +14954,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/10/Ruling-Stubbs-Stubbs-v-Rolle.pdf": {
-   "last_checked": "2026-12-10T03:40:50+00:00",
+   "last_checked": "2026-12-11T00:11:09+00:00",
    "versions": [
     {
      "asset": "2026-12-10_bfd734cc95_Ruling-Stubbs-Stubbs-v-Rolle.pdf",
@@ -14954,7 +14966,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/10/SW-v-OW-Judgment-01.10.2026.pdf": {
-   "last_checked": "2026-12-10T03:36:33+00:00",
+   "last_checked": "2026-12-11T00:07:13+00:00",
    "versions": [
     {
      "asset": "2026-12-10_ff3e544d55_SW-v-OW-Judgment-01.10.2026.pdf",
@@ -14966,7 +14978,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/10/Shakeem-Munroe-v-AG-and-DPP-Sept2026-Final-1-1.pdf": {
-   "last_checked": "2026-12-10T03:35:14+00:00",
+   "last_checked": "2026-12-11T00:05:31+00:00",
    "versions": [
     {
      "asset": "2026-12-10_82395e5dba_Shakeem-Munroe-v-AG-and-DPP-Sept2026-Final-1-1.pdf",
@@ -14978,7 +14990,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/10/West-End-Resort-Limited-v-Island-Ventures-Resort-and-Club-Limited-Judgment-on-Admissions-Ruling.pdf": {
-   "last_checked": "2026-12-10T03:31:25+00:00",
+   "last_checked": "2026-12-11T00:02:28+00:00",
    "versions": [
     {
      "asset": "2026-12-10_ccf7a30166_West-End-Resort-Limited-v-Island-Ventures-Resort-and-Club-Limited-Judgment-on-Admissions-Ruling.pdf",
@@ -14990,7 +15002,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/11/2024CLEGEN00858-April-Ann-Hubal-et-al-v-Delaporte-Point-Limited-_-Ruling-LF-November-25-2026.pdf": {
-   "last_checked": "2026-12-10T03:27:11+00:00",
+   "last_checked": "2026-12-10T23:57:53+00:00",
    "versions": [
     {
      "asset": "2026-12-10_4e4d055f61_2024CLEGEN00858-April-Ann-Hubal-et-al-v-Delaporte-Point-Limited-_-Ruling-LF-November-25-2026.pdf",
@@ -15002,7 +15014,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/11/2026.pub_.jrv_.00014-Acting-Senior-Magistrate-Aniska-Isaacs-v-Judicial-and-Legal-Services-et-al-29-October-2026.pdf": {
-   "last_checked": "2026-12-10T03:31:02+00:00",
+   "last_checked": "2026-12-11T00:02:05+00:00",
    "versions": [
     {
      "asset": "2026-12-10_e390c06e1e_2026.pub_.jrv_.00014-Acting-Senior-Magistrate-Aniska-Isaacs-v-Judicial-and-Legal-Services-et-al-29-October-2026.pdf",
@@ -15014,7 +15026,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/11/Carlington-Bowleg-Interim-Decision-Anonymity-Act-.pdf": {
-   "last_checked": "2026-12-10T03:29:36+00:00",
+   "last_checked": "2026-12-11T00:00:28+00:00",
    "versions": [
     {
      "asset": "2026-12-10_2ae51fc2e6_Carlington-Bowleg-Interim-Decision-Anonymity-Act-.pdf",
@@ -15026,7 +15038,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/11/ISSUE-Prince-v-NPL-re-Application-for-Interim-Injunction-1.pdf": {
-   "last_checked": "2026-12-10T03:29:57+00:00",
+   "last_checked": "2026-12-11T00:01:04+00:00",
    "versions": [
     {
      "asset": "2026-12-10_a28d499379_ISSUE-Prince-v-NPL-re-Application-for-Interim-Injunction-1.pdf",
@@ -15038,7 +15050,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/11/JERMAINE-LAING-SENTENCING-.pdf": {
-   "last_checked": "2026-12-10T03:35:37+00:00",
+   "last_checked": "2026-12-11T00:05:51+00:00",
    "versions": [
     {
      "asset": "2026-12-10_29f3e981f5_JERMAINE-LAING-SENTENCING-.pdf",
@@ -15050,7 +15062,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/11/Judgment-Mirlene-Corvil-v-The-Hon.-Brent-Symonette-et-al-27-Nov-2026-1.pdf": {
-   "last_checked": "2026-12-10T03:26:30+00:00",
+   "last_checked": "2026-12-10T23:57:08+00:00",
    "versions": [
     {
      "asset": "2026-12-10_75c9c33e5a_Judgment-Mirlene-Corvil-v-The-Hon.-Brent-Symonette-et-al-27-Nov-2026-1.pdf",
@@ -15062,7 +15074,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/11/MLHG-v-SHG-Appeal-Ruling-Final-Version.pdf": {
-   "last_checked": "2026-12-10T03:26:50+00:00",
+   "last_checked": "2026-12-10T23:57:30+00:00",
    "versions": [
     {
      "asset": "2026-12-10_9b60ca3f8b_MLHG-v-SHG-Appeal-Ruling-Final-Version.pdf",
@@ -15074,7 +15086,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/11/Machino-McKenzie-Interim-Decision-Anonymity-Act-Final.pdf": {
-   "last_checked": "2026-12-10T03:28:09+00:00",
+   "last_checked": "2026-12-10T23:59:13+00:00",
    "versions": [
     {
      "asset": "2026-12-10_8caeda0a05_Machino-McKenzie-Interim-Decision-Anonymity-Act-Final.pdf",
@@ -15086,7 +15098,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/11/Mauricio-Webster-Interim-Decision-Anonymity-Act-Final.pdf": {
-   "last_checked": "2026-12-10T03:27:56+00:00",
+   "last_checked": "2026-12-10T23:58:55+00:00",
    "versions": [
     {
      "asset": "2026-12-10_6c277a57fc_Mauricio-Webster-Interim-Decision-Anonymity-Act-Final.pdf",
@@ -15098,7 +15110,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/11/RULING-CRIM.BAL_.00006.2018-DPP-VS-NEVILLE-KNOWLES.pdf": {
-   "last_checked": "2026-12-10T03:28:51+00:00",
+   "last_checked": "2026-12-10T23:59:45+00:00",
    "versions": [
     {
      "asset": "2026-12-10_db9039877e_RULING-CRIM.BAL_.00006.2018-DPP-VS-NEVILLE-KNOWLES.pdf",
@@ -15110,7 +15122,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/11/RULING-CRIM.BAL_.00287.2020-DPP-VS-LEANDER-BELL.pdf": {
-   "last_checked": "2026-12-10T03:28:35+00:00",
+   "last_checked": "2026-12-10T23:59:42+00:00",
    "versions": [
     {
      "asset": "2026-12-10_b8f9ab8e64_RULING-CRIM.BAL_.00287.2020-DPP-VS-LEANDER-BELL.pdf",
@@ -15122,7 +15134,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/11/RULING-S.V.R.-v.-S.L.R.pdf": {
-   "last_checked": "2026-12-10T03:30:08+00:00",
+   "last_checked": "2026-12-11T00:01:07+00:00",
    "versions": [
     {
      "asset": "2026-12-10_bb04e9e5ea_RULING-S.V.R.-v.-S.L.R.pdf",
@@ -15134,7 +15146,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/11/Ramon-Johnson-v-The-DPP-Admissibility-Application-Final.pdf": {
-   "last_checked": "2026-12-10T03:30:39+00:00",
+   "last_checked": "2026-12-11T00:01:43+00:00",
    "versions": [
     {
      "asset": "2026-12-10_1e0d9373ad_Ramon-Johnson-v-The-DPP-Admissibility-Application-Final.pdf",
@@ -15146,7 +15158,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/11/Ruling-Alextine-Daxon-Elwood-Higgins.pdf": {
-   "last_checked": "2026-12-10T03:26:13+00:00",
+   "last_checked": "2026-12-10T23:56:34+00:00",
    "versions": [
     {
      "asset": "2026-12-10_8f244aec27_Ruling-Alextine-Daxon-Elwood-Higgins.pdf",
@@ -15158,7 +15170,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/11/Ruling-CRIM.BAL_.00075.2023-DPP-VS-LARRY-ALBURY.pdf": {
-   "last_checked": "2026-12-10T03:28:55+00:00",
+   "last_checked": "2026-12-10T23:59:48+00:00",
    "versions": [
     {
      "asset": "2026-12-10_e0ad01f004_Ruling-CRIM.BAL_.00075.2023-DPP-VS-LARRY-ALBURY.pdf",
@@ -15170,7 +15182,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/11/Ruling-Deveaux-Isaacs-and-Duncombe-Knowles.pdf": {
-   "last_checked": "2026-12-10T03:27:18+00:00",
+   "last_checked": "2026-12-10T23:58:16+00:00",
    "versions": [
     {
      "asset": "2026-12-10_27b3ee5748_Ruling-Deveaux-Isaacs-and-Duncombe-Knowles.pdf",
@@ -15182,7 +15194,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/11/Ruling-K-v-K.pdf": {
-   "last_checked": "2026-12-10T03:27:35+00:00",
+   "last_checked": "2026-12-10T23:58:38+00:00",
    "versions": [
     {
      "asset": "2026-12-10_1c26f0b069_Ruling-K-v-K.pdf",
@@ -15194,7 +15206,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/11/Ruling-Save-Gillam-Bay-Collective-Ltd.pdf": {
-   "last_checked": "2026-12-10T03:28:25+00:00",
+   "last_checked": "2026-12-10T23:59:39+00:00",
    "versions": [
     {
      "asset": "2026-12-10_5b7972d0b9_Ruling-Save-Gillam-Bay-Collective-Ltd.pdf",
@@ -15206,7 +15218,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/11/Terry-Sears-v-The-DPP-Application-for-Further-Discovery-DFF-Final-2.pdf": {
-   "last_checked": "2026-12-10T03:30:16+00:00",
+   "last_checked": "2026-12-11T00:01:21+00:00",
    "versions": [
     {
      "asset": "2026-12-10_e2a026b029_Terry-Sears-v-The-DPP-Application-for-Further-Discovery-DFF-Final-2.pdf",
@@ -15218,7 +15230,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/11/Tynes-v-Johnson-Ruling-Final-Version.pdf": {
-   "last_checked": "2026-12-10T03:24:45+00:00",
+   "last_checked": "2026-12-10T23:56:03+00:00",
    "versions": [
     {
      "asset": "2026-12-10_75a913be50_Tynes-v-Johnson-Ruling-Final-Version.pdf",
@@ -15230,7 +15242,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/11/Xavier-Longley-Ruling-2026-11-16-06.29.06-PM.pdf": {
-   "last_checked": "2026-12-10T03:28:04+00:00",
+   "last_checked": "2026-12-10T23:58:59+00:00",
    "versions": [
     {
      "asset": "2026-12-10_07abe7a08f_Xavier-Longley-Ruling-2026-11-16-06.29.06-PM.pdf",
@@ -15242,7 +15254,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/12/Agbotui-COSTS-Final.pdf": {
-   "last_checked": "2026-12-10T03:24:15+00:00",
+   "last_checked": "2026-12-10T23:55:52+00:00",
    "versions": [
     {
      "asset": "2026-12-10_d9071060b8_Agbotui-COSTS-Final.pdf",
@@ -15254,7 +15266,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/12/Bail-Ruling-Adari-Wright.pdf": {
-   "last_checked": "2026-12-10T03:40:29+00:00",
+   "last_checked": "2026-12-11T00:10:41+00:00",
    "versions": [
     {
      "asset": "2026-12-10_d3ba3a5c26_Bail-Ruling-Adari-Wright.pdf",
@@ -15266,7 +15278,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/12/Bail-Ruling-Antonio-Glinton-us.pdf": {
-   "last_checked": "2026-12-10T03:27:51+00:00",
+   "last_checked": "2026-12-10T23:58:41+00:00",
    "versions": [
     {
      "asset": "2026-12-10_8c13cd2b97_Bail-Ruling-Antonio-Glinton-us.pdf",
@@ -15278,7 +15290,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/12/Bail-Ruling-Delano-Kelly-us.pdf": {
-   "last_checked": "2026-12-10T03:29:33+00:00",
+   "last_checked": "2026-12-11T00:00:25+00:00",
    "versions": [
     {
      "asset": "2026-12-10_7bf47ecd5d_Bail-Ruling-Delano-Kelly-us.pdf",
@@ -15290,7 +15302,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/12/Bail-Ruling-Delvon-Pinder-2.pdf": {
-   "last_checked": "2026-12-10T03:38:17+00:00",
+   "last_checked": "2026-12-11T00:08:48+00:00",
    "versions": [
     {
      "asset": "2026-12-10_3adc9ff9ba_Bail-Ruling-Delvon-Pinder-2.pdf",
@@ -15302,7 +15314,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/12/Bail-Ruling-Dondre-Ramsey.pdf": {
-   "last_checked": "2026-12-10T03:42:40+00:00",
+   "last_checked": "2026-12-11T00:12:37+00:00",
    "versions": [
     {
      "asset": "2026-12-10_5a59b01f31_Bail-Ruling-Dondre-Ramsey.pdf",
@@ -15314,7 +15326,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/12/Bail-Ruling-Jocelyn-Similien.pdf": {
-   "last_checked": "2026-12-10T03:42:07+00:00",
+   "last_checked": "2026-12-11T00:12:07+00:00",
    "versions": [
     {
      "asset": "2026-12-10_28e8223486_Bail-Ruling-Jocelyn-Similien.pdf",
@@ -15326,7 +15338,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/12/Bail-Ruling-Niquel-Archer-us.pdf": {
-   "last_checked": "2026-12-10T03:29:10+00:00",
+   "last_checked": "2026-12-11T00:00:02+00:00",
    "versions": [
     {
      "asset": "2026-12-10_bcc2bc31cf_Bail-Ruling-Niquel-Archer-us.pdf",
@@ -15338,7 +15350,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/12/Bail-Ruling-OSWALD-POITIER-JR.pdf": {
-   "last_checked": "2026-12-10T03:25:52+00:00",
+   "last_checked": "2026-12-10T23:56:11+00:00",
    "versions": [
     {
      "asset": "2026-12-10_514175a170_Bail-Ruling-OSWALD-POITIER-JR.pdf",
@@ -15350,7 +15362,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/12/Bethel-v-Gordon-Strike-Out-Ruling-2-December-2026.pdf": {
-   "last_checked": "2026-12-10T03:23:34+00:00",
+   "last_checked": "2026-12-10T23:55:08+00:00",
    "versions": [
     {
      "asset": "2026-12-10_84b59b9550_Bethel-v-Gordon-Strike-Out-Ruling-2-December-2026.pdf",
@@ -15386,7 +15398,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/12/Clarington-Bowleg-Interim-Decision-No-Case-Application-Final-30-Nov2026-1.pdf": {
-   "last_checked": "2026-12-10T03:25:47+00:00",
+   "last_checked": "2026-12-10T23:56:08+00:00",
    "versions": [
     {
      "asset": "2026-12-10_3620b34953_Clarington-Bowleg-Interim-Decision-No-Case-Application-Final-30-Nov2026-1.pdf",
@@ -15398,7 +15410,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/12/Cleare-v-BLR-et-al-Ruling-on-Appl-to-Set-Aside-Consent-Order.docx.pdf": {
-   "last_checked": "2026-12-10T03:23:06+00:00",
+   "last_checked": "2026-12-10T23:54:36+00:00",
    "versions": [
     {
      "asset": "2026-12-10_c7ed7ab9e8_Cleare-v-BLR-et-al-Ruling-on-Appl-to-Set-Aside-Consent-Order.docx.pdf",
@@ -15410,7 +15422,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/12/Dawson-Damer-Costs-Final.pdf": {
-   "last_checked": "2026-12-10T03:24:28+00:00",
+   "last_checked": "2026-12-10T23:55:57+00:00",
    "versions": [
     {
      "asset": "2026-12-10_9891adfefa_Dawson-Damer-Costs-Final.pdf",
@@ -15422,7 +15434,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/12/Enos-Miller-v-Jovaughn-Miller-Johnathan-Miller-et-al-Ruling-2.pdf": {
-   "last_checked": "2026-12-10T03:23:45+00:00",
+   "last_checked": "2026-12-10T23:55:31+00:00",
    "versions": [
     {
      "asset": "2026-12-10_18c85b73d1_Enos-Miller-v-Jovaughn-Miller-Johnathan-Miller-et-al-Ruling-2.pdf",
@@ -15434,7 +15446,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/12/George-Pinder-Final-1.pdf": {
-   "last_checked": "2026-12-10T03:23:29+00:00",
+   "last_checked": "2026-12-10T23:54:45+00:00",
    "versions": [
     {
      "asset": "2026-12-10_3d1f576df7_George-Pinder-Final-1.pdf",
@@ -15446,7 +15458,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/12/Hartlyn-Roberts-vs-Stephen-McKinney.pdf": {
-   "last_checked": "2026-12-10T03:28:19+00:00",
+   "last_checked": "2026-12-10T23:59:36+00:00",
    "versions": [
     {
      "asset": "2026-12-10_4db10a1387_Hartlyn-Roberts-vs-Stephen-McKinney.pdf",
@@ -15458,7 +15470,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/12/Judgment-TMJ-v-AFJ-2026-12-09-01.04.03-PM.pdf": {
-   "last_checked": "2026-12-10T03:37:26+00:00",
+   "last_checked": "2026-12-11T00:08:08+00:00",
    "versions": [
     {
      "asset": "2026-12-10_6627bd567c_Judgment-TMJ-v-AFJ-2026-12-09-01.04.03-PM.pdf",
@@ -15470,7 +15482,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/12/McIntosh-v-Saunders_12032026104926.pdf": {
-   "last_checked": "2026-12-10T03:29:52+00:00",
+   "last_checked": "2026-12-11T00:00:41+00:00",
    "versions": [
     {
      "asset": "2026-12-10_9581bdeffb_McIntosh-v-Saunders_12032026104926.pdf",
@@ -15494,7 +15506,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/12/RAYMOND-BETHEL-V-LEILA-GREENE-ET-AL-FINAL-2.pdf": {
-   "last_checked": "2026-12-10T03:23:50+00:00",
+   "last_checked": "2026-12-10T23:55:36+00:00",
    "versions": [
     {
      "asset": "2026-12-10_a21eb0e573_RAYMOND-BETHEL-V-LEILA-GREENE-ET-AL-FINAL-2.pdf",
@@ -15506,7 +15518,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/12/Ruling-Civil-Island-Maritime-Services-LTD-v-Atlas-Industries-LTD-2.pdf": {
-   "last_checked": "2026-12-10T03:54:52+00:00",
+   "last_checked": "2026-12-11T00:24:43+00:00",
    "versions": [
     {
      "asset": "2026-12-10_620cfaf10c_Ruling-Civil-Island-Maritime-Services-LTD-v-Atlas-Industries-LTD-2.pdf",
@@ -15518,7 +15530,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/12/Ruling-Civil-Lauriette-Lightfoof-v-Nathaniel-Bain-2.pdf": {
-   "last_checked": "2026-12-10T03:54:48+00:00",
+   "last_checked": "2026-12-11T00:24:40+00:00",
    "versions": [
     {
      "asset": "2026-12-10_a81f7159c0_Ruling-Civil-Lauriette-Lightfoof-v-Nathaniel-Bain-2.pdf",
@@ -15530,7 +15542,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/12/Ruling-EJK-v-ROK.pdf": {
-   "last_checked": "2026-12-10T03:23:12+00:00",
+   "last_checked": "2026-12-10T23:54:39+00:00",
    "versions": [
     {
      "asset": "2026-12-10_66001c390c_Ruling-EJK-v-ROK.pdf",
@@ -15542,7 +15554,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/12/Ruling-Quinton-Ellis-v-Wayne-Brennen-01-December-2026.pdf": {
-   "last_checked": "2026-12-10T03:24:05+00:00",
+   "last_checked": "2026-12-10T23:55:41+00:00",
    "versions": [
     {
      "asset": "2026-12-10_ee325d5866_Ruling-Quinton-Ellis-v-Wayne-Brennen-01-December-2026.pdf",
@@ -15554,7 +15566,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/12/Timica-Burrows-Costs-.pdf": {
-   "last_checked": "2026-12-10T03:24:10+00:00",
+   "last_checked": "2026-12-10T23:55:47+00:00",
    "versions": [
     {
      "asset": "2026-12-10_5a09d580e6_Timica-Burrows-Costs-.pdf",
@@ -15566,7 +15578,7 @@
    ]
   },
   "http://courts.bs/wp-content/uploads/2026/12/Walleck-Medurerk-Interim-Application-Statement-Admissibility-Final-December-2026-1.pdf": {
-   "last_checked": "2026-12-10T03:23:23+00:00",
+   "last_checked": "2026-12-10T23:54:42+00:00",
    "versions": [
     {
      "asset": "2026-12-10_12142d65c6_Walleck-Medurerk-Interim-Application-Statement-Admissibility-Final-December-2026-1.pdf",
@@ -15578,7 +15590,7 @@
    ]
   }
  },
- "last_run": "2026-12-10T22:46:13+00:00",
+ "last_run": "2026-12-11T00:39:56+00:00",
  "links_seen": [
   "http://courts.bs/wp-content/uploads/2023/08/JUDICIAL-ASSIGNMENTS-TO-DIVISIONS-OF-THE-SUPREME-COURT.pdf",
   "http://courts.bs/wp-content/uploads/2026/12/Cleare-v-BLR-et-al-Ruling-on-Appl-to-Set-Aside-Consent-Order.docx.pdf",
