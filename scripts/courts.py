@@ -399,6 +399,22 @@ CL = "https://www.courtlistener.com/api/rest/v4/search/?type=d&case_name={q}&ord
 
 
 def us_courts():
+    """From the seed kept in the repository (gathered with the CourtListener connector): the API refuses servers without a token."""
+    seed = DATA / "us_courts_seed.jsonl"
+    if seed.exists():
+        import us_courts_seed
+        st = Store("us_courts")
+        tmp = TMP / "us_seed.jsonl.gz"
+        us_courts_seed.main(str(seed), str(tmp))
+        with gzip.open(tmp, "rt", encoding="utf-8") as fh:
+            for line in fh:
+                st.put(json.loads(line))
+        st.close()
+        return
+    us_courts_api()
+
+
+def us_courts_api():
     st = Store("us_courts")
     for q in US_QUERIES:
         url = CL.format(q=urllib.parse.quote(f'"{q}"'))
