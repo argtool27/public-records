@@ -307,6 +307,31 @@ def paraguay_sanciones(sh, tmp):
     return len(by)
 
 
+def chile_sma(sh, tmp):
+    """Chile: every environmental sanction proceeding opened by the Superintendencia del Medio Ambiente, grouped by the
+    regulated facility (mine, plant, farm, landfill...): type, status, dates, total fine in UTA and the link to the file."""
+    import collections, csv
+    a = sorted((x for x in release_assets("cl_sma-files") if x["name"].endswith(".gz")), key=lambda x: x["name"])
+    if not a:
+        return 0
+    by = collections.defaultdict(list)
+    for r in csv.DictReader(io.TextIOWrapper(gzip.open(fetch(a[-1]["url"], tmp / "cl_sma.csv.gz"), "rb"), encoding="latin-1"), delimiter=";"):
+        if len((r.get("Nombre") or "").strip()) >= 3:
+            by[r.get("UnidadFiscalizableId") or r["Nombre"]].append(r)
+    iso = lambda d: "-".join(reversed(d.split("-"))) if re.fullmatch(r"\d\d-\d\d-\d{4}", d or "") else (d or "")
+    for uid, rs in by.items():
+        rs.sort(key=lambda r: iso(r.get("FechaInicio")), reverse=True)
+        r = rs[0]
+        fines = sum(float(x["MultaTotalUTA"]) for x in rs if re.fullmatch(r"\d+(\.\d+)?", x.get("MultaTotalUTA") or ""))
+        rid = "CLSMA" + re.sub(r"\W", "", str(uid))[:14]
+        sh.company("Chile", {"id": rid, "n": r["Nombre"].strip(), "e": "Regulated facility (environmental regulator)", "s": f"{len(rs)} environmental sanction proceeding{'s' if len(rs) != 1 else ''}" + (f", fines totalling {fines:,.0f} UTA" if fines else "") + f"; latest: {r.get('ProcesoSancionEstado', '')} ({iso(r.get('FechaInicio'))})",
+                             "k": "; ".join(x for x in (r.get("CategoriaEconomicaNombre"), r.get("SubCategoriaEconomicaNombre")) if x)[:160], "a": ", ".join(x for x in (r.get("ComunaNombre"), r.get("RegionNombre")) if x),
+                             "x": (r.get("LinkSNIFA_UF") or "").strip().replace("http://", "https://") or "https://snifa.sma.gob.cl/Sancionatorio", "src": "Chile environmental sanction proceedings (SMA, SNIFA)"})
+        sh.detail("Chile", rid, {"kv": [[f"{iso(x.get('FechaInicio'))} {x.get('Expediente', '')}", "; ".join(y for y in (x.get("ProcesoSancionTipoNombre"), x.get("ProcesoSancionEstado"), ("ended " + iso(x["FechaTermino"])) if x.get("FechaTermino") else "",
+                                         ("fine " + x["MultaTotalUTA"] + " UTA") if x.get("MultaTotalUTA") else "", "compliance programme approved" if (x.get("ConfirmaPdC") or "").startswith("S") else "", (x.get("LinkSNIFA") or "").strip()) if y)] for x in rs[:60]]})
+    return len(by)
+
+
 def argentina_afip(sh, tmp):
     """AFIP's list of every tax ID (CUIT) with its name; legal entities are the CUITs starting 30, 33 and 34. Names are cut at 30 characters by AFIP."""
     a = [x for x in release_assets("ar_afip-files") if "apellidoNombreDenominacion" in x["name"]]
@@ -1865,7 +1890,7 @@ def main():
     if only:  # a fast build of some countries; the apps keep every other country's live files
         g = globals()
         for name, country, pair in (("peru", "Peru", False), ("argentina", "Argentina", True), ("argentina_bo", "Argentina", False),
-                                    ("argentina_rns", "Argentina", False), ("argentina_ddjj", "Argentina", False), ("argentina_afip", "Argentina", False), ("chile", "Chile", False), ("chile_probidad", "Chile", False),
+                                    ("argentina_rns", "Argentina", False), ("argentina_ddjj", "Argentina", False), ("argentina_afip", "Argentina", False), ("chile", "Chile", False), ("chile_sma", "Chile", False), ("chile_probidad", "Chile", False),
                                     ("chile_cmf", "Chile", True), ("brazil", "Brazil", True), ("brazil_cvm", "Brazil", True), ("brazil_tse", "Brazil", False),
                                     ("colombia", "Colombia", False), ("paraguay", "Paraguay", False), ("paraguay_sanciones", "Paraguay", False), ("mexico", "Mexico", False),
                                     ("mexico_denue", "Mexico", False), ("ecuador", "Ecuador", False), ("uruguay", "Uruguay", False),
@@ -1884,7 +1909,7 @@ def main():
         counts["Argentina companies (IGJ register)"], counts["Argentina officers and partners (IGJ)"] = c, p
     except Exception as e:
         errors.append(f"argentina: {e!r}"[:300])
-    for label, fn in (("Argentina people in Boletín Oficial company notices", argentina_bo), ("Argentina national company register (RNS, all provinces)", argentina_rns), ("Argentina officials: asset declarations and declared company holdings (Oficina Anticorrupción)", argentina_ddjj), ("Argentina companies (AFIP tax register)", argentina_afip), ("Chile companies (SII and Register of Companies and Partnerships)", chile),
+    for label, fn in (("Argentina people in Boletín Oficial company notices", argentina_bo), ("Argentina national company register (RNS, all provinces)", argentina_rns), ("Argentina officials: asset declarations and declared company holdings (Oficina Anticorrupción)", argentina_ddjj), ("Argentina companies (AFIP tax register)", argentina_afip), ("Chile companies (SII and Register of Companies and Partnerships)", chile), ("Chile environmental sanction proceedings by facility (SMA)", chile_sma),
                       ("Colombia companies (chambers of commerce, RUES)", colombia), ("Paraguay companies (DNIT taxpayer register and DNCP state suppliers)", paraguay), ("Paraguay sanctioned and debarred state suppliers (DNCP)", paraguay_sanciones)):
         try:
             counts[label] = fn(sh, tmp)
