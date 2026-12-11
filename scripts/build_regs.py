@@ -516,7 +516,132 @@ def mx_pdn(folder):
     COUNTS["Mexico individuals and public servants sanctioned (PDN Sistema 3)"] = n
 
 
-META = {"Dominican Republic": {"mt": {"title": "Mining rights and applications", "src": "Dirección General de Minería: general list of mining rights and applications entered in the public register; Ministerio de Energía y Minas: concessions 1958 on (datos.gob.do)",
+# ---- Central America: SUGEF (Costa Rica), SIBOIF (Nicaragua), CNBS (Honduras) ----
+NI_PAGES = {"ni_siboif_bancos": "Bank", "ni_siboif_bancos_representacion": "Representative office of a foreign bank", "ni_siboif_bancos_auditores": "External auditor", "ni_siboif_bancos_centrales_riesgo": "Private credit bureau",
+            "ni_siboif_tarjetas": "Non-bank card issuer", "ni_siboif_seguros": "Insurer", "ni_siboif_seguros_comercializadores": "Insurance seller", "ni_siboif_seguros_auxiliares": "Insurance auxiliary (adjuster, inspector)",
+            "ni_siboif_reaseguro_corredores": "Reinsurance broker", "ni_siboif_reaseguro_sociedades": "Foreign reinsurer", "ni_siboif_valores_emisores": "Securities issuer", "ni_siboif_valores_instituciones": "Securities market institution",
+            "ni_siboif_almacenes": "Bonded warehouse", "ni_siboif_instituciones": "Supervised institution"}
+NI_DROP = {"Teléfono", "Web", "Observaciones"}
+
+
+def _jl(folder, pid):
+    f = os.path.join(folder, pid + ".json")
+    return json.load(open(f, encoding="utf-8")) if os.path.exists(f) else None
+
+
+def _tbl(d):
+    """the page's main table as dicts (first row = header)"""
+    if not d or not d.get("tables"):
+        return []
+    t = max(d["tables"], key=len)
+    head = [c["t"] for c in t[0]]
+    return [{head[i]: c["t"] for i, c in enumerate(r) if i < len(head)} for r in t[1:] if any(c["t"] for c in r)]
+
+
+def ca_regs(folder):
+    # Costa Rica: SUGEF supervised entities (newest PDF list) and sanctions
+    C = "Costa Rica"
+    pdf = _jl(folder, "cr_sugef_entidades__pdf")
+    cr = {}
+    if pdf:
+        txt = "\n".join(pdf["pages"])
+        txt = re.sub(r"P\u00e1gina \d+ de \d+\s*\n\s*\n?\s*Uso Interno\s*", "", txt)
+        asof = re.search(r"ACTUALIZADA AL (\d+ DE [A-Z]+ DE \d{4})", txt)
+        asof = asof.group(1).title() if asof else ""
+        heads = list(re.finditer(r"\n\s*\d\.\d+\s+([A-Z\u00c1\u00c9\u00cd\u00d3\u00da\u00d1 ,()/-]{6,}?)\s*\(Total: ?(\d+)\)", txt))
+        for i, m in enumerate(heads):
+            cat = m.group(1).strip().title().replace(" De ", " de ").replace(" Y ", " y ").replace(" Por ", " por ").replace(" Del ", " del ")
+            seg = txt[m.end():heads[i + 1].start() if i + 1 < len(heads) else len(txt)]
+            seg = seg.split("\n2. ENTIDADES")[0] if "\n2. " in seg and "Conglomerado" in seg else seg
+            for m2 in re.finditer(r"(?:^|\n)\s*\d+\.\s+(.+?)\s+(\d-\d{3}-\d{6})", seg, re.S):
+                name = re.sub(r"\s+", " ", m2.group(1)).strip()
+                if len(name) > 120 or "\n\n" in m2.group(1).strip():
+                    continue
+                e = cr.setdefault(m2.group(2), {"n": name, "cats": [], "rows": []})
+                if cat not in e["cats"]: e["cats"].append(cat)
+        # conglomerates: "N. Conglomerado Financiero X" followed by member lines ending in a percentage
+        for m in re.finditer(r"\n\s*\d+\.\s+((?:Conglomerado|Grupo) Financiero [^\n]+?)\s*\n(.*?)(?=\n\s*\d+\.\s+(?:Conglomerado|Grupo) Financiero|\Z)", txt, re.S):
+            group = re.sub(r"\s+", " ", m.group(1)).strip()
+            body = re.sub(r"\n", " ", m.group(2))
+            body = re.sub(r"Entidad\s+Domicilio Legal.*?NG-\d/", "", body, flags=re.S)
+            members = re.findall(r"(.+?)\s+(Costa Rica|Panam\u00e1|Guatemala|El Salvador|Honduras|Nicaragua|Estados Unidos|Bahamas|Colombia|M\u00e9xico|Puerto Rico|Islas Caim\u00e1n|Rep\u00fablica Dominicana)\s+((?:Superintendencia|Banco Central|Comisi\u00f3n|Superintendencia)[^%]+?)\s+(\d+\.\d+%)", body)
+            if not members:
+                continue
+            gid = "CRSG" + H(bc._pkey(group))
+            rows = [[re.sub(r"\s+", " ", a).strip(" ,"), dom, re.sub(r"\s+", " ", sup).strip(), pct] for a, dom, sup, pct in members]
+            SH.company(C, {"id": gid, "n": group, "e": "Financial conglomerate", "s": f"Financial conglomerate supervised in Costa Rica: {len(rows)} entities (SUGEF list, {asof})", "k": "Members: " + "; ".join(r[0] for r in rows[:5]),
+                           "x": "https://www.sugef.fi.cr/entidades_supervisadas/lista_entidades_supervisadas_por_SUGEF.aspx", "src": "SUGEF: list of supervised entities (conglomerates)", "et": "finance"})
+            SH.detail(C, gid, {"cg": rows})
+            for r in rows:
+                k = next((kk for kk, e in cr.items() if bc._pkey(e["n"]) == bc._pkey(r[0])), None)
+                if k:
+                    cr[k]["rows"].append([group, r[1], r[2], r[3]])
+                SH.person(C, {"n": r[0], "r": f"Member entity of the conglomerate ({r[3]} of aggregated assets; supervised by {r[2]})", "co": group, "x": "https://www.sugef.fi.cr/entidades_supervisadas/lista_entidades_supervisadas_por_SUGEF.aspx"})
+    san = _tbl(_jl(folder, "cr_sugef_sanciones"))
+    sx = {}
+    for r in san:
+        name = clean(r.get("Entidad", ""))
+        if name:
+            sx.setdefault(bc._pkey(name), []).append([r.get("Firmeza de la sanci\u00f3n", ""), r.get("Acto final SUGEF", ""), r.get("Resoluci\u00f3n del CONASSIF que confirma sanci\u00f3n", ""), r.get("Tipo Sanci\u00f3n", ""), r.get("Monto de la Sanci\u00f3n", ""), r.get("Norma", "")])
+    for ced, e in cr.items():
+        rid = "CRSF" + ced.replace("-", "")
+        key = bc._pkey(e["n"])
+        d = {"kv": [["C\u00e9dula jur\u00eddica", ced], ["Categories (SUGEF list)", "; ".join(e["cats"])], ["List as of", asof]]}
+        if e["rows"]: d["cg"] = e["rows"]
+        if key in sx: d["sn"] = sx.pop(key)
+        SH.company(C, {"id": rid, "n": e["n"], "t": "C\u00e9dula jur\u00eddica " + ced, "e": "Financial entity supervised by SUGEF", "s": "Supervised by SUGEF: " + "; ".join(e["cats"]) + (f" ({asof})" if asof else "") + ("; sanctioned by SUGEF" if "sn" in d else ""),
+                       "x": "https://www.sugef.fi.cr/entidades_supervisadas/lista_entidades_supervisadas_por_SUGEF.aspx", "src": "SUGEF: list of supervised entities", "et": "finance"})
+        SH.detail(C, rid, d)
+    for key, rows in sx.items():
+        name = next(r.get("Entidad") for r in san if bc._pkey(r.get("Entidad", "")) == key)
+        rid = "CRSS" + H(key)
+        SH.company(C, {"id": rid, "n": name, "e": "Financial entity", "s": f"Sanctioned by SUGEF ({len(rows)} sanction{'s' if len(rows) > 1 else ''}): " + rows[0][3][:150], "x": "https://www.sugef.fi.cr/informacion_relevante/Sanciones/index.aspx", "src": "SUGEF: sanctions imposed", "et": "sanction"})
+        SH.detail(C, rid, {"sn": rows})
+    COUNTS["Costa Rica financial entities supervised by SUGEF"] = len(cr)
+    COUNTS["Costa Rica entities sanctioned by SUGEF"] = len(san)
+    # Nicaragua: SIBOIF supervised institutions and sanctions
+    C = "Nicaragua"
+    ni = {}
+    for pid, label in NI_PAGES.items():
+        d = _jl(folder, pid)
+        for r in _tbl(d):
+            name = clean(r.get("Instituciones", ""))
+            if not name:
+                continue
+            e = ni.setdefault(bc._pkey(name), {"n": name, "kinds": [], "kv": [], "pages": set()})
+            kind = clean(r.get("Tipo Instituci\u00f3n", "")) or label
+            if kind not in e["kinds"]: e["kinds"].append(kind)
+            for k, v in r.items():
+                v = clean(v)
+                if k in NI_DROP or k == "Instituciones" or not v or v == "Ir a Web" or [k, v] in e["kv"]:
+                    continue
+                e["kv"].append([k, v])
+            e["pages"].add(d["url"])
+    sn = {}
+    for r in _tbl(_jl(folder, "ni_siboif_sanciones")):
+        name = clean(r.get("Entidad Sancionada", ""))
+        if name:
+            sn.setdefault(bc._pkey(name), []).append([r.get("Fecha Sanci\u00f3n", ""), r.get("Resoluci\u00f3n", ""), "", r.get("Causa de la Sanci\u00f3n", ""), r.get("Monto Sanci\u00f3n", ""), ""])
+    for key, e in ni.items():
+        rid = "NISB" + H(key)
+        d = {"kv": e["kv"]}
+        if key in sn: d["sn"] = sn.pop(key)
+        SH.company(C, {"id": rid, "n": e["n"], "e": "Financial entity supervised by SIBOIF", "s": "Supervised by the Superintendencia de Bancos (SIBOIF): " + "; ".join(e["kinds"]) + ("; sanctioned" if "sn" in d else ""),
+                       "a": next((v for k, v in e["kv"] if k == "Direcci\u00f3n"), "")[:200], "x": sorted(e["pages"])[0], "src": "SIBOIF: supervised institutions", "et": "finance"})
+        SH.detail(C, rid, d)
+    for key, rows in sn.items():
+        name = next(r.get("Entidad Sancionada") for r in _tbl(_jl(folder, "ni_siboif_sanciones")) if bc._pkey(r.get("Entidad Sancionada", "")) == key)
+        rid = "NISS" + H(key)
+        SH.company(C, {"id": rid, "n": name, "e": "Financial entity", "s": f"Sanctioned by SIBOIF ({len(rows)}): " + rows[0][3][:150], "x": "https://www.superintendencia.gob.ni/nosotros/informacion-publica/sanciones", "src": "SIBOIF: sanctions imposed", "et": "sanction"})
+        SH.detail(C, rid, {"sn": rows})
+    COUNTS["Nicaragua financial institutions supervised by SIBOIF"] = len(ni)
+    COUNTS["Nicaragua entities sanctioned by SIBOIF"] = sum(1 for _ in _tbl(_jl(folder, "ni_siboif_sanciones")))
+
+
+CA_META = {"sn": {"title": "Sanctions by the regulator", "src": "SUGEF (Costa Rica) and SIBOIF (Nicaragua) lists of sanctions imposed", "cols": ["Final / date", "Regulator's act", "Confirming resolution", "Sanction", "Amount", "Rules"]},
+           "cg": {"title": "Financial conglomerate", "src": "SUGEF list of supervised entities: conglomerates and their member entities with share of aggregated assets", "cols": ["Conglomerate / entity", "Domicile", "Supervisor", "Share of assets"]}}
+META = {"Costa Rica": dict(CA_META), "Nicaragua": dict(CA_META), "Honduras": dict(CA_META),
+        "Dominican Republic": {"mt": {"title": "Mining rights and applications", "src": "Dirección General de Minería: general list of mining rights and applications entered in the public register; Ministerio de Energía y Minas: concessions 1958 on (datos.gob.do)",
                                        "cols": ["Code", "Name", "Type", "Minerals", "Status", "Applied / changed", "Granted", "Expires", "Area (ha)", "Provinces", "Municipalities", "Source list"]}},
         "Ecuador": {"xp": {"title": "Products offered for export", "src": "PRO ECUADOR exporter directory: products listed by the exporter", "cols": ["Product"]}},
         "Guyana": {"gl": {"title": "Government crude oil lifts", "src": "Ministry of Natural Resources press releases on government entitlement lifts and payments into the Natural Resources Fund", "cols": ["Bill of lading date", "FPSO", "Barrels", "Value (USD)", "Press release"]},
@@ -533,7 +658,7 @@ def main():
     out = pathlib.Path(sys.argv[1])
     inputs = dict(a.split("=", 1) for a in sys.argv[2:])
     errors = []
-    for fn, key in ((do_mining, "do_regs"), (pa_smv, "pa_regs"), (pa_asep, "pa_regs"), (pa_broadcast, "pa_regs"), (mx_padron, "mx_padron"), (gy_lifts, "gy_mnr"), (ec_exporters, "ec_proecuador"), (mx_pdn, "mx_pdn_s3")):
+    for fn, key in ((do_mining, "do_regs"), (pa_smv, "pa_regs"), (pa_asep, "pa_regs"), (pa_broadcast, "pa_regs"), (mx_padron, "mx_padron"), (gy_lifts, "gy_mnr"), (ec_exporters, "ec_proecuador"), (mx_pdn, "mx_pdn_s3"), (ca_regs, "ca_regs")):
         if key in inputs:
             try:
                 fn(inputs[key])
