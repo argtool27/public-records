@@ -432,12 +432,66 @@ def uruguay_bcu(sh, folder):
     return n
 
 
+def uruguay_open(sh, folder):
+    """Uruguay open-data catalogue: sanctions on companies (consumer authority and the energy and water regulator URSEA),
+    the official list of politically exposed persons (SENACLAFT) and the industrial companies directory (MIEM)."""
+    import gzip, glob
+    def rows(part, delim=","):
+        f = sorted(glob.glob(os.path.join(folder, f"uy_open_*{part}*.csv.gz")))
+        if not f:
+            return []
+        raw = gzip.open(f[-1], "rb").read()
+        try:
+            txt = raw.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            txt = raw.decode("latin-1")
+        return list(csv.DictReader(txt.splitlines(), delimiter=delim))
+    n, ents = 0, {}
+    for r in rows("datos_sanciones", ";"):
+        nm = (r.get("razon_social") or "").strip()
+        if len(nm) < 3:
+            continue
+        d = (r.get("fecha_resolucion") or "").split("/")
+        e = ents.setdefault(bc._pkey(nm), {"n": nm, "alt": (r.get("nombre_comercial") or "").strip(), "a": (r.get("departamento") or "").title(), "rows": []})
+        e["rows"].append([f"{d[2]}-{int(d[1]):02d}-{int(d[0]):02d}" if len(d) == 3 and d[2].isdigit() else "", "Consumer protection authority (Defensa del Consumidor)", (r.get("tipo_infraccion") or "").strip(), (r.get("tipo_sancion") or "").strip(),
+                          ((r.get("monto_ur") or "0").strip() + " UR") if (r.get("monto_ur") or "0").strip() not in ("0", "") else ""])
+    for r in rows("registro-de-sanciones"):
+        nm = (r.get("Empresa") or "").strip()
+        if len(nm) < 3:
+            continue
+        e = ents.setdefault(bc._pkey(nm), {"n": nm, "alt": "", "a": "", "rows": []})
+        e["rows"].append([(r.get("Fecha") or "")[:10], "URSEA (energy and water regulator)", "; ".join(x for x in ((r.get("Sector") or "").strip(), (r.get("Motivo") or "").strip(), "resolution " + (r.get("Resolucion") or "").strip()) if x),
+                          (r.get("Sancion aplicada") or "").strip(), " ".join(x for x in ((r.get("Importe ") or r.get("Importe") or "").strip(), (r.get("Moneda ") or r.get("Moneda") or "").strip()) if x)])
+    for k, e in ents.items():
+        rid = "UYSN" + hashlib.sha1(k.encode()).hexdigest()[:12]
+        rs = sorted(e["rows"], reverse=True)
+        sh.company("Uruguay", {"id": rid, "n": e["n"], "s": f"{len(rs)} sanction{'s' if len(rs) != 1 else ''} published, latest {rs[0][0]}", "k": f"{rs[0][1]}: {rs[0][3]} ({rs[0][2]})"[:160], "a": e["a"],
+                               "h": ("Trades as " + e["alt"]) if e["alt"] and e["alt"].upper() != e["n"].upper() else "", "x": "https://catalogodatos.gub.uy/dataset?q=sanciones", "src": "Uruguay sanctions on companies (consumer authority, URSEA)"})
+        sh.detail("Uruguay", rid, {"sq": rs[:150]}); n += 1
+    for r in rows("empresasdei"):
+        nm, rut = (r.get("Denominación Social") or "").strip(), re.sub(r"\D", "", r.get("RUT") or "")
+        if len(nm) < 3:
+            continue
+        web = (r.get("Sitio web") or "").strip()
+        sh.company("Uruguay", {"id": "UYDEI" + (rut or hashlib.sha1(nm.encode()).hexdigest()[:10]), "n": nm, "t": ("RUT " + rut) if len(rut) == 12 else "", "s": (r.get("Estado de la empresa") or "").strip() + "; registered " + (r.get("Fec. Registro") or "")[:10],
+                               "k": (r.get("Descripción Código CIIU principal") or "").strip()[:140], "a": ", ".join(x for x in ((r.get("Dirección Estab. Principal ") or "").strip(), (r.get("Departamento Estab. Principal") or "").strip()) if x and x != "S/D"),
+                               "h": "; ".join(x for x in (("Trades as " + (r.get("Nombre comercial") or "").strip()) if (r.get("Nombre comercial") or "").strip() not in ("", "S/D", nm) else "", ("Website " + web) if web not in ("", "S/D") else "") if x),
+                               "x": "https://www.gub.uy/ministerio-industria-energia-mineria/dei", "src": "Uruguay industrial companies directory (MIEM DEI)"}); n += 1
+    for r in rows("lista-actualizada-de-pep"):
+        nm = (r.get("NOMBRE") or "").strip()
+        if len(nm) > 3:
+            sh.person("Uruguay", {"n": nm.title(), "r": "Politically exposed person: " + (r.get("CARGO") or "").strip().capitalize(), "co": (r.get("ORGANISMO") or "").strip(),
+                                  "x": "https://www.gub.uy/secretaria-nacional-lucha-contra-lavado-activos-financiamiento-terrorismo/"}); n += 1
+    return n
+
+
 META = {"Brazil": {"ac": {"title": "Aircraft", "src": "ANAC Registro Aeronáutico Brasileiro (RAB) open data; owners' CPF numbers are not kept", "cols": RAB_COLS},
                    "cc": {"title": "Fuel storage and loading contracts approved by ANP", "src": "ANP: storage-space and loading contracts between distributors", "cols": ["Contract", "Role", "Counterparty", "Facility (municipality/state)", "Volume (m3)", "Approval act", "ANP process"]},
                    "gas": {"title": "Natural-gas facility authorisations", "src": "ANP: authorisations to build and operate natural-gas facilities", "cols": ["Authorisation", "Facility type", "Facility", "Section", "Capacity / length", "Act", "Granted"]}},
         "Mexico": {"nt": {"title": "Company notices published", "src": "PSM, Sistema Electrónico de Publicaciones de Sociedades Mercantiles (Secretaría de Economía); search the number at psm.economia.gob.mx to open the notice", "cols": ["Date", "Notice", "Type as published", "Publication number"]},
                    "ntx": {"title": "Notice texts collected so far", "src": "PSM notice documents; individuals' RFC numbers removed", "cols": ["Date", "Notice", "Text"]}},
-        "Uruguay": {"hs": {"title": "Shareholders or partners", "src": "BCU, Superintendencia de Servicios Financieros: register of the institution", "cols": ["Shareholder", "Stake"]},
+        "Uruguay": {"sq": {"title": "Sanctions published", "src": "Uruguay open-data catalogue: Defensa del Consumidor sanctions 2017 on, and the URSEA register of sanctions", "cols": ["Date", "Authority", "Reason", "Sanction", "Amount"]},
+                    "hs": {"title": "Shareholders or partners", "src": "BCU, Superintendencia de Servicios Financieros: register of the institution", "cols": ["Shareholder", "Stake"]},
                     "bd": {"title": "Board and statutory auditors", "src": "BCU register of the institution", "cols": ["Name", "Post", "Since"]},
                     "mg": {"title": "Management and responsible officers", "src": "BCU register of the institution", "cols": ["Name", "Post", "Since"]},
                     "ev": {"title": "Relevant events (including sanctions)", "src": "BCU register: hechos relevantes; the link opens the document on the BCU site", "cols": ["Date", "Summary", "Document"]},
@@ -459,7 +513,8 @@ def main():
                            ("Mexico companies with published notices (PSM)", "mx_psm", mexico_psm),
                            ("Colombia contractors fined or penalised by public bodies (SECOP)", "co_fines", colombia_fines),
                            ("Uruguay importers and exporters (customs declarations)", "uy_dua", uruguay_customs),
-                           ("Uruguay financial institutions, issuers and state companies (BCU registers)", "uy_bcu", uruguay_bcu)):
+                           ("Uruguay financial institutions, issuers and state companies (BCU registers)", "uy_bcu", uruguay_bcu),
+                           ("Uruguay sanctioned companies, industrial directory and politically exposed persons", "uy_open", uruguay_open)):
         if key not in inputs:
             continue
         try:
