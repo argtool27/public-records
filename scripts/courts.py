@@ -809,11 +809,14 @@ def uy_casacion():
             rid = "UY" + hashlib.sha1(href.encode()).hexdigest()[:14]
             if not st.has(rid):
                 fresh += 1
-            d = re.match(r"(\d\d)/(\d\d)/(\d{4})", title)
+            d = re.match(r"(\d\d)/(\d\d)/?(\d{4})?", title) if re.match(r"\d\d/\d\d", title) else None
+            if d and not d.group(3):  # a listing like "13/08“AA ..." carries no year: the year is in the page address (ddmmyyyy)
+                y = re.match(r"/sentencias-de-casacion/\d{4}(\d{4})", href)
+                d = re.match(r"(\d\d)/(\d\d)/(\d{4})", f"{d.group(1)}/{d.group(2)}/{y.group(1)}") if y else None
             date = f"{d.group(3)}-{d.group(2)}-{d.group(1)}" if d else ""
             iue = re.search(r"IUE:?\s*([\d\-/]+)", title)
             st.put({"id": rid, "country": "Uruguay", "court": "Suprema Corte de Justicia", "kind": "Cassation judgment", "date": date, "case": iue.group(1) if iue else "",
-                    "title": re.sub(r"^\d\d/\d\d/\d{4}\s*-?\s*", "", title)[:300] or title, "url": UY + href, "fields": {"listing": title, "path": href}})
+                    "title": re.sub(r"^\d\d/\d\d(/\d{4})?\s*-?\s*", "", title)[:300] or title, "url": UY + href, "fields": {"listing": title, "path": href}})
         empty = empty + 1 if not fresh else 0
         if empty >= 3 and load("courts/uy_casacion.json", {}).get("complete"):
             break
@@ -823,7 +826,7 @@ def uy_casacion():
             break
         try:
             h = get(r["url"], timeout=90).decode("utf-8", "replace")
-            m = re.search(r'(?s)<div[^>]+class="[^"]*node__content[^"]*"[^>]*>(.*?)<footer|(?s)<article.*?</article>', h)
+            m = re.search(r'(?s)<div[^>]+class="[^"]*node__content[^"]*"[^>]*>(.*?)<footer|<article.*?</article>', h)
             body = strip_html(m.group(0) if m else h)
             r["text"], r["summary"] = body[:TEXT_MAX], body[:1200]
             pdfs = [u if u.startswith("http") else UY + u for u in re.findall(r'href="([^"]+\.pdf)"', h)]
