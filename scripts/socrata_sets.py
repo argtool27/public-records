@@ -90,6 +90,11 @@ CKANQ = {
         ("Declaraciones Juradas Patrimoniales Integrales de carácter público", r"\.(zip|csv)$", 14),
         ("Declaraciones Juradas de actividades anteriores y posteriores a la función pública", r"\.(zip|csv)$", 8),
         ("Magistrados de la Justicia Federal y de la Justicia Nacional", r"\.(zip|csv)$", 2)]),
+    "br_aneel": ("Brazil: ANEEL power sector: generation plants and their owners, sector agents and shareholdings (dadosabertos.aneel.gov.br)", "https://dadosabertos.aneel.gov.br", [
+        ("SIGA - Sistema de Informações de Geração da ANEEL", r"\.csv$", 2),
+        ("Agentes do Setor Elétrico", r"\.csv$", 3),
+        ("Participação Acionária", r"\.csv$", 3),
+        ("Composição Societária", r"\.csv$", 3)]),
     "uy_empresas": ("Uruguay: companies created through Empresa en el Día, broadcasting licence holders (open data catalogue)", "https://catalogodatos.gub.uy", [
         ("Creación de Empresas a través de Empresa en el Dia", r"\.csv$", 100),
         ("Titularidad de servicios de difusión de contenido audiovisual", r"\.csv$", 2)]),
