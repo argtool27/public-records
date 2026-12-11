@@ -1,0 +1,37 @@
+{
+ "errors": [
+  "2026-12-11T01:22:18+00:00 https://data.open-contracting.org/en/publication/33/download?name=2026.jsonl.gz#mx_qqw_2026.jsonl.gz: HTTP Error 404: Not Found",
+  "2026-12-11T01:22:19+00:00 https://data.open-contracting.org/en/publication/33/download?name=2025.jsonl.gz#mx_qqw_2025.jsonl.gz: HTTP Error 404: Not Found",
+  "2026-12-11T01:22:19+00:00 https://data.open-contracting.org/en/publication/33/download?name=2024.jsonl.gz#mx_qqw_2024.jsonl.gz: HTTP Error 404: Not Found",
+  "2026-12-11T01:22:20+00:00 https://data.open-contracting.org/en/publication/33/download?name=2023.jsonl.gz#mx_qqw_2023.jsonl.gz: HTTP Error 404: Not Found",
+  "2026-12-11T01:22:26+00:00 https://data.open-contracting.org/en/publication/33/download?name=2021.jsonl.gz#mx_qqw_2021.jsonl.gz: HTTP Error 404: Not Found",
+  "2026-12-11T01:22:27+00:00 https://data.open-contracting.org/en/publication/33/download?name=2020.jsonl.gz#mx_qqw_2020.jsonl.gz: HTTP Error 404: Not Found",
+  "2026-12-11T01:22:27+00:00 https://data.open-contracting.org/en/publication/33/download?name=2019.jsonl.gz#mx_qqw_2019.jsonl.gz: HTTP Error 404: Not Found"
+ ],
+ "files": {
+  "https://data.open-contracting.org/en/publication/33/download?name=2022.jsonl.gz#mx_qqw_2022.jsonl.gz": {
+   "last_checked": "2026-12-11T01:22:26+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-11_98d763e217_mx_qqw_2022.jsonl.gz",
+     "bytes": 583987,
+     "fetched": "2026-12-11T01:22:26+00:00",
+     "sha256": "98d763e217d4dac84224aac64dc1de6e337d44934cbe910f5f19acd8c25a4291",
+     "stored": true
+    }
+   ]
+  }
+ },
+ "last_run": "2026-12-11T01:22:27+00:00",
+ "links_seen": [
+  "https://data.open-contracting.org/en/publication/33/download?name=2026.jsonl.gz#mx_qqw_2026.jsonl.gz",
+  "https://data.open-contracting.org/en/publication/33/download?name=2025.jsonl.gz#mx_qqw_2025.jsonl.gz",
+  "https://data.open-contracting.org/en/publication/33/download?name=2024.jsonl.gz#mx_qqw_2024.jsonl.gz",
+  "https://data.open-contracting.org/en/publication/33/download?name=2023.jsonl.gz#mx_qqw_2023.jsonl.gz",
+  "https://data.open-contracting.org/en/publication/33/download?name=2022.jsonl.gz#mx_qqw_2022.jsonl.gz",
+  "https://data.open-contracting.org/en/publication/33/download?name=2021.jsonl.gz#mx_qqw_2021.jsonl.gz",
+  "https://data.open-contracting.org/en/publication/33/download?name=2020.jsonl.gz#mx_qqw_2020.jsonl.gz",
+  "https://data.open-contracting.org/en/publication/33/download?name=2019.jsonl.gz#mx_qqw_2019.jsonl.gz"
+ ],
+ "source": "Mexico: CompraNet federal procurement (OCDS, QuiénEsQuién.Wiki), via the Open Contracting Partnership data registry"
+}
