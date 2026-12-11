@@ -28,7 +28,7 @@ def collect(ep, man):
     if page == 1:
         st["started"] = now()
     part = pathlib.Path(f"/tmp/{SID}_{ep}_{now()[:10]}_p{page}.jsonl.gz")
-    n = 0
+    n, rows_full = 0, False
     with gzip.open(part, "wt", encoding="utf-8") as fh:
       try:
         while True:
@@ -42,15 +42,32 @@ def collect(ep, man):
                     raise
                 except Exception as e:
                     print(f"{ep} page {page}: {e}"); time.sleep(15 * (attempt + 1))
+            if d is None and lim > 1:   # the API answers 500 to a page holding a record it cannot serialise: read that page record by record
+                rows, bad = [], []
+                for sub in range((page - 1) * lim + 1, page * lim + 1):
+                    try:
+                        one = json.loads(get(f"{BASE}{ep}?page={sub}&limit=1", timeout=180))
+                        rows += ((one or {}).get("payload") or {}).get("content") or []
+                    except Stop:
+                        raise
+                    except Exception:
+                        bad.append(sub)
+                print(f"{ep} page {page}: read one by one, {len(rows)} rows, {len(bad)} records the API cannot serve: {bad[:20]}")
+                st["skipped"] = (st.get("skipped") or []) + [{"page": page, "limit": lim, "records": bad, "when": now()}]
+                st["skipped"] = st["skipped"][-50:]
+                d = {"payload": {"content": rows}}
+                if len(rows) + len(bad) >= lim:
+                    rows_full = True
             if d is None:
                 break  # keep the place; the next run carries on from this page
             rows = ((d or {}).get("payload") or {}).get("content") or []
             for r in rows:
                 fh.write(json.dumps({k: v for k, v in r.items() if k not in DROP}, ensure_ascii=False) + "\n")
             n += len(rows); page += 1
-            if len(rows) < lim:
+            if len(rows) < lim and not rows_full:
                 st["done"] = True
                 break
+            rows_full = False
       except Stop:
         pass
     if n:
