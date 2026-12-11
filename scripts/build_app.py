@@ -191,14 +191,29 @@ def br_congress(o):
                                     "archive": f"{REPO}/tree/main/data/br_congress", "lead": orgs[:220]}, text)
 
 
+OCR_BUDGET = [360.0]  # seconds of new OCR per build; the rest wait for later builds (results are cached between builds)
+
+
 def ocr_pdf(path, pages=12):
     """Text from a scanned PDF (no text layer): first pages only, with Tesseract if it is installed. Cached by file hash."""
     import shutil
+    import time as _t
     cache = pathlib.Path("/tmp/ocrcache")
     cache.mkdir(exist_ok=True)
     key = cache / (hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()[:24] + ".txt")
     if key.exists():
         return key.read_text()
+    if OCR_BUDGET[0] <= 0:
+        return ""
+    started = _t.time()
+    try:
+        return _ocr(path, pages, key)
+    finally:
+        OCR_BUDGET[0] -= _t.time() - started
+
+
+def _ocr(path, pages, key):
+    import shutil
     if not (shutil.which("pdftoppm") and shutil.which("tesseract")):
         return ""
     out = []
