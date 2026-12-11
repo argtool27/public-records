@@ -152,7 +152,99 @@ def colombia_rucom(sh, folder):
     return len(ents)
 
 
-META = {"Brazil": {"ac": {"title": "Aircraft", "src": "ANAC Registro Aeronáutico Brasileiro (RAB) open data; owners' CPF numbers are not kept", "cols": RAB_COLS}},
+def brazil_anp(sh, folder):
+    """Brazil: ANP's register of fuel distributors authorised to operate (with revoked and cancelled ones), the storage and
+    loading contracts between them that ANP approved, and ANP authorisations to build and operate natural-gas facilities."""
+    import gzip, glob, io
+    def latest(pat):
+        f = sorted(glob.glob(os.path.join(folder, pat)))
+        return f[-1] if f else None
+    ents = {}
+    def ent(key, name, cnpj=""):
+        e = ents.setdefault(key, {"n": name, "t": cnpj, "kv": {}, "cc": [], "gas": [], "role": set(), "uf": set()})
+        return e
+    f = latest("br_anp_*planilha-aea-filiais.csv.gz")
+    if f:
+        lines = gzip.open(f, "rt", encoding="latin-1").read().splitlines()
+        i = next((k for k, l in enumerate(lines) if l.startswith("C\u00f3digo Agente") or l.startswith("Código Agente")), None)
+        for r in (csv.DictReader(lines[i:], delimiter=";") if i is not None else []):
+            cn = (r.get("CNPJ") or "").strip()
+            if not cn:
+                continue
+            e = ent(cn, (r.get("Razão Social") or "").strip(), cn)
+            e["role"].add("Fuel distributor (ANP)")
+            e["uf"].add((r.get("UF") or "").strip())
+            e["kv"].update({"ANP status": f"{(r.get('Situação') or '').strip()} since {(r.get('Início da Situação') or '').strip()}",
+                            "Authorisation": " ".join(x for x in ((r.get("Tipo de Autorização") or r.get("Tipo de Ato") or "").strip(), "no. " + (r.get("Número da Autorização") or "").strip()) if x),
+                            "Head office": ", ".join(x for x in ((r.get("Endereço da Matriz") or "").strip(), (r.get("Municipio") or "").strip(), (r.get("UF") or "").strip()) if x),
+                            "Trade name": (r.get("Nome Reduzido") or "").strip()})
+    f = latest("br_anp_*ce-cr.csv.gz")
+    if f:
+        raw = gzip.open(f, "rb").read()
+        try:
+            txt = raw.decode("utf-8")
+        except UnicodeDecodeError:
+            txt = raw.decode("latin-1")
+        for r in csv.DictReader(io.StringIO(txt.lstrip("\ufeff")), delimiter=";"):
+            a = (r.get("RAZÃO SOCIAL DA CEDENTE") or "").strip(); acn = (r.get("CNPJ DA CEDENTE") or "").strip()
+            b = (r.get("RAZÃO SOCIAL DA CESSIONÁRIA") or "").strip(); bcn = (r.get("CNPJ DA CESSIONÁRIA") or "").strip()
+            row = lambda other, role: [(r.get("TIPO DE CONTRATO") or "").strip().title(), role, other, (r.get("MUNICÍPIO DA CEDENTE") or "").strip().title() + "/" + (r.get("UF DA CEDENTE") or "").strip(),
+                                       (r.get("VOLUME (m³)") or "").strip(), (r.get("INÍCIO CONTRATO (ATO DE HOMOLOGAÇÃO)") or "").strip(), (r.get("PROCESSO") or "").strip()]
+            if acn:
+                e = ent(acn, a, acn); e["role"].add("Storage or loading provider (ANP contracts)"); e["cc"].append(row(b, "Provides space to"))
+            if bcn:
+                e = ent(bcn, b, bcn); e["role"].add("Storage or loading user (ANP contracts)"); e["cc"].append(row(a, "Uses space of"))
+    f = latest("br_anp_*autorizacoes-construcao-operacao-gas-natural.csv.gz")
+    if f:
+        raw = gzip.open(f, "rb").read()
+        try:
+            txt = raw.decode("utf-8")
+        except UnicodeDecodeError:
+            txt = raw.decode("latin-1")
+        for r in csv.DictReader(io.StringIO(txt)):
+            name = (r.get("Empresa") or "").strip()
+            if not name:
+                continue
+            e = ent("G:" + bc._pkey(name), name)
+            e["role"].add("Natural-gas facility authorisation (ANP)")
+            e["gas"].append([(r.get("TipoDaAutorizacao") or "").strip(), (r.get("TipoDeInstalacao") or "").strip(), (r.get("NomeDaInstalacao") or "").strip(),
+                             (r.get("Trecho") or "").strip(), (r.get("Capacidade") or r.get("Extensao") or "").strip(),
+                             " ".join(x for x in ((r.get("TipoDoAto") or "").strip(), (r.get("NumeroDoAto") or "").strip().replace(".0", "")) if x), (r.get("DataDaOutorga") or "").strip()])
+    for key, e in ents.items():
+        rid = "BRANP" + hashlib.sha1(key.encode()).hexdigest()[:12]
+        sh.company("Brazil", {"id": rid, "n": e["n"], "t": e["t"], "s": "; ".join(sorted(e["role"]))[:160], "k": e["kv"].get("ANP status", ""),
+                              "a": ", ".join(sorted(x for x in e["uf"] if x)), "x": "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos", "src": "ANP open data"})
+        sh.detail("Brazil", rid, {"kv": [[k, v] for k, v in e["kv"].items() if v], "cc": e["cc"][:200], "gas": e["gas"][:200]})
+    return len(ents)
+
+
+def brazil_rntrc(sh, folder):
+    """Brazil: ANTT's register of road cargo carriers (RNTRC): transport companies and cooperatives only (ETC, CTC);
+    self-employed truckers (TAC, identified by CPF) are left out."""
+    import gzip, glob
+    f = sorted(glob.glob(os.path.join(folder, "br_rntrc_*.csv.gz")))
+    if not f:
+        return 0
+    n = 0
+    for r in csv.DictReader(gzip.open(f[-1], "rt", encoding="utf-8", errors="replace"), delimiter=";"):
+        if (r.get("categoria_transportador") or "").strip() not in ("ETC", "CTC"):
+            continue
+        cn = (r.get("cpfcnpjtransportador") or "").strip()
+        if len(re.sub(r"\D", "", cn)) != 14:
+            continue
+        name = re.sub(r"^['\s]+|['\s]+$", "", r.get("nome_transportador") or "")
+        cat = {"ETC": "Transport company", "CTC": "Transport cooperative"}[r["categoria_transportador"].strip()]
+        sh.company("Brazil", {"id": "BRRT" + re.sub(r"\D", "", r.get("numero_rntrc") or cn), "n": name, "t": cn,
+                              "s": f"RNTRC {r.get('numero_rntrc', '').strip()}: {(r.get('situacao_rntrc') or '').strip().title()} ({cat}, registered {(r.get('data_primeiro_cadastro') or '').strip()})",
+                              "a": f"{(r.get('municipio') or '').strip().title()}/{(r.get('uf') or '').strip()}", "x": "https://consultapublica.antt.gov.br/Site/ConsultaRNTRC.aspx",
+                              "src": "ANTT RNTRC road cargo carriers register"})
+        n += 1
+    return n
+
+
+META = {"Brazil": {"ac": {"title": "Aircraft", "src": "ANAC Registro Aeronáutico Brasileiro (RAB) open data; owners' CPF numbers are not kept", "cols": RAB_COLS},
+                   "cc": {"title": "Fuel storage and loading contracts approved by ANP", "src": "ANP: storage-space and loading contracts between distributors", "cols": ["Contract", "Role", "Counterparty", "Facility (municipality/state)", "Volume (m3)", "Approval act", "ANP process"]},
+                   "gas": {"title": "Natural-gas facility authorisations", "src": "ANP: authorisations to build and operate natural-gas facilities", "cols": ["Authorisation", "Facility type", "Facility", "Section", "Capacity / length", "Act", "Granted"]}},
         "Colombia": {"mt": {"title": "Mining titles and areas", "src": "ANM RUCOM (authorised operators) and National Mining Register annotations, via datos.gov.co", "cols": ["File", "Role", "Minerals", "Municipalities", "Departments", "Modality", "Legal status", "Latest annotation", "Annotations"]},
                      "rc": {"title": "RUCOM certificates", "src": "ANM RUCOM: certified mineral traders, consumers and processing plants", "cols": ["Filing", "Type", "Minerals", "Status"]}}}
 
@@ -162,7 +254,8 @@ def main():
     inputs = dict(a.split("=", 1) for a in sys.argv[2:])
     sh, counts, errors = bc.Shards(), {}, []
     bc.DT_META.clear(); bc.DT_META.update(META)
-    for label, key, fn in (("Brazil aircraft owners and operators (ANAC RAB)", "br_rab", brazil_rab), ("Colombia mining title holders and mineral traders (ANM RUCOM)", "co_rucom", colombia_rucom)):
+    for label, key, fn in (("Brazil aircraft owners and operators (ANAC RAB)", "br_rab", brazil_rab), ("Colombia mining title holders and mineral traders (ANM RUCOM)", "co_rucom", colombia_rucom),
+                           ("Brazil fuel distributors and gas facilities (ANP)", "br_anp", brazil_anp), ("Brazil road cargo transport companies (ANTT RNTRC)", "br_rntrc", brazil_rntrc)):
         if key not in inputs:
             continue
         try:
