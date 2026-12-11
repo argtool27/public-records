@@ -101,6 +101,8 @@ CKANQ = {
         ("títulos mineros", r"\.csv$", 2), ("minería", r"\.csv$", 2), ("generadores", r"\.csv$", 2), ("estaciones de servicio", r"\.csv$", 2), ("permisos de pesca", r"\.csv$", 2), ("zonas francas", r"\.csv$", 2), ("registro de empresas", r"\.csv$", 2), ("proveedores", r"\.csv$", 2)]),
     "ar_puertos": ("Argentina: vessel entries and departures at the Port of Buenos Aires and port registers (datos.transporte.gob.ar)", "https://datos.transporte.gob.ar", [
         ("Detalle de entrada y salida de buques", r"\.csv$", 12), ("buques", r"\.csv$", 6), ("puertos", r"\.csv$", 4), ("cargas", r"\.csv$", 4), ("contenedores", r"\.csv$", 4)]),
+    "br_bndes": ("Brazil: BNDES development bank financing operations by client company (dadosabertos.bndes.gov.br)", "https://dadosabertos.bndes.gov.br", [
+        ("Operações de financiamento", r"\.csv$", 3), ("Operações não automáticas", r"\.csv$", 2), ("Operações indiretas automáticas", r"\.csv$", 2), ("Operações de exportação", r"\.csv$", 3), ("Participações acionárias", r"\.csv$", 3), ("Renda variável", r"\.csv$", 3)]),
     "uy_empresas": ("Uruguay: companies created through Empresa en el Día, broadcasting licence holders (open data catalogue)", "https://catalogodatos.gub.uy", [
         ("Creación de Empresas a través de Empresa en el Dia", r"\.csv$", 100),
         ("Titularidad de servicios de difusión de contenido audiovisual", r"\.csv$", 2)]),
