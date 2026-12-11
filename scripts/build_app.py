@@ -356,8 +356,7 @@ COURTS = {  # source id -> (app key, label, kept whole (all years) or by month f
     "ky_courts": ("ky_courts", "Cayman Islands: court judgments and notices", False),
     "jm_supreme": ("jm_supreme", "Jamaica: Supreme Court judgments", False),
     "pr_tspr": ("pr_tspr", "Puerto Rico: Supreme Court opinions", False),
-    # "us_doj" is left out until its collector's search is fixed (the first run kept unrelated releases)
-    "_us_doj_off": ("us_doj", "United States: Justice Department corruption cases tied to Latin America (releases and plea agreements)", True),
+    "us_doj": ("us_doj", "United States: Justice Department corruption cases tied to Latin America (releases and plea agreements)", True),
     "sv_corrupcion": ("sv_corrupcion", "El Salvador: judgments on corruption offences", True),
     "us_courts": ("us_courts", "United States: federal court cases on Latin American companies and people (CourtListener)", True),
 }
