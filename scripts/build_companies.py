@@ -596,6 +596,63 @@ def brazil_paranagua(sh, tmp):
     return n
 
 
+def brazil_santos(sh, tmp):
+    """Brazil: vessel calls at the Port of Santos from the port authority's public pages (expected, anchored, expected
+    passenger ships), kept as dated snapshots: vessel, flag, IMO, shipping agency, loading or discharging, cargo, tonnes,
+    voyage, DUV, terminal, arrival. Searchable by vessel and by shipping agency."""
+    import collections, html as _h
+    X = "https://www.portodesantos.com.br/informacoes-operacionais/operacoes-portuarias/navegacao-e-movimento-de-navios/"
+    calls = {}
+    for f in sorted((x for x in release_assets("br_santos-files") if re.search(r"(esperados|fundeados).*\.html\.gz$", x["name"])), key=lambda x: x["name"]):
+        try:
+            t = gzip.open(fetch(f["url"], tmp / "sts.html.gz"), "rb").read().decode("utf-8", "replace")
+        except Exception:
+            continue
+        snap = (re.search(r"(\d{4}-\d\d-\d\d)", f["name"]) or [0, ""])[1]
+        page = "anchored" if "fundeados" in f["name"] else ("expected (passenger)" if "passageiros" in f["name"] else "expected")
+        x = re.sub(r"(?is)<script.*?</script>|<style.*?</style>", "", t)
+        cell = lambda c: re.sub(r"\s+", " ", _h.unescape(re.sub(r"<[^>]+>", "", re.sub(r"(?i)<br\s*/?>", " / ", c)))).strip(" /")
+        for tb in re.findall(r"(?is)<table[^>]*>(.*?)</table>", x):
+            rows = [[cell(c) for c in re.split(r"(?i)</t[dh]>", r)[:-1]] for r in re.split(r"(?i)</tr>", tb)]
+            hi = next((i for i, r in enumerate(rows[:3]) if r and r[0].startswith("Navio")), None)
+            if hi is None:
+                continue
+            hd = [h.split(" / ")[0].strip() for h in rows[hi]]
+            sec = rows[0][0] if hi and len(rows[0]) == 1 else ""
+            for r in rows[hi + 1:]:
+                if len(r) < len(hd) or not r[0]:
+                    continue
+                d = dict(zip(hd, r))
+                d.update(sec=sec, snap=snap, page=page)
+                k = (d.get("Viagem") or d["Navio"], d.get("Mercadoria") or d.get("Tipo") or "")
+                old = calls.get(k) or {}
+                calls[k] = {**{a: b for a, b in old.items() if b}, **{a: b for a, b in d.items() if b}}
+    if not calls:
+        return 0
+    def line(d):
+        w = d.get("Peso") or ""
+        return "; ".join(v for v in (d["Navio"] + (f" (IMO {d['IMO'].lstrip('0')})" if d.get("IMO") else ""), ("flag " + d["Bandeira"].title()) if d.get("Bandeira") else "",
+                                    {"EMB": "loading", "DESC": "discharging", "EMB / DESC": "loading and discharging"}.get(d.get("Operaç", ""), d.get("Operaç", "")), (d.get("Mercadoria") or d.get("Tipo") or "").capitalize(),
+                                    (w + " t") if w and w != "0" else "", ("terminal " + d["Terminal"]) if d.get("Terminal") else "", ("agency " + d["Agência"]) if d.get("Agência") else "",
+                                    {"Long": "long-haul", "Cabo": "coastal", "Cab": "coastal"}.get(d.get("Nav", ""), ""), ("arrival " + d["Cheg/Arrival"]) if d.get("Cheg/Arrival") else "",
+                                    ("voyage " + d["Viagem"].replace(" / ", "/")) if d.get("Viagem") else "", ("DUV " + d["DUV"]) if d.get("DUV") and d["DUV"] != "0" else "", d["page"] + " on " + d["snap"]) if v)
+    slug = lambda v: re.sub(r"[^A-Z0-9]", "", __import__("unicodedata").normalize("NFKD", v).encode("ascii", "ignore").decode().upper())[:28]
+    groups = collections.defaultdict(list)
+    for d in calls.values():
+        groups[("V", d["Navio"])].append(d)
+        if len(d.get("Agência") or "") >= 3:
+            groups[("A", d["Agência"])].append(d)
+    lab = {"V": "Vessel calling at the Port of Santos", "A": "Shipping agency at the Port of Santos"}
+    for (kind, v), ds in groups.items():
+        ds.sort(key=lambda d: d["snap"] + (d.get("Viagem") or ""), reverse=True)
+        d0 = ds[0]
+        rid = "BRSTS" + kind + slug(v)
+        sh.company("Brazil", {"id": rid, "n": v, "e": lab[kind], "s": f"{len(ds)} vessel call{'s' if len(ds) != 1 else ''} listed by the port authority; latest: {d0['snap']}" + (f"; IMO {d0['IMO'].lstrip('0')}, flag {d0.get('Bandeira', '').title()}" if kind == "V" and d0.get("IMO") else ""),
+                             "k": ", ".join(list(dict.fromkeys((d.get("Mercadoria") or d.get("Tipo") or "").capitalize() for d in ds if d.get("Mercadoria") or d.get("Tipo")))[:6])[:160], "a": "Santos, São Paulo", "x": X + "navios-esperados-carga/", "src": "Brazil Port of Santos vessel calls (port authority)"})
+        sh.detail("Brazil", rid, {"kv": [[d["snap"] + " " + ((d.get("sec") or "").capitalize() or d["page"]), line(d)[:900]] for d in ds[:150]]})
+    return len(groups)
+
+
 def brazil_aneel(sh, tmp):
     """Brazil: the power regulator's open data (ANEEL): every sector agent (generation, transmission, distribution,
     trading) with CNPJ; every power plant with type, fuel, capacity, phase and its owners with their percentages; and the
@@ -2219,7 +2276,7 @@ def main():
         g = globals()
         for name, country, pair in (("peru", "Peru", False), ("argentina", "Argentina", True), ("argentina_bo", "Argentina", False),
                                     ("argentina_rns", "Argentina", False), ("argentina_ddjj", "Argentina", False), ("argentina_bcra", "Argentina", False), ("argentina_afip", "Argentina", False), ("chile", "Chile", False), ("chile_sma", "Chile", False), ("chile_contracts", "Chile", False), ("brazil_contracts", "Brazil", False), ("chile_probidad", "Chile", False),
-                                    ("chile_cmf", "Chile", True), ("brazil", "Brazil", True), ("brazil_cvm", "Brazil", True), ("brazil_tse", "Brazil", False), ("brazil_aneel", "Brazil", False), ("brazil_paranagua", "Brazil", False), ("brazil_cvm_extra", "Brazil", False),
+                                    ("chile_cmf", "Chile", True), ("brazil", "Brazil", True), ("brazil_cvm", "Brazil", True), ("brazil_tse", "Brazil", False), ("brazil_aneel", "Brazil", False), ("brazil_paranagua", "Brazil", False), ("brazil_santos", "Brazil", False), ("brazil_cvm_extra", "Brazil", False),
                                     ("colombia", "Colombia", False), ("paraguay", "Paraguay", False), ("paraguay_sanciones", "Paraguay", False), ("mexico", "Mexico", False),
                                     ("mexico_denue", "Mexico", False), ("ecuador", "Ecuador", False), ("uruguay", "Uruguay", False),
                                     ("dominican_republic", "Dominican Republic", False)):
@@ -2274,6 +2331,10 @@ def main():
         counts["Brazil vessel calls, agencies, operators and grain exporters at the Paraná ports (line-up)"] = brazil_paranagua(sh, tmp)
     except Exception as e:
         errors.append(f"brazil_paranagua: {e!r}"[:300])
+    try:
+        counts["Brazil vessel calls and shipping agencies at the Port of Santos (port authority)"] = brazil_santos(sh, tmp)
+    except Exception as e:
+        errors.append(f"brazil_santos: {e!r}"[:300])
     try:
         counts["Brazil power sector: agents, plants with owners, ownership chains (ANEEL)"] = brazil_aneel(sh, tmp)
     except Exception as e:
