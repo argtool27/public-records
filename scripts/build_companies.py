@@ -332,6 +332,51 @@ def chile_sma(sh, tmp):
     return len(by)
 
 
+def argentina_bcra(sh, tmp):
+    """Argentina: every financial institution on the central bank's public register (BCRA): CUIT, address, type, and its
+    shareholders with their share of capital and votes, directors and officers, external auditors and customer-service
+    officers. People and shareholder companies are searchable by name."""
+    a = sorted((x for x in release_assets("ar_bcra-files") if x["name"].endswith(".jsonl.gz")), key=lambda x: x["name"])
+    if not a:
+        return 0
+    X = "https://www.bcra.gob.ar/entidades-financieras/"
+    def who(d):
+        if not isinstance(d, dict):
+            return str(d), ""
+        nm = next((str(d[k]).strip() for k in ("nombre", "apellido_nombre", "nombre_apellido", "apellido_y_nombres", "razon_social") if d.get(k)), "") or next((str(v).strip() for v in d.values() if isinstance(v, str) and len(v) > 3), "")
+        rest = "; ".join(f"{k.replace('_', ' ')} {v}" for k, v in d.items() if v not in (None, "", nm) and not isinstance(v, (dict, list)) and str(v).strip() != nm)
+        return nm, rest
+    n = 0
+    for line in gzip.open(fetch(a[-1]["url"], tmp / "ar_bcra.jsonl.gz"), "rt", encoding="utf-8"):
+        r = json.loads(line)
+        d = r.get("detail") or {}
+        name = (d.get("nombre") or r.get("name") or "").strip()
+        if len(name) < 3:
+            continue
+        cuit = re.sub(r"\D", "", d.get("cuit") or "")
+        rid = "ARBCRA" + (r.get("code") or "")
+        people = []
+        for key, label in (("shareholders", "Shareholder"), ("directors", "Director or officer"), ("auditors", "External auditor"), ("customer_officers", "Customer-service officer")):
+            v = r.get(key)
+            items = v if isinstance(v, list) else next((x for x in (v or {}).values() if isinstance(x, list)), []) if isinstance(v, dict) else []
+            for it in items:
+                nm, rest = who(it)
+                if len(nm) < 3:
+                    continue
+                if key == "shareholders" and isinstance(it, dict):
+                    rest = "; ".join(x for x in ((f"{it['capital']}% of capital") if it.get("capital") not in (None, "") else "", (f"{it['votos']}% of votes") if it.get("votos") not in (None, "") else "") if x)
+                people.append((nm, label, rest))
+                sh.person("Argentina", {"n": nm, "r": f"{label} of a financial institution supervised by the central bank" + (f": {rest}" if rest else "") + (f" (as of {r['as_of']})" if r.get("as_of") else ""), "co": name,
+                                        "t": (f"{cuit[:2]}-{cuit[2:10]}-{cuit[10:]}" if len(cuit) == 11 else ""), "x": r.get("url") or X})
+        sh.company("Argentina", {"id": rid, "n": name, "t": (f"{cuit[:2]}-{cuit[2:10]}-{cuit[10:]}" if len(cuit) == 11 else ""), "e": "Financial institution (BCRA register)" + (f", {d['tipo']}" if d.get("tipo") else ""),
+                                 "s": f"BCRA entity code {r.get('code')}" + (f"; data as of {r['as_of']}" if r.get("as_of") else ""), "a": (d.get("direccion") or "").strip(),
+                                 "h": "; ".join(x for x in (("Phone " + str(d["telefono"])) if d.get("telefono") else "", ("Website " + str(d["sitio_web"])) if d.get("sitio_web") else "", ("Financial year ends " + str(d["mes_cierre_balance"])) if d.get("mes_cierre_balance") else "") if x),
+                                 "o": "; ".join(f"{nm} ({label}{', ' + rest if rest else ''})" for nm, label, rest in people)[:3000], "x": r.get("url") or X, "src": "Argentina financial institutions and their owners and officers (BCRA)"})
+        sh.detail("Argentina", rid, {"kv": [[k.replace("_", " ").capitalize(), str(v)] for k, v in d.items() if v not in (None, "", [], {}) and not isinstance(v, (dict, list))][:30] + [[label, nm + (": " + rest if rest else "")] for nm, label, rest in people[:150]]})
+        n += 1
+    return n
+
+
 def argentina_afip(sh, tmp):
     """AFIP's list of every tax ID (CUIT) with its name; legal entities are the CUITs starting 30, 33 and 34. Names are cut at 30 characters by AFIP."""
     a = [x for x in release_assets("ar_afip-files") if "apellidoNombreDenominacion" in x["name"]]
@@ -1890,7 +1935,7 @@ def main():
     if only:  # a fast build of some countries; the apps keep every other country's live files
         g = globals()
         for name, country, pair in (("peru", "Peru", False), ("argentina", "Argentina", True), ("argentina_bo", "Argentina", False),
-                                    ("argentina_rns", "Argentina", False), ("argentina_ddjj", "Argentina", False), ("argentina_afip", "Argentina", False), ("chile", "Chile", False), ("chile_sma", "Chile", False), ("chile_probidad", "Chile", False),
+                                    ("argentina_rns", "Argentina", False), ("argentina_ddjj", "Argentina", False), ("argentina_bcra", "Argentina", False), ("argentina_afip", "Argentina", False), ("chile", "Chile", False), ("chile_sma", "Chile", False), ("chile_probidad", "Chile", False),
                                     ("chile_cmf", "Chile", True), ("brazil", "Brazil", True), ("brazil_cvm", "Brazil", True), ("brazil_tse", "Brazil", False),
                                     ("colombia", "Colombia", False), ("paraguay", "Paraguay", False), ("paraguay_sanciones", "Paraguay", False), ("mexico", "Mexico", False),
                                     ("mexico_denue", "Mexico", False), ("ecuador", "Ecuador", False), ("uruguay", "Uruguay", False),
@@ -1909,7 +1954,7 @@ def main():
         counts["Argentina companies (IGJ register)"], counts["Argentina officers and partners (IGJ)"] = c, p
     except Exception as e:
         errors.append(f"argentina: {e!r}"[:300])
-    for label, fn in (("Argentina people in Boletín Oficial company notices", argentina_bo), ("Argentina national company register (RNS, all provinces)", argentina_rns), ("Argentina officials: asset declarations and declared company holdings (Oficina Anticorrupción)", argentina_ddjj), ("Argentina companies (AFIP tax register)", argentina_afip), ("Chile companies (SII and Register of Companies and Partnerships)", chile), ("Chile environmental sanction proceedings by facility (SMA)", chile_sma),
+    for label, fn in (("Argentina people in Boletín Oficial company notices", argentina_bo), ("Argentina national company register (RNS, all provinces)", argentina_rns), ("Argentina officials: asset declarations and declared company holdings (Oficina Anticorrupción)", argentina_ddjj), ("Argentina financial institutions with shareholders, directors and auditors (BCRA)", argentina_bcra), ("Argentina companies (AFIP tax register)", argentina_afip), ("Chile companies (SII and Register of Companies and Partnerships)", chile), ("Chile environmental sanction proceedings by facility (SMA)", chile_sma),
                       ("Colombia companies (chambers of commerce, RUES)", colombia), ("Paraguay companies (DNIT taxpayer register and DNCP state suppliers)", paraguay), ("Paraguay sanctioned and debarred state suppliers (DNCP)", paraguay_sanciones)):
         try:
             counts[label] = fn(sh, tmp)

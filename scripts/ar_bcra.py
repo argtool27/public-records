@@ -19,6 +19,8 @@ def get(u):
         except Exception as e:
             if getattr(e, "code", 0) in (403, 429):
                 raise
+            if 400 <= getattr(e, "code", 0) < 500:
+                return ""
             time.sleep(5 * (i + 1))
     return ""
 
