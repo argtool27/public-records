@@ -1,5 +1,5 @@
-"""Manual probe (round 5): structure of judgment listings (Jamaica, Puerto Rico, Peru TC, El Salvador, Dominican TC),
-and robots.txt of the court sites considered. Read-only."""
+"""Manual probe (round 6): Puerto Rico year pages, El Salvador corruption judgments form, Peru TC systematised case law,
+and the public JSON endpoints that the Ecuador, Costa Rica, Bolivia and Dominican court search pages call. Read-only."""
 import re
 import time
 import urllib.request
@@ -7,36 +7,65 @@ import urllib.request
 UA = "public-records archive (+https://github.com/argtool27/public-records)"
 
 
-def g(u, n=800000):
-    time.sleep(1.2)
+def g(u, n=1500000):
+    time.sleep(1.5)
     r = urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": UA}), timeout=60)
     return r.read(n).decode("utf-8", "replace")
 
 
-def links(u, pat, n=40):
+def show(label, f):
+    print("=====", label)
     try:
-        t = g(u)
-        ls = re.findall(r'<a[^>]+href="([^"#]+)"[^>]*>(.*?)</a>', t, re.S)
-        keep = [(h, re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", x)).strip()[:90]) for h, x in ls if re.search(pat, h + x, re.I)]
-        print("==", u, len(t), "links kept", len(keep))
-        for h, x in keep[:n]:
-            print("   ", h[:160], "|", x)
-        forms = re.findall(r"<form[^>]*>", t)[:5]
-        print("    forms:", forms, "| iframes:", re.findall(r'<iframe[^>]+src="([^"]+)"', t)[:5], "| json-ish:", re.findall(r'["\'](/[^"\']*(?:api|ajax|json|wp-json)[^"\']*)["\']', t)[:8])
+        f()
     except Exception as e:
-        print("==", u, "ERROR", str(e)[:150])
+        print("ERROR", str(e)[:200])
 
 
-links("https://supremecourt.gov.jm/content/judgments", r"judgment|\.pdf|page=|/content/")
-links("https://supremecourt.gov.jm/content/judgments?page=1", r"\.pdf|/content/[a-z0-9-]+-v-|claim|page=", 25)
-links("https://poderjudicial.pr/tribunal-supremo/decisiones-del-tribunal-supremo/", r"\.pdf|decision|tspr|20\d\d")
-links("https://www.tc.gob.pe/jurisprudencia/", r"\.pdf|jurisprudencia|sentencia|busca")
-links("https://www.jurisprudencia.gob.sv/ddj/consulta-de-sentencias-delitos-de-corrupcion/", r"\.pdf|sentencia|corrup|consulta")
-links("https://www.tribunalconstitucional.gob.do/consultas/secretar%C3%ADa/sentencias/", r"\.pdf|sentencia|TC/")
-for site in ("https://juris.pjud.cl", "https://www.saij.gob.ar", "https://dadosabertos.web.stj.jus.br", "https://www.corteconstitucional.gov.co", "https://pesquisa.apps.tcu.gov.br",
-             "https://supremecourt.gov.jm", "https://poderjudicial.pr", "https://www.tc.gob.pe", "https://www.jurisprudencia.gob.sv", "https://www.belizejudiciary.org", "https://judicial.ky", "https://cc.gob.gt"):
-    try:
-        r = g(site + "/robots.txt", 6000)
-        print("## robots", site, "|", re.sub(r"\s+", " ", r)[:400])
-    except Exception as e:
-        print("## robots", site, "ERROR", str(e)[:80])
+def pr():
+    t = g("https://poderjudicial.pr/tribunal-supremo/decisiones-del-tribunal-supremo/decisiones-del-tribunal-supremo-2026/")
+    pdfs = re.findall(r'<a[^>]+href="([^"]+\.pdf)"[^>]*>(.*?)</a>', t, re.S)
+    print(len(pdfs), [(h, re.sub(r"<[^>]+>|\s+", " ", x).strip()[:80]) for h, x in pdfs[:12]])
+    i = t.find(".pdf")
+    print(re.sub(r"\s+", " ", t[max(0, i - 1500):i + 300]))
+
+
+def sv():
+    t = g("https://www.jurisprudencia.gob.sv/ddj/consulta-de-sentencias-delitos-de-corrupcion/")
+    i = t.find("<form method=\"GET\"")
+    print(re.sub(r"\s+", " ", t[i:i + 3000]))
+    t2 = g("https://www.jurisprudencia.gob.sv/ddj/consulta-de-sentencias-delitos-de-corrupcion/?buscar=1")
+    print("rows:", len(re.findall(r"<tr", t2)), re.sub(r"\s+", " ", re.sub(r"(?s)<script.*?</script>", "", t2))[t2.find("<table") if "<table" in t2 else 0:][:1500])
+
+
+def pe():
+    t = g("https://jurisprudencia.sedetc.gob.pe/")
+    print(len(t), sorted(set(re.findall(r'(?:href|src|action)="([^"#]+)"', t)))[:60])
+    for js in re.findall(r'src="([^"]+\.js[^"]*)"', t)[:6]:
+        u = js if js.startswith("http") else "https://jurisprudencia.sedetc.gob.pe/" + js.lstrip("/")
+        try:
+            s = g(u)
+            print("  js", u[:100], sorted(set(re.findall(r'["\'`](/?(?:api|rest|services?)/[A-Za-z0-9_/.-]{3,80})', s)))[:30])
+        except Exception as e:
+            print("  js", u[:100], "ERROR", str(e)[:80])
+
+
+def spa(base, page="/"):
+    t = g(base + page)
+    print(base, len(t), "title:", re.findall(r"<title>(.*?)</title>", t)[:1])
+    for js in re.findall(r'src="([^"]+\.js)"', t)[:8]:
+        u = js if js.startswith("http") else base.rstrip("/") + "/" + js.lstrip("/")
+        try:
+            s = g(u, 6000000)
+            eps = sorted(set(re.findall(r'["\'`]((?:https?://[a-z0-9.-]+)?/[A-Za-z0-9_-]*(?:api|rest|ws|servicio|buscador|search)[A-Za-z0-9_/.-]{0,80})["\'`]', s)))
+            print("  js", u.rsplit("/", 1)[-1][:60], len(s), eps[:40])
+        except Exception as e:
+            print("  js", u[:100], "ERROR", str(e)[:80])
+
+
+show("puerto rico", pr)
+show("el salvador", sv)
+show("peru tc", pe)
+show("ecuador cc", lambda: spa("https://buscador.corteconstitucional.gob.ec", "/buscador-externo/principal"))
+show("costa rica nexus", lambda: spa("https://nexuspj.poder-judicial.go.cr"))
+show("bolivia tcp", lambda: spa("https://buscador.tcpbolivia.bo"))
+show("dominican tc", lambda: print(re.findall(r'(?:url|fetch|ajax)\s*[:(]\s*["\']([^"\']+)', g("https://www.tribunalconstitucional.gob.do/consultas/secretar%C3%ADa/sentencias/"))[:20]))
