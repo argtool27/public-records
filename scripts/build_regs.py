@@ -376,6 +376,18 @@ def _w(x):
     return re.sub(r"_", " ", str(x or "")).strip().capitalize()
 
 
+def _v(x):
+    """A PDN value may be a string, a {clave, valor} pair, or that pair as a JSON string."""
+    if isinstance(x, str) and x.startswith("{"):
+        try:
+            x = json.loads(x)
+        except ValueError:
+            pass
+    if isinstance(x, dict):
+        return str(x.get("valor") or x.get("clave") or "")
+    return str(x or "")
+
+
 def mx_pdn(folder):
     C = "Mexico"
     X = "https://www.plataformadigitalnacional.org/sancionados"
@@ -392,12 +404,12 @@ def mx_pdn(folder):
             if company:
                 name = clean(g.get("nombreRazonSocial") or "")
             else:
-                name = clean(" ".join(str(g.get(k) or "") for k in ("nombres", "primerApellido", "segundoApellido")))
+                name = clean(" ".join(_v(g.get(k)) for k in ("nombres", "primerApellido", "segundoApellido")))
             if not name:
                 continue
             w = r.get("dondeCometioLaFalta") or {}
-            body = clean(w.get("nombreEntePublico") or (r.get("entePublico") or {}).get("nombre") or "")
-            state = MX_STATES.get(str(w.get("entidadFederativa") or ""), "")
+            body = clean(_v(w.get("nombreEntePublico")) or _v((r.get("entePublico") or {}).get("nombre")))
+            state = MX_STATES.get(_v(w.get("entidadFederativa")), "")
             offences = "; ".join(x for x in (_w(fc.get("clave")) + (f" ({fc.get('valor')})" if fc.get("valor") else "") for fc in r.get("faltaCometida") or []) if x)
             facts = " ".join(clean(fc.get("descripcionHechos") or "") for fc in r.get("faltaCometida") or [])[:600]
             norms = "; ".join(f"{nn.get('nombreNormatividad') or ''} art. {nn.get('articulo') or ''}" + (f" fr. {nn.get('fraccion')}" if nn.get("fraccion") else "") for fc in r.get("faltaCometida") or [] for nn in fc.get("normatividadInfringida") or [])
@@ -421,7 +433,11 @@ def mx_pdn(folder):
             row = [res.get("fechaResolucion") or r.get("fecha") or (r.get("date_created") or "")[:10], label, offences, body + (f" ({state})" if state else ""), clean(res.get("autoridadResolutora") or ""),
                    "; ".join(sanc), norms, facts, links, r.get("expediente") or "", r.get("_provider_name") or r.get("_provider") or ""]
             emp = r.get("empleoCargoComision") or {}
-            post = clean(emp.get("nombre") or emp.get("denominacion") or "") if isinstance(emp, dict) else ""
+            post = clean(_v(emp.get("denominacion")) or _v(emp.get("nombre"))) if isinstance(emp, dict) else ""
+            if isinstance(emp, dict) and _v(emp.get("nivelJerarquico")):
+                post = (post + ", " if post else "") + _w(_v(emp.get("nivelJerarquico")))
+            if isinstance(emp, dict) and not body:
+                body = clean(_v(emp.get("nombreEntePublico")))
             if company:
                 rfc = (g.get("rfc") or "").strip()
                 key = rfc or bc._pkey(name)
@@ -429,9 +445,9 @@ def mx_pdn(folder):
                 dm = g.get("domicilioMexico") or {}
                 de = g.get("domicilioExtranjero") or {}
                 if dm:
-                    e["addr"] = ", ".join(x for x in (" ".join(str(dm.get(k) or "") for k in ("tipoVialidad", "nombreVialidad", "numeroExterior", "numeroInterior")).strip(), dm.get("coloniaLocalidad"), dm.get("municipioAlcaldia"), MX_STATES.get(str(dm.get("entidadFederativa") or "")), dm.get("codigoPostal")) if x)
+                    e["addr"] = ", ".join(x for x in (" ".join(_v(dm.get(k)) for k in ("tipoVialidad", "nombreVialidad", "numeroExterior", "numeroInterior")).strip(), _v(dm.get("coloniaLocalidad")), _v(dm.get("municipioAlcaldia")), MX_STATES.get(_v(dm.get("entidadFederativa")), _v(dm.get("entidadFederativa"))), _v(dm.get("codigoPostal"))) if x)
                 elif de:
-                    e["addr"] = ", ".join(str(x) for x in (de.get("calle"), de.get("ciudad"), de.get("provincia"), de.get("pais")) if x)
+                    e["addr"] = ", ".join(_v(x) for x in (de.get("calle"), de.get("ciudad"), de.get("provincia"), de.get("pais")) if x)
                 e["rows"].append(row)
                 if inh: e["inh"] = inh
             else:
