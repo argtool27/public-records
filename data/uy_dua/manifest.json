@@ -1,0 +1,11 @@
+{
+ "source": "Uruguay: customs declarations by importer and exporter (DNA, DUA diarios)",
+ "years": {
+  "2026": {
+   "asset": "uy_dua_2026.jsonl.gz",
+   "complete": true,
+   "traders": 18500,
+   "updated": "2026-12-11T03:15:55+00:00"
+  }
+ }
+}
