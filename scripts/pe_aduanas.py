@@ -68,7 +68,7 @@ def week(tag, files):
         a["decl"].add(key); a["items"] += 1; a["fob"] += v; a["kg"] += kg; a["ncm"][ncm] += v; a["desc"].setdefault(ncm, r["DESC_COMER"][:70]); a["country"][r["PAIS_ORIGE"]] += v
         a["port"][r["PUER_EMBAR"]] += v; a["office"][r["CODI_ADUAN"]] += 1
         for nm, sv in sup.pop(key, {}).items():
-            a["sup"][nm] += sv
+            a["sup"][(nm, r["PAIS_ORIGE"])] += sv   # the supplier with the country of origin on the same declaration
         if ncm[:2] == "27":
             e = a["energy"].setdefault((r["FECH_INGSI"][:6], ncm[:6], r["PAIS_ORIGE"]), [0.0, 0.0]); e[0] += v; e[1] += kg
     for r in dbf(files.get("x", b"")) if "x" in files else []:
@@ -79,7 +79,7 @@ def week(tag, files):
         v, kg, ncm = num(r["VFOBSERDOL"]), num(r["VPESNET"]), r["PART_NANDI"].zfill(10)[:8]
         a["decl"].add(key); a["items"] += 1; a["fob"] += v; a["kg"] += kg; a["ncm"][ncm] += v; a["desc"].setdefault(ncm, r["DCOM"][:70]); a["country"][r["CPAIDES"]] += v; a["port"][r["CPUEDES"]] += v; a["office"][r["CADU"]] += 1
         if r.get("DNOMCON"):
-            a["sup"][r["DNOMCON"]] += v
+            a["sup"][(r["DNOMCON"], r["CPAIDES"])] += v
         if ncm[:2] == "27":
             e = a["energy"].setdefault((r["FNUM"][:6], ncm[:6], r["CPAIDES"]), [0.0, 0.0]); e[0] += v; e[1] += kg
     p = pathlib.Path(f"/tmp/{SID}_{tag}.jsonl.gz")
@@ -87,7 +87,7 @@ def week(tag, files):
         for a in agg.values():
             top = lambda c, n=8: [[k, round(v)] for k, v in c.most_common(n) if k]
             fh.write(json.dumps({"week": tag, "name": a["name"], "doc": a["doc"], "doc_type": a["doc_type"], "flow": a["flow"], "declarations": len(a["decl"]), "items": a["items"], "fob": round(a["fob"]), "kg": round(a["kg"]),
-                                 "ncm": [[k, round(v), a["desc"].get(k, "")] for k, v in a["ncm"].most_common(12)], "countries": top(a["country"]), "ports": top(a["port"], 5), "offices": top(a["office"], 4), "partners": top(a["sup"], 10),
+                                 "ncm": [[k, round(v), a["desc"].get(k, "")] for k, v in a["ncm"].most_common(12)], "countries": top(a["country"]), "ports": top(a["port"], 5), "offices": top(a["office"], 4), "partners": [[k[0], round(v2), k[1]] for k, v2 in a["sup"].most_common(10) if k[0]],
                                  **({"energy": [[m, h, c, round(x[0]), round(x[1])] for (m, h, c), x in sorted(a["energy"].items())]} if a["energy"] else {})}, ensure_ascii=False) + "\n")
     return p, len(agg)
 

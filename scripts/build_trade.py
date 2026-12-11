@@ -608,7 +608,7 @@ def peru_customs(sh, folder):
                 e["ctry"][(fl, k)] += v
             for k, v in r["ports"]:
                 e["port"][(fl, k)] += v
-            for k, v in r["partners"]:
+            for k, v, *c in r["partners"]:   # newer weekly files carry the partner's country as a third item
                 e["par"][(fl, k)] += v
             for m, h, c, v2, kg in r.get("energy", []):
                 e["en"].append([f"{m[:4]}-{m[4:6]}", fl, f"{ET[energy_type(h)]} ({h})", cn(c), f"{kg:,}", f"{v2:,}"]); e.setdefault("ecodes", collections_Counter())[h] += v2
