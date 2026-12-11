@@ -242,9 +242,73 @@ def brazil_rntrc(sh, folder):
     return n
 
 
+PSM_EN = {"Convocatoria para Asambleas Generales": "Shareholders' meeting called", "Estructura Accionaria": "Share-register notice (current share structure recorded)",
+          "Identificación de la persona o grupo de personas consideradas como Beneficiario Controlador.": "Controlling beneficiary identified",
+          "Informe anual sobre la situación financiera de SAS": "SAS annual financial report", "Balance (liquidación)": "Liquidation balance sheet",
+          "Reducción del Capital Social": "Capital reduction", "Estados Financieros, Notas y Dictamen de los Comisarios": "Financial statements and statutory auditors' report",
+          "Acuerdo de Transformación": "Change of company form", "Acuerdo de Asamblea Sobre Aumento de Capital Social": "Capital increase",
+          "Acuerdos Sobre Fusión, Último Balance de Cada Sociedad, Sistema Establecido para la Extinción de su Pasivo": "Merger",
+          "Aviso de suscripción y pago de la totalidad del capital social": "Capital fully subscribed and paid",
+          "Transmisión de dominio o constitución de derechos sobre títulos representativos de partes sociales o acciones.": "Transfer of shares or rights over shares",
+          "Resolución de Escisión": "Spin-off (escisión)", "Acuerdo sobre Distribución Parcial (liquidación)": "Partial distribution in liquidation"}
+
+
+def mexico_psm(sh, folder):
+    """Mexico: company notices published in the Secretaría de Economía's PSM system since 2015. One record per company with
+    every notice it published (type, number, date) and, where the notice document has been fetched, its text (company RFC
+    and the legal representative who filed it; individuals' RFC numbers are removed)."""
+    import gzip, glob
+    cos, docs = {}, {}
+    for f in sorted(glob.glob(os.path.join(folder, "mx_psm_docs_*.jsonl.gz"))):
+        for line in gzip.open(f, "rt", encoding="utf-8"):
+            d = json.loads(line)
+            docs[d["num"]] = d
+    for f in sorted(glob.glob(os.path.join(folder, "mx_psm_index_*.jsonl.gz"))):
+        for line in gzip.open(f, "rt", encoding="utf-8"):
+            r = json.loads(line)
+            name = re.sub(r"\s+", " ", r.get("company") or "").strip()
+            if len(name) < 3:
+                continue
+            e = cos.setdefault(bc._pkey(name), {"n": name, "rows": {}})
+            d = r.get("date", "")
+            ymd = f"{d[6:10]}-{d[3:5]}-{d[0:2]}" if len(d) >= 10 else d
+            e["rows"][r["num"]] = [ymd, PSM_EN.get(r["type"], r["type"]), r["type"], r["num"]]
+    for k, e in cos.items():
+        rid = "MXP" + hashlib.sha1(k.encode()).hexdigest()[:12]
+        rows = sorted(e["rows"].values(), reverse=True)
+        kinds = {}
+        for x in rows:
+            kinds[x[1]] = kinds.get(x[1], 0) + 1
+        rfc, reps, texts = "", [], []
+        for x in rows:
+            d = docs.get(x[3])
+            if not d or not d.get("text"):
+                continue
+            t = d["text"]
+            m = re.search(r"con RFC ([A-ZÑ&]{3}\d{6}[A-Z0-9]{3})\b", t)
+            rfc = rfc or (m.group(1) if m else "")
+            m = re.search(r"publicaci[oó]n realizada por ([A-ZÁÉÍÓÚÑ ,.'-]{5,80}?),? con RFC", t)
+            if m and m.group(1).strip().title() not in reps:
+                reps.append(m.group(1).strip().title())
+            body = re.sub(r"\s+", " ", t.split("PUBLICACIÓN", 1)[-1]).strip()[:1500]
+            texts.append([x[0], x[1], body])
+        sh.company("Mexico", {"id": rid, "n": e["n"], "t": ("RFC " + rfc) if rfc else "", "s": f"{len(rows)} company notice{'s' if len(rows) != 1 else ''} in PSM, latest {rows[0][0]}",
+                              "k": "; ".join(f"{k} ({v})" for k, v in sorted(kinds.items(), key=lambda kv: -kv[1])[:3])[:160],
+                              "o": "; ".join(f"{r} (Legal representative who filed a notice)" for r in reps[:6]),
+                              "x": "https://psm.economia.gob.mx/PSM/", "src": "PSM company notices (Secretaría de Economía)"})
+        sh.detail("Mexico", rid, {"kv": [["Notices published", str(len(rows))]] + ([["Legal representative(s) named in notices", "; ".join(reps)]] if reps else []),
+                                  "nt": rows[:150], "ntx": texts[:20]})
+        for r in reps[:6]:
+            sh.person("Mexico", {"n": r, "co": e["n"], "r": "Legal representative (filed a PSM notice)", "t": ("RFC " + rfc) if rfc else "", "x": "https://psm.economia.gob.mx/PSM/",
+                                 "src": "PSM company notices (Secretaría de Economía)"})
+    return len(cos)
+
+
 META = {"Brazil": {"ac": {"title": "Aircraft", "src": "ANAC Registro Aeronáutico Brasileiro (RAB) open data; owners' CPF numbers are not kept", "cols": RAB_COLS},
                    "cc": {"title": "Fuel storage and loading contracts approved by ANP", "src": "ANP: storage-space and loading contracts between distributors", "cols": ["Contract", "Role", "Counterparty", "Facility (municipality/state)", "Volume (m3)", "Approval act", "ANP process"]},
                    "gas": {"title": "Natural-gas facility authorisations", "src": "ANP: authorisations to build and operate natural-gas facilities", "cols": ["Authorisation", "Facility type", "Facility", "Section", "Capacity / length", "Act", "Granted"]}},
+        "Mexico": {"nt": {"title": "Company notices published", "src": "PSM, Sistema Electrónico de Publicaciones de Sociedades Mercantiles (Secretaría de Economía); search the number at psm.economia.gob.mx to open the notice", "cols": ["Date", "Notice", "Type as published", "Publication number"]},
+                   "ntx": {"title": "Notice texts collected so far", "src": "PSM notice documents; individuals' RFC numbers removed", "cols": ["Date", "Notice", "Text"]}},
         "Colombia": {"mt": {"title": "Mining titles and areas", "src": "ANM RUCOM (authorised operators) and National Mining Register annotations, via datos.gov.co", "cols": ["File", "Role", "Minerals", "Municipalities", "Departments", "Modality", "Legal status", "Latest annotation", "Annotations"]},
                      "rc": {"title": "RUCOM certificates", "src": "ANM RUCOM: certified mineral traders, consumers and processing plants", "cols": ["Filing", "Type", "Minerals", "Status"]}}}
 
@@ -255,7 +319,8 @@ def main():
     sh, counts, errors = bc.Shards(), {}, []
     bc.DT_META.clear(); bc.DT_META.update(META)
     for label, key, fn in (("Brazil aircraft owners and operators (ANAC RAB)", "br_rab", brazil_rab), ("Colombia mining title holders and mineral traders (ANM RUCOM)", "co_rucom", colombia_rucom),
-                           ("Brazil fuel distributors and gas facilities (ANP)", "br_anp", brazil_anp), ("Brazil road cargo transport companies (ANTT RNTRC)", "br_rntrc", brazil_rntrc)):
+                           ("Brazil fuel distributors and gas facilities (ANP)", "br_anp", brazil_anp), ("Brazil road cargo transport companies (ANTT RNTRC)", "br_rntrc", brazil_rntrc),
+                           ("Mexico companies with published notices (PSM)", "mx_psm", mexico_psm)):
         if key not in inputs:
             continue
         try:
