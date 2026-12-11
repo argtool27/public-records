@@ -2,7 +2,7 @@
  "errors": [],
  "files": {
   "https://cdn.tse.jus.br/estatistica/sead/odsele/bem_candidato/bem_candidato_2022.zip": {
-   "last_checked": "2026-12-10T23:54:27+00:00",
+   "last_checked": "2026-12-11T20:11:46+00:00",
    "versions": [
     {
      "asset": "2026-12-10_553bcf4c24_bem_candidato_2022.zip",
@@ -17,11 +17,18 @@
      "fetched": "2026-12-10T23:54:27+00:00",
      "sha256": "070ecac4d5d08dfce35713c4efb55f5dca8751e563b0cef3b2c43dc78b8fcb47",
      "stored": true
+    },
+    {
+     "asset": "2026-12-11_a114b10421_bem_candidato_2022.zip",
+     "bytes": 5386345,
+     "fetched": "2026-12-11T20:11:46+00:00",
+     "sha256": "a114b10421770e4bce15268f2db2dfd294207bd9f98910a8f8cfca6049a0f893",
+     "stored": true
     }
    ]
   },
   "https://cdn.tse.jus.br/estatistica/sead/odsele/bem_candidato/bem_candidato_2024.zip": {
-   "last_checked": "2026-12-10T23:54:36+00:00",
+   "last_checked": "2026-12-11T20:11:53+00:00",
    "versions": [
     {
      "asset": "2026-12-10_9cb7b504d5_bem_candidato_2024.zip",
@@ -36,11 +43,18 @@
      "fetched": "2026-12-10T23:54:36+00:00",
      "sha256": "c57f184a08015c882ffbd2d233333b6273bcffbda3c2db40f8b97b130fce5074",
      "stored": true
+    },
+    {
+     "asset": "2026-12-11_5248534dc8_bem_candidato_2024.zip",
+     "bytes": 44253403,
+     "fetched": "2026-12-11T20:11:53+00:00",
+     "sha256": "5248534dc82e0c1d191a3805f56c147c0bd848ac6bd54b1b74be56af7f201f6a",
+     "stored": true
     }
    ]
   },
   "https://cdn.tse.jus.br/estatistica/sead/odsele/consulta_cand/consulta_cand_2022.zip": {
-   "last_checked": "2026-12-10T23:54:43+00:00",
+   "last_checked": "2026-12-11T20:11:58+00:00",
    "versions": [
     {
      "asset": "2026-12-10_8ee8d0130b_consulta_cand_2022.zip",
@@ -55,11 +69,18 @@
      "fetched": "2026-12-10T23:54:43+00:00",
      "sha256": "96ed68155dbd291b8a1d4ce9081d08deab1032c593e8416bc1b1657cbc035280",
      "stored": true
+    },
+    {
+     "asset": "2026-12-11_f01d92081f_consulta_cand_2022.zip",
+     "bytes": 5012239,
+     "fetched": "2026-12-11T20:11:58+00:00",
+     "sha256": "f01d92081fb8536fac2008f198d25cb627c879249676a2e72e47984809140b8f",
+     "stored": true
     }
    ]
   },
   "https://cdn.tse.jus.br/estatistica/sead/odsele/consulta_cand/consulta_cand_2024.zip": {
-   "last_checked": "2026-12-10T23:54:57+00:00",
+   "last_checked": "2026-12-11T20:12:08+00:00",
    "versions": [
     {
      "asset": "2026-12-10_5ec3a65d28_consulta_cand_2024.zip",
@@ -74,11 +95,18 @@
      "fetched": "2026-12-10T23:54:57+00:00",
      "sha256": "aa966791990c9003a03a47caed847c6423ccf977666c22dbb8d602e246e516a1",
      "stored": true
+    },
+    {
+     "asset": "2026-12-11_efd27a5b24_consulta_cand_2024.zip",
+     "bytes": 78712730,
+     "fetched": "2026-12-11T20:12:08+00:00",
+     "sha256": "efd27a5b2486d851653a9997878ca97e5abc8dfc075e2f3a1d01d6137b53c4c5",
+     "stored": true
     }
    ]
   }
  },
- "last_run": "2026-12-11T18:11:01+00:00",
+ "last_run": "2026-12-11T20:12:08+00:00",
  "links_seen": [
   "https://cdn.tse.jus.br/estatistica/sead/odsele/bem_candidato/bem_candidato_2022.zip",
   "https://cdn.tse.jus.br/estatistica/sead/odsele/bem_candidato/bem_candidato_2024.zip",
