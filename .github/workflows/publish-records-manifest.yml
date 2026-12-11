@@ -1,0 +1,38 @@
+name: Publish records manifest from a build (manual)
+
+# For a "Build app data" run whose records job has finished while its companies job is still running: publish that
+# run's records manifest now, keeping the current company entries. The run's own publish job merges again later.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id: { description: "Build app data run id", required: true }
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: records-manifest
+          path: /tmp/rec
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ secrets.GH_PAT || github.token }}
+      - env:
+          GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
+        run: |
+          curl -sSfL -o /tmp/old.json https://github.com/argtool27/public-records/releases/download/app-data/manifest.json || echo '{}' > /tmp/old.json
+          python3 - <<'PY'
+          import json, sys
+          old = json.load(open("/tmp/old.json"))
+          new = json.load(open("/tmp/rec/manifest.json"))
+          if new.get("built_at", "") <= old.get("built_at", ""):
+              print("live manifest is newer or the same:", old.get("built_at"), ">=", new.get("built_at")); sys.exit(1)
+          new["companies"] = old.get("companies", {})
+          json.dump(new, open("/tmp/manifest.json", "w"), ensure_ascii=False)
+          print(new["built_at"], new["documents"], "documents")
+          PY
+          gh release upload app-data /tmp/manifest.json --clobber -R ${{ github.repository }}
