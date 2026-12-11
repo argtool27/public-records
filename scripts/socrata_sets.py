@@ -19,6 +19,9 @@ SETS = {
         "anotaciones": "si2v-pbq5",      # National Mining Register annotations on titles
         "regalias": "r85m-vv6c",         # royalties paid and volumes by project
     }),
+    "co_sanciones": ("Colombia: fines and sanctions on state contractors (SECOP)", {
+        "multas_secop1": "4n4q-k399",   # fines and sanctions imposed on contractors, SECOP I
+    }),
     "co_normas": ("Colombia: national legislation indexes (Presidencia, SUIN-Juriscol)", {
         "presidencia": "88h2-dykw",      # laws, decrees and other national norms published by the Presidency
         "suin": "fiev-nid6",             # norms loaded in SUIN-Juriscol (Ministry of Justice)
