@@ -1,5 +1,8 @@
 {
- "errors": [],
+ "errors": [
+  "2026-12-11T11:09:47+00:00 https://datos.jus.gob.ar/dataset/da045e06-35cb-4bdd-9b5e-ddee6712c86c/resource/dc840e68-86fc-405f-87b6-904d292891ff/download/igj-autoridades-muestreo.csv: <urlopen error [Errno 104] Connection reset by peer>",
+  "2026-12-11T11:15:00+00:00 https://datos.jus.gob.ar/dataset/da045e06-35cb-4bdd-9b5e-ddee6712c86c/resource/f14d538e-455a-45df-b5d7-b01ca9d25eb9/download/igj-2025-semestre-1.zip: <urlopen error [Errno 104] Connection reset by peer>"
+ ],
  "files": {
   "https://datos.jus.gob.ar/dataset/031d3827-927e-47af-b679-7fda70aa44a7/resource/1245e448-f3e3-4658-9258-1c78b600d4ca/download/poderes-judiciales-causas-no-penales-2013-2023.zip": {
    "last_checked": "2026-12-10T20:04:43+00:00",
@@ -638,7 +641,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/30f36834-49f0-4d9e-91d9-33621fb52b6d/resource/30558188-9c77-41cb-8c83-06f3bb84b0bf/download/igj-autoridades-genero-202603.csv": {
-   "last_checked": "2026-12-10T14:58:12+00:00",
+   "last_checked": "2026-12-11T11:09:11+00:00",
    "versions": [
     {
      "asset": "2026-12-09_9fc208f83c_igj-autoridades-genero-202603.csv",
@@ -2006,7 +2009,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/da045e06-35cb-4bdd-9b5e-ddee6712c86c/resource/101ebb5b-bbb6-43b9-8929-27ab620443d5/download/igj-2026-semestre-1.zip": {
-   "last_checked": "2026-12-10T15:03:36+00:00",
+   "last_checked": "2026-12-11T11:12:26+00:00",
    "versions": [
     {
      "asset": "2026-12-09_4fc3fc82f9_igj-2026-semestre-1.zip",
@@ -2018,7 +2021,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/da045e06-35cb-4bdd-9b5e-ddee6712c86c/resource/3be34cd6-7515-4b13-80b3-c83c7fc6579b/download/igj-asambleas-muestreo.csv": {
-   "last_checked": "2026-12-10T14:58:30+00:00",
+   "last_checked": "2026-12-11T11:09:54+00:00",
    "versions": [
     {
      "asset": "2026-12-09_d045664df7_igj-asambleas-muestreo.csv",
@@ -2078,7 +2081,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/da045e06-35cb-4bdd-9b5e-ddee6712c86c/resource/508d3b3a-cd5b-4208-a27f-68846fb5fc86/download/igj-2026-semestre-2.zip": {
-   "last_checked": "2026-12-10T15:02:05+00:00",
+   "last_checked": "2026-12-11T11:11:53+00:00",
    "versions": [
     {
      "asset": "2026-12-09_f608761af9_igj-2026-semestre-2.zip",
@@ -2102,7 +2105,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/da045e06-35cb-4bdd-9b5e-ddee6712c86c/resource/6652404c-7de4-45b5-8344-80f4bcc200f7/download/igj-entidades-muestreo.csv": {
-   "last_checked": "2026-12-10T14:58:16+00:00",
+   "last_checked": "2026-12-11T11:09:21+00:00",
    "versions": [
     {
      "asset": "2026-12-09_ff9c940526_igj-entidades-muestreo.csv",
@@ -2114,7 +2117,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/da045e06-35cb-4bdd-9b5e-ddee6712c86c/resource/7849ffd0-4a00-4223-acf7-0cce652fb949/download/igj-balances-muestreo.csv": {
-   "last_checked": "2026-12-10T14:58:23+00:00",
+   "last_checked": "2026-12-11T11:09:43+00:00",
    "versions": [
     {
      "asset": "2026-12-09_4dc8580905_igj-balances-muestreo.csv",
@@ -2198,7 +2201,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/da045e06-35cb-4bdd-9b5e-ddee6712c86c/resource/c8da9549-ad13-4143-a192-56c2810bf39c/download/igj-domicilios-muestreo.csv": {
-   "last_checked": "2026-12-10T14:58:19+00:00",
+   "last_checked": "2026-12-11T11:09:35+00:00",
    "versions": [
     {
      "asset": "2026-12-09_691ace5001_igj-domicilios-muestreo.csv",
@@ -2294,7 +2297,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/da045e06-35cb-4bdd-9b5e-ddee6712c86c/resource/fbcb0917-d298-479b-8fda-c314b4af33eb/download/igj-2025-semestre-2.zip": {
-   "last_checked": "2026-12-10T15:09:45+00:00",
+   "last_checked": "2026-12-11T11:14:55+00:00",
    "versions": [
     {
      "asset": "2026-12-09_bb8a553402_igj-2025-semestre-2.zip",
@@ -2582,7 +2585,7 @@
    ]
   }
  },
- "last_run": "2026-12-11T09:27:50+00:00",
+ "last_run": "2026-12-11T11:15:00+00:00",
  "links_seen": [
   "https://datos.jus.gob.ar/dataset/30f36834-49f0-4d9e-91d9-33621fb52b6d/resource/30558188-9c77-41cb-8c83-06f3bb84b0bf/download/igj-autoridades-genero-202603.csv",
   "https://datos.jus.gob.ar/dataset/da045e06-35cb-4bdd-9b5e-ddee6712c86c/resource/6652404c-7de4-45b5-8344-80f4bcc200f7/download/igj-entidades-muestreo.csv",
