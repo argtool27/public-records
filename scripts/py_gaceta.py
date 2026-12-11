@@ -68,6 +68,8 @@ def main():
     man = load(f"{SID}/manifest.json", {"source": TITLE, "years": {}})
     for year in range(dt.date.today().year, 1989, -1):
         y = man["years"].setdefault(str(year), {})
+        if y.get("v") != 2:   # earlier runs saved gazettes without their text
+            y.clear()
         if y.get("complete") and year != dt.date.today().year:
             continue
         if time.time() > DEADLINE:
@@ -91,6 +93,8 @@ def main():
                 got, _ = notices(gid)
             except Exception as e:
                 print("stopped", year, gid, repr(e)[:200]); break
+            if got and not any(r["chars"] for r in got):
+                print("no text read from", gid, "- stopping (PDF reader missing?)"); break
             rows += got; done.add(gid)
         with gzip.open(p, "wt", encoding="utf-8") as fh:
             for r in rows:
@@ -98,7 +102,7 @@ def main():
         store_release(f"{SID}-files", TITLE, p)
         subprocess.run(["gh", "release", "upload", f"{SID}-files", str(p), "--clobber"], capture_output=True)
         full = len(done) >= len(ids)
-        man["years"][str(year)] = {"complete": full, "gazettes": len(ids), "done": sorted(done) if not full or year == dt.date.today().year else [], "with_text": sum(1 for r in rows if r["chars"] > 500), "asset": p.name, "updated": now()}
+        man["years"][str(year)] = {"v": 2, "complete": full, "gazettes": len(ids), "done": sorted(done) if not full or year == dt.date.today().year else [], "with_text": sum(1 for r in rows if r["chars"] > 500), "asset": p.name, "updated": now()}
         save(f"{SID}/manifest.json", man)
         print(year, len(ids), len(done), len(rows), man["years"][str(year)]["with_text"])
         if not full:
