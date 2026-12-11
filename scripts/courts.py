@@ -386,7 +386,49 @@ def wp_pdfs(sid):
     st.close(extra)
 
 
+# ---------------------------------------------------------------- United States, federal courts (CourtListener / RECAP)
+US_QUERIES = ["Odebrecht", "Novonor", "Braskem", "Petrobras", "Petroleo Brasileiro", "Americanas", "Banco Master", "Vorcaro", "Saab Moran", "Petroleos de Venezuela",
+              "PDVSA", "Citgo", "Crystallex", "Pemex", "Petroleos Mexicanos", "Garcia Luna", "Embraer", "Eletrobras", "JBS", "J&F Investimentos", "Vale S.A.",
+              "Oi S.A.", "LATAM Airlines", "Aeromexico", "Ecopetrol", "Petroecuador", "Vitol", "Trafigura", "Gunvor", "Glencore", "Lava Jato", "FIFA",
+              "Republica Argentina", "Argentine Republic", "YPF", "Republic of Peru", "Republic of Colombia", "Bolivarian Republic of Venezuela", "Republic of Guatemala",
+              "Republic of Honduras", "Hernandez Alvarado", "Republic of Panama", "Dominican Republic", "Republic of Ecuador", "Grupo Televisa", "Banco do Brasil",
+              "Itau", "Bradesco", "Cemex", "Grupo Mexico", "Sinaloa", "Cartel", "Mossack Fonseca"]
+CL = "https://www.courtlistener.com/api/rest/v4/search/?type=d&case_name={q}&order_by=dateFiled%20desc&filed_after=2010-01-01"
+
+
+def us_courts():
+    st = Store("us_courts")
+    for q in US_QUERIES:
+        url = CL.format(q=urllib.parse.quote(f'"{q}"'))
+        pages = 0
+        while url and pages < 5 and left() > 240:
+            try:
+                j = jget(url, timeout=90, pause=13)  # anonymous use: stay well under the free rate limit
+            except Stop:
+                break
+            except Exception as e:
+                print("courtlistener", q, str(e)[:200]); break
+            for x in j.get("results") or []:
+                did = x.get("docket_id")
+                rid = f"CL{did}"
+                old = st.recs.get(rid, {})
+                parties = x.get("party") or []
+                st.put({"id": rid, "country": "United States", "court": x.get("court") or x.get("court_id", ""), "kind": "Federal court case (docket)",
+                        "date": x.get("dateFiled") or "", "case": x.get("docketNumber", ""), "judge": x.get("assignedTo") or "",
+                        "title": f"{x.get('caseName', '')} ({x.get('court_citation_string') or x.get('court_id', '')} {x.get('docketNumber', '')})",
+                        "summary": "; ".join(s for s in [f"Filed {x.get('dateFiled')}" if x.get("dateFiled") else "", f"terminated {x.get('dateTerminated')}" if x.get("dateTerminated") else "open",
+                                                        x.get("cause") or "", x.get("suitNature") or "", ("Parties: " + ", ".join(parties[:20])) if parties else ""] if s),
+                        "url": "https://www.courtlistener.com" + (x.get("docket_absolute_url") or f"/docket/{did}/docket/"),
+                        "matched_terms": sorted(set(old.get("matched_terms", [])) | {q}), "fields": {k: v for k, v in x.items() if k != "recap_documents"},
+                        "documents": [{k: d.get(k) for k in ("description", "short_description", "document_number", "entry_date_filed", "absolute_url", "is_available", "page_count") if d.get(k) not in (None, "")}
+                                      for d in (x.get("recap_documents") or [])][:50]})
+            url = j.get("next")
+            pages += 1
+        print("courtlistener", q, pages, "pages")
+    st.close()
+
+
 if __name__ == "__main__":
     sid = sys.argv[1]
-    fn = {"br_stj": br_stj, "co_cc": co_cc, "ar_saij": ar_saij, "br_tcu": br_tcu}.get(sid)
+    fn = {"br_stj": br_stj, "co_cc": co_cc, "ar_saij": ar_saij, "br_tcu": br_tcu, "us_courts": us_courts}.get(sid)
     fn() if fn else wp_pdfs(sid)
