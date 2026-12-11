@@ -1,0 +1,137 @@
+name: Build records app data
+
+# The records (documents) part of the app data, built on its own so it never waits for the company-register build, which
+# can run for hours. Same steps as before; the combined manifest is published as soon as the records are built, keeping
+# the live company entries (the company build keeps the live records entries in the same way).
+on:
+  workflow_dispatch:
+    inputs:
+      index:
+        description: "Rebuild the search index now (any value)"
+        required: false
+  schedule:
+    - cron: "12 * * * *"
+  workflow_run:
+    workflows: ["Collect public records", "Collect court records", "Brazil case documents (Americanas, Banco Master)"]
+    types: [completed]
+
+concurrency:
+  group: build-records
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  records:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet pypdf && sudo apt-get install -y -qq tesseract-ocr poppler-utils >/dev/null
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/ocrcache
+          key: ocr-${{ github.run_id }}
+          restore-keys: ocr-
+      - name: Build records
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
+        run: |
+          cd scripts && python3 build_app.py /tmp/app
+          # the search index renumbers every record when new ones arrive, so a rebuild re-uploads all its files (hundreds of
+          # GitHub API calls): rebuild it every 6 hours only; in between the app keeps its live index and finds newer records
+          # by title while they wait for the next rebuild
+          h=$(date -u +%H); if [ $((10#$h % 6)) -eq 0 ] || [ "${{ github.event_name }}" = "workflow_dispatch" -a -n "${{ inputs.index }}" ]; then python3 build_index.py /tmp/app; else echo "index: not this hour"; fi
+      - name: Remove release files no manifest uses (GitHub allows 1,000 per release)
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
+        run: |
+          curl -sSfL -o /tmp/cur.json https://github.com/argtool27/public-records/releases/download/app-data/manifest.json || exit 0
+          rid=$(gh api "repos/${{ github.repository }}/releases/tags/app-data" --jq .id)
+          gh api --paginate "repos/${{ github.repository }}/releases/$rid/assets?per_page=100" --jq '.[]|[.id,.name]|@tsv' > /tmp/assets.tsv
+          python3 - <<'PY' > /tmp/del.txt
+          import json
+          m = json.load(open("/tmp/cur.json"))
+          used = {p["zip"] for mo in m.get("months", []) for p in mo.get("parts", [])} | {"manifest.json", "docs.json", "always.json"}
+          if m.get("companies", {}).get("release") != "app-data-co":  # company files still here until the first build that moves them
+              used |= {s["zip"] for s in m.get("companies", {}).get("shards", [])}
+          used |= {u.replace(" ", ".") for u in used}
+          for line in open("/tmp/assets.tsv"):
+              i, n = line.rstrip("\n").split("\t")
+              if n not in used:
+                  print(i)
+          PY
+          wc -l < /tmp/del.txt
+          xargs -r -P 8 -I{} gh api -X DELETE "repos/${{ github.repository }}/releases/assets/{}" < /tmp/del.txt || true
+      - name: Upload changed record files
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
+        run: |
+          gh release view app-data >/dev/null 2>&1 || gh release create app-data --title "App data (rebuilt every hour)" --notes "Search data for the records app, rebuilt from the archive. Derived files, replaced on each build; the originals are in the other releases."
+          curl -sSfL -o /tmp/old_manifest.json https://github.com/argtool27/public-records/releases/download/app-data/manifest.json || echo '{}' > /tmp/old_manifest.json
+          have=$(gh release view app-data --json assets --jq '.assets[].name' || true)
+          python3 - <<'PY' > /tmp/changed.txt
+          import json
+          old = json.load(open("/tmp/old_manifest.json"))
+          new = json.load(open("/tmp/app/manifest.json"))
+          prev = {p["zip"]: p.get("sha") for m in old.get("months", []) for p in m.get("parts", [])}
+          for m in new["months"]:
+              for p in m["parts"]:
+                  if prev.get(p["zip"]) != p["sha"]:
+                      print(p["zip"])
+          PY
+          mkdir -p /tmp/flat
+          while read z; do [ -n "$z" ] && cp "/tmp/app/z/$z" /tmp/flat/; done < /tmp/changed.txt
+          for z in /tmp/app/z/*.zip; do n=$(basename "$z"); echo "$have" | grep -qx "$n" || cp "$z" /tmp/flat/; done
+          cp /tmp/app/docs.json /tmp/app/always.json /tmp/flat/
+          ls /tmp/flat | wc -l
+          up() { for i in 1 2 3 4 5; do gh release upload app-data "$1" --clobber && return 0; sleep $((i * 20)); done; return 1; }
+          export -f up
+          ls /tmp/flat/*.zip 2>/dev/null | xargs -r -P 4 -I{} bash -c 'up "{}"'
+          up /tmp/flat/docs.json; up /tmp/flat/always.json
+      - name: Upload changed search-index files
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
+        run: |
+          [ -f /tmp/app/ix.json ] || { echo "no index rebuilt this run"; exit 0; }
+          # the word index and result summaries live in their own release (GitHub allows 1,000 files per release)
+          gh release view app-data-ix >/dev/null 2>&1 || gh release create app-data-ix --title "App data: search index" --notes "Word index and result summaries for the records app, replaced on each build."
+          rid=$(gh api "repos/${{ github.repository }}/releases/tags/app-data-ix" --jq .id)
+          gh api --paginate "repos/${{ github.repository }}/releases/$rid/assets?per_page=100" --jq '.[]|[.id,.name]|@tsv' > /tmp/ixhave.tsv || true
+          curl -sSfL -o /tmp/old_ix.json https://github.com/argtool27/public-records/releases/download/app-data/manifest.json || echo '{}' > /tmp/old_ix.json
+          python3 - <<'PY'
+          import json
+          old = json.load(open("/tmp/old_ix.json")).get("ix", {})
+          new = json.load(open("/tmp/app/ix.json"))
+          have = {l.split("\t")[1].strip(): l.split("\t")[0] for l in open("/tmp/ixhave.tsv") if "\t" in l}
+          prev = {f["zip"]: f["sha"] for k in old.values() for f in k.get("shards", []) + k.get("meta", [])}
+          cur = {f["zip"]: f["sha"] for k in new.values() for f in k["shards"] + k["meta"]}
+          open("/tmp/ixup.txt", "w").write("\n".join(z for z, s in cur.items() if prev.get(z) != s or z not in have))
+          open("/tmp/ixdel.txt", "w").write("\n".join(i for n, i in have.items() if n not in cur))
+          print(len(cur), "index files;", sum(1 for z, s in cur.items() if prev.get(z) != s or z not in have), "to upload;", sum(1 for n in have if n not in cur), "to delete")
+          PY
+          xargs -r -P 8 -I{} gh api -X DELETE "repos/${{ github.repository }}/releases/assets/{}" < /tmp/ixdel.txt || true
+          up() { for i in 1 2 3 4 5; do gh release upload app-data-ix "/tmp/app/ix/$1" --clobber && return 0; sleep $((i * 20)); done; return 1; }
+          export -f up
+          xargs -r -P 6 -I{} bash -c 'up "{}"' < /tmp/ixup.txt
+      - name: Publish the records manifest now (company entries kept as they are; the publish job merges again later)
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
+        run: |
+          # the companies job can run for hours; without this the records app would wait for it before seeing new records
+          curl -sSfL -o /tmp/old_manifest.json https://github.com/argtool27/public-records/releases/download/app-data/manifest.json || echo '{}' > /tmp/old_manifest.json
+          python3 - <<'PY'
+          import json
+          old = json.load(open("/tmp/old_manifest.json"))
+          new = json.load(open("/tmp/app/manifest.json"))
+          new["companies"] = old.get("companies", {})
+          json.dump(new, open("/tmp/early_manifest.json", "w"), ensure_ascii=False)
+          print(len(new.get("months", [])), "months;", new.get("documents"), "documents")
+          PY
+          cp /tmp/early_manifest.json /tmp/manifest.json
+          for i in 1 2 3 4 5; do gh release upload app-data /tmp/manifest.json --clobber -R ${{ github.repository }} && break; sleep $((i * 20)); done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: records-manifest
+          path: /tmp/app/manifest.json

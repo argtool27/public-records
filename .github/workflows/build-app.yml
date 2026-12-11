@@ -7,7 +7,7 @@ on:
         description: "Rebuild the search index now (any value)"
         required: false
   workflow_run:
-    workflows: ["Collect public records", "Collect company registers"]
+    workflows: ["Collect company registers"]
     types: [completed]
 
 concurrency:
@@ -21,6 +21,8 @@ permissions:
 # several at a time; the last job writes the combined manifest once both have finished.
 jobs:
   records:
+    # moved to build-records.yml so records never wait for the company build; kept here (skipped) so the publish job's needs stay valid
+    if: ${{ false }}
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
