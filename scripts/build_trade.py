@@ -701,7 +701,7 @@ def colombia_customs(sh, folder):
             yv[y] += a[1]
         rec = {"id": rid, "n": e["n"], "t": doc, "e": "Company or organisation" if (len(e["doc"]) == 9 and e["doc"][:1] in "89") or bc.CO_WORDS.search(e["n"]) else "",
                "s": "; ".join(f"{fl} USD {v:,} FOB" for fl, v in sorted(e["tot"].items(), key=lambda x: -x[1])) + f" ({ms[0]} to {ms[-1]})",
-               "k": ("Main: " + "; ".join(f"{(d or HS.get(c[:2], c))[:60]} ({c})" for (fl, c), (v, d) in prods[:3]))[:180], "a": ", ".join(x for x in (e["addr"], e["city"]) if x)[:200],
+               "k": ("Main: " + "; ".join(f"{HS.get(c[:2], c[:2])} ({c})" for (fl, c), (v, d) in prods[:3]))[:180], "a": ", ".join(x for x in (e["addr"], e["city"]) if x)[:200],
                "o": "; ".join(f"{nm} ({'supplier' if fl == 'Imports' else 'consignee'})" for (fl, nm), v in e["par"].most_common(12))[:900],
                "x": X, "src": "Colombia customs declarations (DIAN monthly statistics files)", "g": ",".join(c for c, _ in e["ch"].most_common(8) if c in HS), "v": sum(e["tot"].values()),
                "yv": ",".join(f"{y}:{v}" for y, v in sorted(yv.items(), reverse=True))}
@@ -712,7 +712,7 @@ def colombia_customs(sh, folder):
                ["Address (latest declaration)", e["addr"]], ["City", e["city"]], ["Months covered", f"{len(ms)} months, {ms[0]} to {ms[-1]}"]]
         d = {"kv": [x for x in kv if x[1] and x[1] != "0"],
              "cuy": [[y, fl, f"{a[0]:,}", f"{a[1]:,}", f"{a[2]:,}" if a[2] else "", f"{a[3]:,}"] for (y, fl), a in sorted(e["yr"].items(), reverse=True)],
-             "cup": [[fl, c, d2 or "", HS.get(c[:2], ""), f"{v:,}"] for (fl, c), (v, d2) in prods[:80]],
+             "cup": [[fl, c, (d2 or "")[:70], HS.get(c[:2], ""), f"{v:,}"] for (fl, c), (v, d2) in prods[:50]],
              "cuc": [[fl, c, f"{v:,}"] for (fl, c), v in e["ctry"].most_common(30)]}
         if e["par"]: d["cus"] = [[("Supplier" if fl == "Imports" else "Consignee"), nm, f"{v:,}"] for (fl, nm), v in e["par"].most_common(40)]
         if e["port"]: d["cuo"] = [[fl, c, f"{v:,}"] for (fl, c), v in e["port"].most_common(15)]
