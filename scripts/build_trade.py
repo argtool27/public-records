@@ -337,11 +337,49 @@ def colombia_fines(sh, folder):
     return len(ents)
 
 
+HS = dict(zip([f"{i:02d}" for i in range(1, 98)], """Live animals|Meat|Fish and seafood|Dairy, eggs, honey|Other animal products|Live plants|Vegetables|Fruit and nuts|Coffee, tea, spices|Cereals|Milling products|Oil seeds (incl. soya)|Gums and resins|Vegetable plaiting materials|Fats and oils|Meat and fish preparations|Sugar|Cocoa|Cereal preparations|Vegetable and fruit preparations|Miscellaneous food|Beverages and spirits|Animal feed and food residues|Tobacco|Salt, stone, cement|Ores|Mineral fuels and oils|Inorganic chemicals|Organic chemicals|Pharmaceuticals|Fertilisers|Dyes and paints|Cosmetics and perfumery|Soaps and waxes|Glues and enzymes|Explosives|Photographic goods|Miscellaneous chemicals|Plastics|Rubber|Hides and leather|Leather goods and bags|Furs|Wood|Cork|Basketware|Wood pulp|Paper|Printed matter|Silk|Wool|Cotton|Other vegetable fibres|Man-made filaments|Man-made staple fibres|Wadding and rope|Carpets|Special fabrics|Coated textiles|Knitted fabrics|Knitted clothing|Woven clothing|Other textile articles|Footwear|Headgear|Umbrellas|Feathers|Stone and cement articles|Ceramics|Glass|Precious metals and stones (incl. gold)|Iron and steel|Iron and steel articles|Copper|Nickel|Aluminium|(reserved)|Lead|Zinc|Tin|Other base metals|Tools and cutlery|Miscellaneous metal articles|Machinery|Electrical and electronic equipment|Railway equipment|Vehicles|Aircraft|Ships and boats|Optical and medical instruments|Clocks and watches|Musical instruments|Arms and ammunition|Furniture|Toys and sports goods|Miscellaneous manufactures|Art and antiques""".split("|")))
+
+
+def uruguay_customs(sh, folder):
+    """Uruguay: importers and exporters in the customs declarations (DUA) that the Dirección Nacional de Aduanas publishes
+    daily under Ley 19.438 art. 43. One record per trader, with a row per year and flow. Only RUT numbers are kept."""
+    import gzip, glob
+    try:
+        import pycountry
+        cname = lambda c: (getattr(pycountry.countries.get(numeric=c.zfill(3)), "name", None) or c)
+    except Exception:
+        cname = lambda c: c
+    flow = {"I": "Imports", "E": "Exports", "T": "Transit"}
+    ents = {}
+    for f in sorted(glob.glob(os.path.join(folder, "uy_dua_*.jsonl.gz"))):
+        for line in gzip.open(f, "rt", encoding="utf-8"):
+            r = json.loads(line)
+            name = r["name"].strip()
+            if len(name) < 3:
+                continue
+            rut = r["doc"] if (str(r.get("doc_type")) == "4" and len(r["doc"]) == 12) else ""
+            e = ents.setdefault(rut or ("N:" + bc._pkey(name)), {"n": name, "t": rut, "rows": [], "tot": {}})
+            fl = flow.get(r["regime"], r["regime"] or "Other")
+            e["tot"][fl] = e["tot"].get(fl, 0) + r["value"]
+            prods = "; ".join(f"{HS.get(k[:2], k[:2])} ({k}) {v:,}" for k, v in r["ncm"][:5])
+            e["rows"].append([str(r["year"]), fl, f"{r['declarations']:,}", f"{r['value']:,}", f"{r['kg']:,}", prods, "; ".join(f"{cname(k)} {v:,}" for k, v in r["countries"][:5])])
+    for k, e in ents.items():
+        rid = "UYCU" + hashlib.sha1(k.encode()).hexdigest()[:12]
+        rows = sorted(e["rows"], key=lambda x: (x[0], x[1]), reverse=True)
+        yrs = sorted({x[0] for x in rows})
+        sh.company("Uruguay", {"id": rid, "n": e["n"], "t": ("RUT " + e["t"]) if e["t"] else "", "e": "Company or organisation" if bc.CO_WORDS.search(e["n"]) or re.search(r"\b(S\.?A\.?S?|S\.?R\.?L\.?|LTDA)\.?$", e["n"], re.I) else "",
+                               "s": "; ".join(f"{fl} USD {v:,}" for fl, v in sorted(e["tot"].items(), key=lambda x: -x[1])) + f" ({yrs[0]}–{yrs[-1]})" if yrs else "",
+                               "k": ("Latest year: " + rows[0][5])[:160] if rows else "", "x": "https://www.aduanas.gub.uy/", "src": "Uruguay customs declarations (DNA, DUA diarios)"})
+        sh.detail("Uruguay", rid, {"kv": [[fl + " (customs value, USD)", f"{v:,}"] for fl, v in sorted(e["tot"].items(), key=lambda x: -x[1])] + [["Years with declarations", f"{yrs[0]}–{yrs[-1]} ({len(yrs)})"]], "cu": rows[:80]})
+    return len(ents)
+
+
 META = {"Brazil": {"ac": {"title": "Aircraft", "src": "ANAC Registro Aeronáutico Brasileiro (RAB) open data; owners' CPF numbers are not kept", "cols": RAB_COLS},
                    "cc": {"title": "Fuel storage and loading contracts approved by ANP", "src": "ANP: storage-space and loading contracts between distributors", "cols": ["Contract", "Role", "Counterparty", "Facility (municipality/state)", "Volume (m3)", "Approval act", "ANP process"]},
                    "gas": {"title": "Natural-gas facility authorisations", "src": "ANP: authorisations to build and operate natural-gas facilities", "cols": ["Authorisation", "Facility type", "Facility", "Section", "Capacity / length", "Act", "Granted"]}},
         "Mexico": {"nt": {"title": "Company notices published", "src": "PSM, Sistema Electrónico de Publicaciones de Sociedades Mercantiles (Secretaría de Economía); search the number at psm.economia.gob.mx to open the notice", "cols": ["Date", "Notice", "Type as published", "Publication number"]},
                    "ntx": {"title": "Notice texts collected so far", "src": "PSM notice documents; individuals' RFC numbers removed", "cols": ["Date", "Notice", "Text"]}},
+        "Uruguay": {"cu": {"title": "Customs declarations by year", "src": "Dirección Nacional de Aduanas, daily DUA files published under Ley 19.438 art. 43. Values are customs values in US dollars; product names are the customs chapter, with the 8-digit NCM code", "cols": ["Year", "Flow", "Declarations", "Customs value (USD)", "Net weight (kg)", "Main products (value)", "Main countries of origin or destination (value)"]}},
         "Colombia": {"fn": {"title": "Fines and penalties imposed by public bodies", "src": "SECOP I register of fines and sanctions on contractors (Colombia Compra Eficiente, via datos.gov.co). These are contract penalties by Colombian public bodies, not international sanctions", "cols": ["Final on", "Public body", "Amount (COP)", "Resolution", "Contract", "Municipality", "Process"]},
                      "mt": {"title": "Mining titles and areas", "src": "ANM RUCOM (authorised operators) and National Mining Register annotations, via datos.gov.co", "cols": ["File", "Role", "Minerals", "Municipalities", "Departments", "Modality", "Legal status", "Latest annotation", "Annotations"]},
                      "rc": {"title": "RUCOM certificates", "src": "ANM RUCOM: certified mineral traders, consumers and processing plants", "cols": ["Filing", "Type", "Minerals", "Status"]}}}
@@ -355,7 +393,8 @@ def main():
     for label, key, fn in (("Brazil aircraft owners and operators (ANAC RAB)", "br_rab", brazil_rab), ("Colombia mining title holders and mineral traders (ANM RUCOM)", "co_rucom", colombia_rucom),
                            ("Brazil fuel distributors and gas facilities (ANP)", "br_anp", brazil_anp), ("Brazil road cargo transport companies (ANTT RNTRC)", "br_rntrc", brazil_rntrc),
                            ("Mexico companies with published notices (PSM)", "mx_psm", mexico_psm),
-                           ("Colombia contractors fined or penalised by public bodies (SECOP)", "co_fines", colombia_fines)):
+                           ("Colombia contractors fined or penalised by public bodies (SECOP)", "co_fines", colombia_fines),
+                           ("Uruguay importers and exporters (customs declarations)", "uy_dua", uruguay_customs)):
         if key not in inputs:
             continue
         try:
