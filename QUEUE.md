@@ -146,6 +146,10 @@ Overlooked registers still to collect, in order:
    sanctions), CNBS (remittance companies with directors and shareholders, adjusters) loaded (set regs, ca_regs collector,
    weekly). Refuse or time out from GitHub: all gob.ec sites but Supercias (SERCOP, Superbancos, ARCERNNR), Guatecompras,
    SIB and MEM Guatemala, Honducompras, SISCAE/NicaraguaCompra, SSF El Salvador. CNBS registrospublicos grids need a login
+   Procurement rechecked 13:25: COMPRASAL (El Salvador) serves only a JavaScript shell (no OCDS, /api/ocds 404);
+   transparencia.gob.sv/institutions/dgcp answers but lists only document downloads, no supplier or sanction tables;
+   NicaraguaCompra/ocds.ni, Belize and Guyana open-data portals do not answer; dgcp.gob.do answers 403 and its
+   inhabilitados subdomain does not answer (DGCP API contratos works; proveedores endpoint returns 500 server side).
    (not used). SUGEVAL RNVI (issuers, disciplinary measures) sits behind F5 bot defence (TSPD challenge): not used. Mexico PDN Sistema 3 v2 loaded (16
    companies, 1,408 named servants/individuals; older v1 records are not exposed by the PDN site).
 6. Peru (rechecked 13:20): smv.gob.pe and datosabiertos.gob.pe answer 418 (bot block), sbs.gob.pe serves a script challenge,
