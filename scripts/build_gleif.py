@@ -40,7 +40,7 @@ def main():
         sh.detail(country, rec["id"], d)
         for role, nm, c, lei in par:
             sh.person(country, {"n": nm, "r": f"{role} (company{', ' + c if c else ''})", "co": e["name"], "x": url}); counts[country] += 1
-    bc.DT_META.clear()
+    bc.DT_META.clear(); bc.DT_RAW = 8_000_000
     for c in counts:
         bc.DT_META[c] = M
     shards = bc.write(sh, out)
