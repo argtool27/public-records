@@ -12,9 +12,25 @@ from html.parser import HTMLParser
 from common import DATA, Stop, get, load, now, save
 
 SETS = {
-    "cb_regs": ("Caribbean: financial regulators' registers of licensed and regulated entities (Bermuda BMA, St Kitts and Nevis FSRC)", {
+    "cb_regs": ("Caribbean: financial regulators' registers of licensed and regulated entities (Bermuda BMA, St Kitts and Nevis FSRC, Bahamas Central Bank and SCB, Barbados FSC, Jamaica FSC, Cayman CIMA)", {
         "bm_bma_entities": "https://www.bma.bm/regulated-entities",
         "kn_fsrc_entities": "https://www.fsrc.kn/regulated-entities",
+        "bs_cbb_banks": "https://www.centralbankbahamas.com/bank-supervision/all-banks",
+        "bs_cbb_bank_trust": "https://www.centralbankbahamas.com/bank-supervision/bank-and-trust-companies",
+        "bs_cbb_credit_unions": "https://www.centralbankbahamas.com/bank-supervision/co-operative-credit-unions",
+        "bs_cbb_money_transmission": "https://www.centralbankbahamas.com/bank-supervision/money-transmission-business",
+        "bs_cbb_mt_providers": "https://www.centralbankbahamas.com/bank-supervision/money-transmission-service-providers",
+        "bs_cbb_payment_providers": "https://www.centralbankbahamas.com/bank-supervision/payment-providers",
+        "bs_scb_securities_firms": "https://scb.gov.bs/supervision/securities-industry-act/securities-firms/",
+        "bs_scb_public_issuers": "https://scb.gov.bs/supervision/securities-industry-act/public-issuers/",
+        "bs_scb_marketplaces": "https://scb.gov.bs/supervision/securities-industry-act/market-places-and-clearing-facilities/",
+        "bs_scb_fund_administrators": "https://scb.gov.bs/supervision/investment-funds-act/fund-administrators/",
+        "bs_scb_fund_managers": "https://scb.gov.bs/supervision/investment-funds-act/fund-managers/",
+        "bs_scb_investment_funds": "https://scb.gov.bs/supervision/investment-funds-act/investment-funds/",
+        "bs_scb_fcsp": "https://scb.gov.bs/supervision/financial-and-corporate-services-providers/financial-and-corporate-services/",
+        "bb_fsc_entities": "https://www.fsc.gov.bb/regulated-entities",
+        "jm_fsc_entities": "https://www.fscjamaica.org/regulated-entities-individuals/",
+        "ky_cima_search": "https://www.cima.ky/search-entities-cima",
     }),
     "ca_regs": ("Central America: financial regulators' registers of supervised institutions and sanctions (SUGEF, CNBS, SIBOIF)", {
         "cr_sugef_entidades": "https://www.sugef.fi.cr/entidades_supervisadas/lista_entidades_supervisadas_por_SUGEF.aspx",
