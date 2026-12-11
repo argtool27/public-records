@@ -34,9 +34,6 @@ SETS = {
         "hn_cnbs_ajustadores": "https://www.cnbs.gob.hn/registros-publicos/registro-de-ajustadores-de-perdidas-y-auxiliares-de-seguros/",
         "hn_cnbs_supervisadas": "https://www.cnbs.gob.hn/instituciones-supervisadas/",
         "hn_cnbs_rp_auditores": "https://registrospublicos.cnbs.gob.hn/AuditoresExternos/Home",
-        "hn_cnbs_rp_intermediarios": "https://registrospublicos.cnbs.gob.hn/IntermediariosSegurosFianzas/Registro",
-        "hn_cnbs_rp_reaseguros": "https://registrospublicos.cnbs.gob.hn/Reaseguros/Registro",
-        "hn_cnbs_rp_valuadores": "https://registrospublicos.cnbs.gob.hn/Valuadores/Registro",
         "ni_siboif_instituciones": "https://www.superintendencia.gob.ni/consultas/instituciones",
         "ni_siboif_sanciones": "https://www.superintendencia.gob.ni/nosotros/informacion-publica/sanciones",
         "ni_siboif_peritos": "https://www.superintendencia.gob.ni/noticias/registro-de-peritos-valuadores-repev-siboif",
@@ -45,7 +42,9 @@ SETS = {
 
 
 # pages whose current list is a PDF linked from the first table: the newest link matching the pattern is fetched and its text kept
-PDF_LATEST = {"cr_sugef_entidades": r"entidades_fiscalizadas/actual/\d{4}_\d{2}\.pdf$"}
+PDF_LATEST = {"cr_sugef_entidades": r"entidades_fiscalizadas/actual/\d{4}_\d{2}\.pdf$", "hn_cnbs_remesadoras": r"RegistroRemesadoras", "hn_cnbs_actuarios": r"GPUF-REGISTRO-ACTUARIOS",
+              "hn_cnbs_ajustadores": r"AUXILIARES-SEGUROS-INSCRITOS", "hn_cnbs_auditores": r"RAE_Inscritos_[AB]"}
+PDF_ALL = {"hn_cnbs_auditores"}   # every matching link, not only the newest
 
 
 def pdf_text(raw):
@@ -137,12 +136,12 @@ def main(sid):
             n += 1
             if pid in PDF_LATEST:
                 import urllib.parse
-                cands = [c["l"] for t in p.tables for r in t for c in r if c.get("l") and re.search(PDF_LATEST[pid], c["l"])]
-                if cands:
-                    u = urllib.parse.urljoin(url, sorted(set(cands))[-1])
+                cands = sorted({c["l"] for t in p.tables for r in t for c in r if c.get("l") and re.search(PDF_LATEST[pid], c["l"])} | {l["l"] for l in p.links if re.search(PDF_LATEST[pid], l["l"])})
+                for i, c in enumerate(cands if pid in PDF_ALL else cands[-1:]):
+                    u = urllib.parse.urljoin(url, c)
                     try:
                         pages = pdf_text(get(u, pause=3, timeout=300))
-                        (DATA / sid / f"{pid}__pdf.json").write_text(json.dumps({"id": pid, "pdf_url": u, "fetched": now(), "pages": pages}, ensure_ascii=False))
+                        (DATA / sid / f"{pid}__pdf{i or ''}.json").write_text(json.dumps({"id": pid, "pdf_url": u, "fetched": now(), "pages": pages}, ensure_ascii=False))
                         print(f"{pid}: pdf {u[-40:]}: {len(pages)} pages, {sum(len(x) for x in pages)} chars")
                     except Stop:
                         raise
