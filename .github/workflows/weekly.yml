@@ -32,6 +32,7 @@ jobs:
           - { id: mx_pdn_s3_graves, cmd: "python3 mx_pdn_s3.py faltas_administrativas_graves" }
           - { id: mx_pdn_s3_no_graves, cmd: "python3 mx_pdn_s3.py faltas_administrativas_no_graves" }
           - { id: ca_regs, cmd: "python3 html_tables.py ca_regs" }
+          - { id: cb_regs, cmd: "python3 html_tables.py cb_regs" }
     steps:
       - uses: actions/checkout@v4
       - name: Collect ${{ matrix.source.id }}

@@ -12,6 +12,10 @@ from html.parser import HTMLParser
 from common import DATA, Stop, get, load, now, save
 
 SETS = {
+    "cb_regs": ("Caribbean: financial regulators' registers of licensed and regulated entities (Bermuda BMA, St Kitts and Nevis FSRC)", {
+        "bm_bma_entities": "https://www.bma.bm/regulated-entities",
+        "kn_fsrc_entities": "https://www.fsrc.kn/regulated-entities",
+    }),
     "ca_regs": ("Central America: financial regulators' registers of supervised institutions and sanctions (SUGEF, CNBS, SIBOIF)", {
         "cr_sugef_entidades": "https://www.sugef.fi.cr/entidades_supervisadas/lista_entidades_supervisadas_por_SUGEF.aspx",
         "cr_sugef_sanciones": "https://www.sugef.fi.cr/informacion_relevante/Sanciones/index.aspx",
