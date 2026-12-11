@@ -23,6 +23,9 @@ jobs:
         env:
           MINUTES: "340"
           GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
+          B2_KEY_ID: ${{ secrets.B2_KEY_ID }}
+          B2_APP_KEY: ${{ secrets.B2_APP_KEY }}
+          B2_BUCKET: ${{ secrets.B2_BUCKET }}
         run: cd scripts && python3 mx_psm.py
       - name: Save
         if: always()
