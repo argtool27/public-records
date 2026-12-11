@@ -1,0 +1,84 @@
+{
+ "last_run": "2026-12-11T04:05:33+00:00",
+ "source": "Peru: customs declarations by importer and exporter (SUNAT weekly databases)",
+ "weeks": {
+  "02081126": {
+   "asset": "pe_aduanas_02081126.jsonl.gz",
+   "done": true,
+   "traders": 8093,
+   "updated": "2026-12-11T03:56:40+00:00"
+  },
+  "05111026": {
+   "asset": "pe_aduanas_05111026.jsonl.gz",
+   "done": true,
+   "traders": 7411,
+   "updated": "2026-12-11T04:01:02+00:00"
+  },
+  "07130926": {
+   "asset": "pe_aduanas_07130926.jsonl.gz",
+   "done": true,
+   "traders": 7555,
+   "updated": "2026-12-11T04:05:33+00:00"
+  },
+  "09151126": {
+   "asset": "pe_aduanas_09151126.jsonl.gz",
+   "done": true,
+   "traders": 7860,
+   "updated": "2026-12-11T03:55:42+00:00"
+  },
+  "12181026": {
+   "asset": "pe_aduanas_12181026.jsonl.gz",
+   "done": true,
+   "traders": 7940,
+   "updated": "2026-12-11T04:00:04+00:00"
+  },
+  "14200926": {
+   "asset": "pe_aduanas_14200926.jsonl.gz",
+   "done": true,
+   "traders": 8039,
+   "updated": "2026-12-11T04:04:28+00:00"
+  },
+  "16221126": {
+   "asset": "pe_aduanas_16221126.jsonl.gz",
+   "done": true,
+   "traders": 8017,
+   "updated": "2026-12-11T03:54:41+00:00"
+  },
+  "19251026": {
+   "asset": "pe_aduanas_19251026.jsonl.gz",
+   "done": true,
+   "traders": 8163,
+   "updated": "2026-12-11T03:58:58+00:00"
+  },
+  "21270926": {
+   "asset": "pe_aduanas_21270926.jsonl.gz",
+   "done": true,
+   "traders": 7584,
+   "updated": "2026-12-11T04:03:14+00:00"
+  },
+  "23291126": {
+   "asset": "pe_aduanas_23291126.jsonl.gz",
+   "done": true,
+   "traders": 8525,
+   "updated": "2026-12-11T03:53:36+00:00"
+  },
+  "26011126": {
+   "asset": "pe_aduanas_26011126.jsonl.gz",
+   "done": true,
+   "traders": 7899,
+   "updated": "2026-12-11T03:57:40+00:00"
+  },
+  "28041026": {
+   "asset": "pe_aduanas_28041026.jsonl.gz",
+   "done": true,
+   "traders": 8138,
+   "updated": "2026-12-11T04:02:20+00:00"
+  },
+  "30061226": {
+   "asset": "pe_aduanas_30061226.jsonl.gz",
+   "done": true,
+   "traders": 8659,
+   "updated": "2026-12-11T03:52:29+00:00"
+  }
+ }
+}
