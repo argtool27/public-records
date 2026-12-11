@@ -45,6 +45,10 @@ def split(new):
     if PART == "companies":
         new["months"], new["always"] = [], []
         new.pop("ix", None)
+        only = {c.strip() for c in os.environ.get("COUNTRIES", "").split(",") if c.strip()}
+        if only and new.get("companies"):  # the company registers are split over two apps by region
+            new["companies"]["shards"] = [x for x in new["companies"].get("shards", []) if x.get("country") in only]
+            new["companies"]["counts"] = {k: v for k, v in new["companies"].get("counts", {}).items() if k.split(" ")[0] in {c.split(" ")[0] for c in only}}
     elif new.get("companies"):
         new["companies"] = {"counts": new["companies"].get("counts", {}), "errors": new["companies"].get("errors", []), "shards": []}
     return new
@@ -57,12 +61,12 @@ def plan(live_f, out):
     live = json.loads(pathlib.Path(live_f).read_text()) if live_f != "none" and os.path.exists(live_f) else {}
     if PART == "companies" and live.get("companies"):
         # a register that came out empty in this build (a source or GitHub failing for a moment) keeps its live files
-        key = lambda x: (x["country"], x["kind"])
+        key = lambda x: (x["country"], x["kind"], x.get("set", ""))  # "set": registers added outside the build (e.g. trade), kept as they are
         newg = {key(x) for x in new["companies"].get("shards", [])}
         keep = [x for x in live["companies"].get("shards", []) if key(x) not in newg]
         if keep:
             new["companies"]["shards"] = new["companies"].get("shards", []) + keep
-            print("kept live files for", sorted({f"{c}|{k}" for c, k in map(key, keep)}), file=sys.stderr)
+            print("kept live files for", sorted({"|".join(x) for x in map(key, keep)}), file=sys.stderr)
         lc, nc = live["companies"].get("counts", {}), new["companies"].setdefault("counts", {})
         for k, v in lc.items():
             if v and not nc.get(k):
