@@ -96,9 +96,81 @@
      "stored": true
     }
    ]
+  },
+  "https://www.sat.gob.mx/minisitio/PadronImportadoresExportadores/documentos/Cifras.pdf#mx_padron_Cifras.pdf": {
+   "last_checked": "2026-12-11T07:11:15+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-11_e50351aeea_mx_padron_Cifras.pdf",
+     "bytes": 143672,
+     "fetched": "2026-12-11T07:11:15+00:00",
+     "sha256": "e50351aeeae33cc33c203ad28b1af501db09e35fae83d18fc0f99c648ba6bfe9",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.sat.gob.mx/minisitio/PadronImportadoresExportadores/documentos/ContribuyentesSuspendidos.pdf#mx_padron_ContribuyentesSuspendidos.pdf": {
+   "last_checked": "2026-12-11T07:11:06+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-11_b9020dbf64_mx_padron_ContribuyentesSuspendidos.pdf",
+     "bytes": 10664332,
+     "fetched": "2026-12-11T07:11:06+00:00",
+     "sha256": "b9020dbf64e1dd3b018907d40ca50b330d3772f465edc725ed1a4c1e6ae27284",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.sat.gob.mx/minisitio/PadronImportadoresExportadores/documentos/ImportadoresActivos_CanastaBasica.pdf#mx_padron_ImportadoresActivos_CanastaBasica.pdf": {
+   "last_checked": "2026-12-11T07:11:10+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-11_b95af81b13_mx_padron_ImportadoresActivos_CanastaBasica.pdf",
+     "bytes": 92665,
+     "fetched": "2026-12-11T07:11:10+00:00",
+     "sha256": "b95af81b13b5fe7193460b8fb2299017f16ba841a9cf5231559c0f89bb355a0a",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.sat.gob.mx/minisitio/PadronImportadoresExportadores/documentos/Pad_Exp_Sec.pdf#mx_padron_Pad_Exp_Sec.pdf": {
+   "last_checked": "2026-12-11T07:10:48+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-11_4439634415_mx_padron_Pad_Exp_Sec.pdf",
+     "bytes": 2403765,
+     "fetched": "2026-12-11T07:10:48+00:00",
+     "sha256": "4439634415a95e0010e452a395a3ae654e06f39293f8eaac1fb3f0463d406af9",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.sat.gob.mx/minisitio/PadronImportadoresExportadores/documentos/Pad_Imp.pdf#mx_padron_Pad_Imp.pdf": {
+   "last_checked": "2026-12-11T07:10:28+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-11_3f7d58ac45_mx_padron_Pad_Imp.pdf",
+     "bytes": 9436925,
+     "fetched": "2026-12-11T07:10:28+00:00",
+     "sha256": "3f7d58ac45eb7057ac4abf955c2efeaf9d67ecf9fdc2d220770d7cc76c832395",
+     "stored": true
+    }
+   ]
+  },
+  "https://www.sat.gob.mx/minisitio/PadronImportadoresExportadores/documentos/Pad_Imp_Sec.pdf#mx_padron_Pad_Imp_Sec.pdf": {
+   "last_checked": "2026-12-11T07:10:40+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-11_c6a9f25eef_mx_padron_Pad_Imp_Sec.pdf",
+     "bytes": 5890506,
+     "fetched": "2026-12-11T07:10:40+00:00",
+     "sha256": "c6a9f25eefa9950176eca30a42e6a240e70fc4edc699703cf020a897264b79e4",
+     "stored": true
+    }
+   ]
   }
  },
- "last_run": "2026-12-11T06:29:36+00:00",
+ "last_run": "2026-12-11T07:11:15+00:00",
  "links_seen": [
   "https://wu1agsprosta001.blob.core.windows.net/agsc-publicaciones/Datos_abiertos/Documents_AGR/Cancelados.csv#mx_sat_Cancelados.csv",
   "https://wu1agsprosta001.blob.core.windows.net/agsc-publicaciones/Datos_abiertos/Documents_AGR/Exigibles.csv#mx_sat_Exigibles.csv",
@@ -107,7 +179,13 @@
   "https://wu1agsprosta001.blob.core.windows.net/agsc-publicaciones/Datos_abiertos/Documents_AGR/Sentencias.csv#mx_sat_Sentencias.csv",
   "https://wu1agsprosta001.blob.core.windows.net/agsc-publicaciones/Datos_abiertos/Documents_AGR/CSDsinefectos.csv#mx_sat_CSDsinefectos.csv",
   "https://wu1agsprosta001.blob.core.windows.net/agsc-publicaciones/Datos_abiertos/Documents_AGAFF/Listado_completo_69-B.csv#mx_sat_Listado_completo_69-B.csv",
-  "https://wu1agsprosta001.blob.core.windows.net/agsc-publicaciones/Datos_abiertos/Documents_AGGC/Listado_69_B_Bis_Completo.csv#mx_sat_Listado_69_B_Bis_Completo.csv"
+  "https://wu1agsprosta001.blob.core.windows.net/agsc-publicaciones/Datos_abiertos/Documents_AGGC/Listado_69_B_Bis_Completo.csv#mx_sat_Listado_69_B_Bis_Completo.csv",
+  "https://www.sat.gob.mx/minisitio/PadronImportadoresExportadores/documentos/Pad_Imp.pdf#mx_padron_Pad_Imp.pdf",
+  "https://www.sat.gob.mx/minisitio/PadronImportadoresExportadores/documentos/Pad_Imp_Sec.pdf#mx_padron_Pad_Imp_Sec.pdf",
+  "https://www.sat.gob.mx/minisitio/PadronImportadoresExportadores/documentos/Pad_Exp_Sec.pdf#mx_padron_Pad_Exp_Sec.pdf",
+  "https://www.sat.gob.mx/minisitio/PadronImportadoresExportadores/documentos/ContribuyentesSuspendidos.pdf#mx_padron_ContribuyentesSuspendidos.pdf",
+  "https://www.sat.gob.mx/minisitio/PadronImportadoresExportadores/documentos/ImportadoresActivos_CanastaBasica.pdf#mx_padron_ImportadoresActivos_CanastaBasica.pdf",
+  "https://www.sat.gob.mx/minisitio/PadronImportadoresExportadores/documentos/Cifras.pdf#mx_padron_Cifras.pdf"
  ],
  "source": "Mexico: SAT published taxpayer lists (Art. 69 CFF: unpaid, cancelled, not located, convicted, digital seals revoked; Art. 69-B and 69-B Bis: invoice mills and simulated operations)"
 }
