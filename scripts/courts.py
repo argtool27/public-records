@@ -487,7 +487,7 @@ def wp_pdfs(sid):
             if m:
                 rec["case"] = m.group(0)[:80]
             try:
-                b = get(url, timeout=180, pause=1.5)
+                b = get(url, timeout=90, pause=1.5)
                 if b[:4] == b"%PDF" and len(b) < 60_000_000:
                     t = pdf_text(b)
                     rec["text"] = flat(t)[:TEXT_MAX]

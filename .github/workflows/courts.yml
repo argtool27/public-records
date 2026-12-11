@@ -28,7 +28,7 @@ jobs:
   collect:
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 100
+    timeout-minutes: 110
     concurrency:
       group: courts-${{ matrix.source }}
       cancel-in-progress: false
@@ -42,7 +42,8 @@ jobs:
         continue-on-error: true
         timeout-minutes: 90
         env:
-          MINUTES: "80"
+          MINUTES: "60"
+          PYTHONUNBUFFERED: "1"
           GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
           B2_KEY_ID: ${{ secrets.B2_KEY_ID }}
           B2_APP_KEY: ${{ secrets.B2_APP_KEY }}
