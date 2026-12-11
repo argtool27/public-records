@@ -263,6 +263,9 @@ def main():
         except Exception as e:
             errors.append(f"{label}: {e!r}"[:300])
     shards = bc.write(sh, out)
+    for x in shards:  # these files sit in the company apps beside the company registers: their own names and set
+        (out / "z" / x["zip"]).rename(out / "z" / ("tr_" + x["zip"]))
+        x["zip"], x["set"] = "tr_" + x["zip"], "trade"
     man = {"counts": counts, "errors": errors, "shards": shards}
     (out / "trade.json").write_text(json.dumps(man, ensure_ascii=False))
     print(json.dumps({"counts": counts, "errors": errors, "shards": len(shards), "mb": round(sum(s["bytes"] for s in shards) / 1e6, 1)}))
