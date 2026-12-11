@@ -250,13 +250,13 @@ def top10000(folder):
     for d, rs in ents.items():
         rs.sort(key=lambda r: r.get("Año de Corte", ""), reverse=True)
         r = rs[0]; rid = "COTP" + d
-        SH.company(C, {"id": rid, "n": clean(r.get("RAZÓN SOCIAL")), "t": "NIT " + d, "e": "Company", "s": f"Among Colombia's 10,000 largest companies (Supersociedades), {len(rs)} of the years {rs[-1].get('Año de Corte')}–{r.get('Año de Corte')}: revenue COP {v(r.get('INGRESOS OPERACIONALES'))} trillion in {r.get('Año de Corte')}",
+        SH.company(C, {"id": rid, "n": clean(r.get("RAZÓN SOCIAL")), "t": "NIT " + d, "e": "Company", "s": f"Among Colombia largest 10,000 companies (Supersociedades), {len(rs)} of the years {rs[-1].get('Año de Corte')}–{r.get('Año de Corte')}: revenue COP {v(r.get('INGRESOS OPERACIONALES'))} trillion in {r.get('Año de Corte')}",
                        "k": "; ".join(x for x in (clean(r.get("MACROSECTOR")).capitalize(), "CIIU " + clean(r.get("CIIU")) if clean(r.get("CIIU")) else "", "supervisor " + clean(r.get("SUPERVISOR")).title() if clean(r.get("SUPERVISOR")) else "") if x),
                        "a": ", ".join(x for x in (clean(r.get("CIUDAD DOMICILIO")).title(), clean(r.get("DEPARTAMENTO DOMICILIO")).title(), clean(r.get("REGIÓN")).title()) if x),
                        "x": DS + "6cat-2gcs", "src": "Supersociedades: the 10,000 largest companies"})
         SH.detail(C, rid, {"kv": [[k, clean(r.get(k))] for k in ("SUPERVISOR", "REGIÓN", "DEPARTAMENTO DOMICILIO", "CIUDAD DOMICILIO", "CIIU", "MACROSECTOR") if clean(r.get(k))],
                            "tp": [[clean(x.get("Año de Corte")), clean(x.get("SUPERVISOR"))] + [v(x.get(k)) for k in TP] for x in rs]})
-    COUNTS["Colombia's 10,000 largest companies (Supersociedades)"] = len(ents)
+    COUNTS["Colombia largest 10,000 companies (Supersociedades)"] = len(ents)
 
 
 # ---- SECOP II suppliers with legal representative, and consortia with their members ----

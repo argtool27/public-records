@@ -51,7 +51,7 @@ def split(new):
             # from its live manifest: keep them whatever their country (offshore jurisdictions, "Sanctions lists")
             new["companies"]["shards"] = [x for x in new["companies"].get("shards", []) if x.get("country") in only or x.get("set")]
             have = only | {x["country"] for x in new["companies"]["shards"] if x.get("set")}
-            new["companies"]["counts"] = {k: v for k, v in new["companies"].get("counts", {}).items() if any(k == c or k.startswith(c + " ") for c in have) or k.split(" ")[0] in {c.split(" ")[0] for c in only}}
+            new["companies"]["counts"] = {k: v for k, v in new["companies"].get("counts", {}).items() if any(k == c or k.startswith(c + " ") or k.startswith(c + "'") for c in have) or k.split(" ")[0] in {c.split(" ")[0] for c in only}}
     elif new.get("companies"):
         new["companies"] = {"counts": new["companies"].get("counts", {}), "errors": new["companies"].get("errors", []), "shards": []}
     return new
