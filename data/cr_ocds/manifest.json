@@ -14,7 +14,10 @@
   "2026-12-11T06:23:27+00:00 https://data.open-contracting.org/en/publication/16/download?name=2024.jsonl.gz#cr_pj_2024.jsonl.gz: HTTP Error 404: Not Found",
   "2026-12-11T08:44:24+00:00 https://data.open-contracting.org/en/publication/16/download?name=2026.jsonl.gz#cr_pj_2026.jsonl.gz: HTTP Error 404: Not Found",
   "2026-12-11T08:44:24+00:00 https://data.open-contracting.org/en/publication/16/download?name=2025.jsonl.gz#cr_pj_2025.jsonl.gz: HTTP Error 404: Not Found",
-  "2026-12-11T08:44:25+00:00 https://data.open-contracting.org/en/publication/16/download?name=2024.jsonl.gz#cr_pj_2024.jsonl.gz: HTTP Error 404: Not Found"
+  "2026-12-11T08:44:25+00:00 https://data.open-contracting.org/en/publication/16/download?name=2024.jsonl.gz#cr_pj_2024.jsonl.gz: HTTP Error 404: Not Found",
+  "2026-12-11T10:28:06+00:00 https://data.open-contracting.org/en/publication/16/download?name=2026.jsonl.gz#cr_pj_2026.jsonl.gz: HTTP Error 404: Not Found",
+  "2026-12-11T10:28:06+00:00 https://data.open-contracting.org/en/publication/16/download?name=2025.jsonl.gz#cr_pj_2025.jsonl.gz: HTTP Error 404: Not Found",
+  "2026-12-11T10:28:07+00:00 https://data.open-contracting.org/en/publication/16/download?name=2024.jsonl.gz#cr_pj_2024.jsonl.gz: HTTP Error 404: Not Found"
  ],
  "files": {
   "https://data.open-contracting.org/en/publication/16/download?name=2018.jsonl.gz#cr_pj_2018.jsonl.gz": {
@@ -90,7 +93,7 @@
    ]
   }
  },
- "last_run": "2026-12-11T08:44:25+00:00",
+ "last_run": "2026-12-11T10:28:07+00:00",
  "links_seen": [
   "https://data.open-contracting.org/en/publication/16/download?name=2026.jsonl.gz#cr_pj_2026.jsonl.gz",
   "https://data.open-contracting.org/en/publication/16/download?name=2025.jsonl.gz#cr_pj_2025.jsonl.gz",
