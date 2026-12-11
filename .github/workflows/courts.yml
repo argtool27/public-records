@@ -1,0 +1,52 @@
+name: Collect court records
+
+on:
+  schedule:
+    - cron: "40 */3 * * *"
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "one source id (empty = all)"
+        required: false
+
+concurrency:
+  group: courts
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        source: [br_stj, co_cc, ar_saij, br_tcu, bz_courts, gt_cc, ky_courts, ecsc]
+    steps:
+      - uses: actions/checkout@v4
+        if: ${{ inputs.only == '' || inputs.only == null || inputs.only == matrix.source }}
+      - name: Collect ${{ matrix.source }}
+        if: ${{ inputs.only == '' || inputs.only == null || inputs.only == matrix.source }}
+        continue-on-error: true
+        timeout-minutes: 90
+        env:
+          MINUTES: "80"
+          GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
+          B2_KEY_ID: ${{ secrets.B2_KEY_ID }}
+          B2_APP_KEY: ${{ secrets.B2_APP_KEY }}
+          B2_BUCKET: ${{ secrets.B2_BUCKET }}
+        run: |
+          pip -q install pypdf
+          cd scripts
+          if [ "${{ matrix.source }}" = ecsc ]; then python3 ecsc.py; else python3 courts.py ${{ matrix.source }}; fi
+      - name: Save
+        if: ${{ always() && (inputs.only == '' || inputs.only == null || inputs.only == matrix.source) }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data || true
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -q -m "Update courts ${{ matrix.source }} ($(date -u +%Y-%m-%dT%H:%MZ))"
+          for i in 1 2 3 4 5 6; do git pull --rebase --quiet origin main && git push && break; sleep $((RANDOM % 20 + 5)); done

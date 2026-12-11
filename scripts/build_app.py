@@ -61,7 +61,7 @@ class Out:
             if not always:
                 return
         self.n += 1
-        prefix = {"cl_lobby": "CL", "br_agendas": "BA", "br_camara": "BC", "co_secop": "CO", "mx_dof": "MX", "gy_petro": "GY", "ve_armando": "VA", "gt_cicig": "GT", "br_lavajato": "LJ", "br_cgu_pj": "PJ", "br_americanas": "AM", "br_master": "BM"}.get(key, key[:2].upper())
+        prefix = {"cl_lobby": "CL", "br_agendas": "BA", "br_camara": "BC", "co_secop": "CO", "mx_dof": "MX", "gy_petro": "GY", "ve_armando": "VA", "gt_cicig": "GT", "br_lavajato": "LJ", "br_cgu_pj": "PJ", "br_americanas": "AM", "br_master": "BM", "br_stj": "SJ", "co_cc": "CC", "ar_saij": "AR", "br_tcu": "TU", "bz_courts": "BZ", "gt_cc": "GC", "ky_courts": "KY", "us_courts": "US", "sr_courts": "SR"}.get(key, key[:2].upper())
         h = hashlib.sha1("|".join([key, doc.get("date", ""), doc.get("title", ""), doc.get("url", ""), (text or "")[:300]]).encode("utf-8")).hexdigest()
         doc["id"] = f"{prefix}{int(h[:12], 16) % 10**11}"  # stable across builds, so citations and files never get mixed up
         while doc["id"] in self.ids:
@@ -321,9 +321,89 @@ def br_cases(o, tmp):
         r = json.loads(line)
         key = "br_americanas" if r["case"] == "Americanas" else "br_master"
         src = "Brazil: Americanas case (CVM, Congress inquiry)" if key == "br_americanas" else "Brazil: Banco Master case (central bank, Congress, CVM)"
-        text = r.get("text") or r["title"]
-        lead = lead_from(text, r["title"]) or r["title"]
-        o.add(key, {"src": src, "org": r["source"], "kind": r.get("kind") or "Document", "date": r.get("date") or "", "title": r["title"][:300], "url": r["url"], "archive": r.get("file") or "", "lead": lead}, text[:600000], always=True)
+        body = r.get("text") or r["title"]
+        # every field the collector kept, at the top of the text, so it is searchable and shown with the record
+        head = "\n".join(f"{k}: {v}" for k, v in r.items() if k not in ("text",) and v not in (None, "", [], {}))
+        text = f"{head}\n\n{body}"
+        lead = lead_from(body, r["title"]) or r["title"]
+        o.add(key, {"src": src, "org": "Brazil", "agency": r["source"], "kind": r.get("kind") or "Document", "date": r.get("date") or "", "title": r["title"][:300],
+                    "url": r["url"], "archive": r.get("file") or "", "lead": f"{r['source']}: {lead}"[:420], **({"status": r["status"]} if r.get("status") else {})}, text[:600000], always=True)
+
+
+COURTS = {  # source id -> (app key, label, kept whole (all years) or by month from 2023)
+    "br_stj": ("br_stj", "Brazil: Superior Court of Justice (STJ) judgments", False),
+    "co_cc": ("co_cc", "Colombia: Constitutional Court judgments", False),
+    "ar_saij": ("ar_saij", "Argentina: court rulings (SAIJ, incl. the Supreme Court)", False),
+    "br_tcu": ("br_tcu", "Brazil: Federal Audit Court (TCU) rulings on major cases", True),
+    "bz_courts": ("bz_courts", "Belize: Senior Courts judgments", False),
+    "gt_cc": ("gt_cc", "Guatemala: Constitutional Court documents", False),
+    "ky_courts": ("ky_courts", "Cayman Islands: court judgments and notices", False),
+    "us_courts": ("us_courts", "United States: federal court cases on Latin American companies and people (CourtListener)", True),
+}
+
+
+def field_lines(d, cap=6000):
+    out = []
+    for k, v in (d or {}).items():
+        if v in (None, "", [], {}):
+            continue
+        out.append(f"{k}: {v if isinstance(v, (str, int, float)) else json.dumps(v, ensure_ascii=False)}")
+    return "\n".join(out)[:cap]
+
+
+def courts(o, tmp):
+    """Court records collected by courts.py (one release file per source): judgments and case summaries, with links to the
+    official page or PDF and to the archived original."""
+    have = {a["name"]: a["url"] for a in release_assets("courts-files")}
+    for sid, (key, label, whole) in COURTS.items():
+        url = have.get(f"{sid}.jsonl.gz")
+        if not url:
+            continue
+        p = fetch(url, tmp / f"courts_{sid}.jsonl.gz")
+        with gzip.open(p, "rt", encoding="utf-8") as fh:
+            for line in fh:
+                r = json.loads(line)
+                if not whole and (r.get("date") or "") < SINCE:
+                    continue  # older judgments stay in the archive file
+                head = "\n".join(x for x in [r.get("title", ""), f"Court: {r.get('court', '')}" + (f", {r['chamber']}" if r.get("chamber") else ""),
+                                             f"Case: {r['case']}" if r.get("case") else "", f"Judge / rapporteur: {r['judge']}" if r.get("judge") else "",
+                                             f"Date: {r.get('date', '')}", r.get("summary", "")] if x)
+                text = head + "\n\n" + (r.get("text") or "")[:15000] + "\n\nAll fields published by the source:\n" + field_lines(r.get("fields"))
+                lead = (r.get("summary") or r.get("title") or "")[:400]
+                doc = {"src": label, "org": r.get("country", ""), "kind": r.get("kind", "Judgment"), "date": r.get("date", ""), "title": (r.get("title") or "")[:300],
+                       "url": r.get("url") or r.get("pdf") or "", "archive": r.get("archive", ""), "lead": lead, "court": r.get("court", "")}
+                for k in ("case", "judge", "pdf", "note"):
+                    if r.get(k):
+                        doc[k] = r[k]
+                o.add(key, doc, text, always=whole)
+
+
+def doc_library(o, tmp, sid, key, label, country, kind, publisher):
+    """A document library collected by wp_documents.py (PDFs in a release), with each PDF's text."""
+    man = DATA / sid / "manifest.json"
+    if not man.exists():
+        return
+    try:
+        import pypdf
+    except ImportError:
+        pypdf = None
+    assets = {a["name"]: a["url"] for a in release_assets(f"{sid}-documents")}
+    for k, d in json.loads(man.read_text()).get("documents", {}).items():
+        title = html.unescape(d.get("title") or d.get("asset", "")).strip()
+        url, text, note = assets.get(d.get("asset", "")), title, ""
+        if url and d.get("asset", "").lower().endswith(".pdf") and d.get("bytes", 0) < 40_000_000:
+            try:
+                p = fetch(url, tmp / f"{sid}.pdf")
+                got = "\n\n".join((pg.extract_text() or "") for pg in pypdf.PdfReader(str(p)).pages)[:300000] if pypdf else ""
+                if len(re.sub(r"\s+", "", got)) < 300:
+                    got = ocr_pdf(p) or got
+                    note = " (text read from a scan of the first pages)" if got else " (scanned document: open the original)"
+                text = got or text
+            except Exception:
+                pass
+        lead = lead_from(text, title) or f"{title}: published by {publisher}{note}."
+        o.add(key, {"src": label, "org": country, "kind": kind, "date": (d.get("date") or "")[:10], "title": title, "url": d.get("page") or d.get("url"),
+                    "archive": url or "", "lead": lead, "pdf": d.get("url", "")}, text, always=True)
 
 
 def co_secop(o, tmp):
@@ -418,7 +498,8 @@ def main():
     tmp.mkdir(parents=True, exist_ok=True)
     o = Out()
     errors = []
-    for fn in [lambda: mx_dof(o), lambda: cl_infolobby(o, tmp), lambda: br_eagendas(o, tmp), lambda: br_congress(o), lambda: gy_petroleum(o, tmp), lambda: co_secop(o, tmp), lambda: ve_armando(o), lambda: gt_cicig(o), lambda: cb_ecsc(o), lambda: br_lavajato(o, tmp), lambda: br_cases(o, tmp)]:
+    for fn in [lambda: mx_dof(o), lambda: cl_infolobby(o, tmp), lambda: br_eagendas(o, tmp), lambda: br_congress(o), lambda: gy_petroleum(o, tmp), lambda: co_secop(o, tmp), lambda: ve_armando(o), lambda: gt_cicig(o), lambda: cb_ecsc(o), lambda: br_lavajato(o, tmp), lambda: br_cases(o, tmp), lambda: courts(o, tmp),
+               lambda: doc_library(o, tmp, "sr_rechtspraak", "sr_courts", "Suriname: court rulings (Judiciary of Suriname)", "Suriname", "Court ruling or notice", "the Judiciary of Suriname")]:
         try:
             fn()
         except Exception as e:

@@ -11,7 +11,7 @@ import pathlib
 from common import DATA, Stop, get, load, now, save, store_release
 
 SID, TITLE = "ecsc", "Eastern Caribbean Supreme Court judgments (incl. BVI Commercial Court)"
-API = "https://api.eccourts.org/v1/judgments/list?page={}"
+API = "https://api.eccourts.org/v1/judgments/list?page={}"  # slow API: generous timeouts below
 LINK = "https://judgments.eccourts.org/{}/"
 DETAIL = "https://api.eccourts.org/v1/judgments/{}"
 import html as _h
@@ -38,7 +38,7 @@ def main():
     pages = list(range(1, 6)) + list(range(max(back, 6), max(back, 6) + 200))
     for page in pages:
         try:
-            rows = json.loads(get(API.format(page), timeout=120) or "[]")
+            rows = json.loads(get(API.format(page), timeout=300) or "[]")
         except Stop:
             break
         except Exception as e:

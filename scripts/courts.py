@@ -1,0 +1,392 @@
+"""Court records: judgments and case summaries from official open sources, with the original files where public.
+
+Usage: python3 courts.py <source_id>
+
+  br_stj     Brazil, Superior Tribunal de Justiça: every "espelho de acórdão" (the court's own structured summary of a
+             judgment: class, case number, rapporteur, chamber, dates, headnote, decision, statutes and precedents cited)
+             from the STJ open-data portal, monthly files per chamber since 2023. Raw monthly files kept as published.
+  co_cc      Colombia, Corte Constitucional: the court's register of every judgment (since 1992), and for judgments
+             from 2023 on the judgment's full text from the court's relatoria (original page kept).
+  ar_saij    Argentina, SAIJ (Ministry of Justice legal information system): court rulings (fallos) and rulings'
+             summaries of federal and provincial courts incl. the Supreme Court (CSJN), newest first, back to 2023.
+  br_tcu     Brazil, Tribunal de Contas da União: audit-court rulings (acórdãos) naming the large corruption and
+             corporate cases (Lava Jato companies, Petrobras works, Americanas, Banco Master, INSS and others).
+  bz_courts  Belize, Judiciary: judgments and rulings (PDFs) of the Senior Courts, from the judiciary's own site.
+  gt_cc      Guatemala, Corte de Constitucionalidad: documents published on its site (PDFs).
+  ky_courts  Cayman Islands, Judicial Administration: published judgments, lists and notices (PDFs).
+
+Every field a source publishes is kept ("fields"). Nothing a source masked is unmasked. Polite: a pause between
+requests, time budget, stops when a site asks. Records: release courts-files, <source_id>.jsonl.gz (merged each run);
+originals: release courts-<source_id>, monthly zip files.
+"""
+import gzip
+import html
+import io
+import json
+import os
+import pathlib
+import re
+import subprocess
+import sys
+import time
+import urllib.parse
+import urllib.request
+import zipfile
+
+from common import DATA, Stop, get, load, now, save, store_release
+
+REL, REL_TITLE = "courts-files", "Court records (judgments and case summaries), one file per source"
+TMP = pathlib.Path("/tmp/courts")
+TMP.mkdir(parents=True, exist_ok=True)
+TEXT_MAX = 40000
+SINCE = "2023-01-01"
+DEADLINE = time.time() + 60 * float(os.environ.get("MINUTES", "45"))
+
+
+def left():
+    return DEADLINE - time.time()
+
+
+def flat(text):
+    return re.sub(r"[ \t\r\f\v]+", " ", text or "").strip()
+
+
+def strip_html(h):
+    h = re.sub(r"(?is)<(script|style).*?</\1>", " ", h or "")
+    h = re.sub(r"(?i)<br\s*/?>|</p>|</div>|</h\d>|</li>|</tr>", "\n", h)
+    return re.sub(r"\n\s*\n+", "\n\n", flat(html.unescape(re.sub(r"<[^>]+>", " ", h))))
+
+
+def pdf_text(b):
+    try:
+        import pypdf
+        return "\n".join((p.extract_text() or "") for p in pypdf.PdfReader(io.BytesIO(b)).pages[:80])
+    except Exception:
+        return ""
+
+
+def gh(*args, check=False):
+    return subprocess.run(["gh", *args], capture_output=True, text=True, check=check)
+
+
+class Store:
+    """Records of one source: loaded from the release file, merged by id, written back at the end."""
+
+    def __init__(self, sid):
+        self.sid, self.recs, self.new = sid, {}, 0
+        self.path = TMP / f"{sid}.jsonl.gz"
+        r = gh("release", "download", REL, "-p", self.path.name, "-O", str(self.path), "--clobber")
+        if r.returncode == 0 and self.path.exists():
+            with gzip.open(self.path, "rt", encoding="utf-8") as fh:
+                for line in fh:
+                    if line.strip():
+                        x = json.loads(line)
+                        self.recs[x["id"]] = x
+        print(sid, "records held before this run:", len(self.recs))
+        self.zips = {}
+
+    def has(self, rid):
+        return rid in self.recs
+
+    def put(self, rec):
+        rec.setdefault("collected", now())
+        if rec["id"] not in self.recs:
+            self.new += 1
+        old = self.recs.get(rec["id"], {})
+        for k in ("archive", "text") :  # keep what an earlier run fetched if this run did not fetch it again
+            if old.get(k) and not rec.get(k):
+                rec[k] = old[k]
+        self.recs[rec["id"]] = {**old, **rec}
+
+    def original(self, month, name, data):
+        """Keep an original file (PDF, page) in the month's zip of this source's originals release."""
+        z = self.zips.get(month)
+        if z is None:
+            p = TMP / f"{self.sid}_{month}.zip"
+            if not p.exists():
+                gh("release", "download", f"courts-{self.sid}", "-p", p.name, "-O", str(p), "--clobber")
+            z = self.zips[month] = p
+        with zipfile.ZipFile(z, "a", compression=zipfile.ZIP_DEFLATED) as zh:
+            if name not in zh.namelist():
+                zh.writestr(name, data)
+        return f"https://github.com/argtool27/public-records/releases/download/courts-{self.sid}/{z.name}#{name}"
+
+    def close(self, extra=None):
+        with gzip.open(self.path, "wt", encoding="utf-8") as fh:
+            for r in sorted(self.recs.values(), key=lambda x: x.get("date") or "", reverse=True):
+                fh.write(json.dumps(r, ensure_ascii=False) + "\n")
+        store_release(REL, REL_TITLE, self.path)
+        gh("release", "upload", REL, str(self.path), "--clobber")
+        for p in self.zips.values():
+            store_release(f"courts-{self.sid}", f"Court records, originals: {self.sid}", p)
+            gh("release", "upload", f"courts-{self.sid}", str(p), "--clobber")
+        man = load(f"courts/{self.sid}.json", {})
+        man.update(extra or {})
+        man.update({"source": self.sid, "records": len(self.recs), "new_last_run": self.new, "last_run": now(),
+                    "newest": max((r.get("date") or "" for r in self.recs.values()), default=""),
+                    "oldest": min((r.get("date") or "9" for r in self.recs.values()), default="")})
+        save(f"courts/{self.sid}.json", man)
+        print(self.sid, "records:", len(self.recs), "new:", self.new)
+
+
+def jget(url, **kw):
+    return json.loads(get(url, headers={"Accept": "application/json"}, **kw) or b"null")
+
+
+# ---------------------------------------------------------------- Brazil, STJ
+STJ = "https://dadosabertos.web.stj.jus.br/api/3/action/"
+
+
+def stj_date(v):
+    v = str(v or "")
+    m = re.match(r"(\d{4})-?(\d\d)-?(\d\d)", v) or re.match(r"(\d\d)/(\d\d)/(\d{4})", v)
+    if not m:
+        return ""
+    a, b, c = m.groups()
+    return f"{c}-{b}-{a}" if len(c) == 4 else f"{a}-{b}-{c}"
+
+
+def br_stj():
+    st = Store("br_stj")
+    man = load("courts/br_stj.json", {})
+    done = set(man.get("files_done", []))
+    pkgs = [n for n in jget(STJ + "package_list")["result"] if n.startswith("espelhos-de-acordaos-")]
+    for pk in pkgs:
+        organ = pk.replace("espelhos-de-acordaos-", "").replace("-", " ").title()
+        res = jget(STJ + f"package_show?id={pk}")["result"]["resources"]
+        for r in sorted(res, key=lambda r: r.get("name", ""), reverse=True):
+            name, url = r.get("name", ""), r.get("url", "")
+            if not re.match(r"20\d{6}\.json$", name) or name[:8] < SINCE.replace("-", "") or f"{pk}/{name}" in done:
+                continue
+            if left() < 300:
+                break
+            raw = get(url, timeout=600)
+            try:
+                rows = json.loads(raw)
+            except Exception as e:
+                print("stj bad json", pk, name, e); continue
+            # the published file itself, as an original
+            st.original(name[:4] + "-" + name[4:6], f"{pk}_{name}.gz", gzip.compress(raw))
+            for x in rows if isinstance(rows, list) else rows.get("documentos", rows.get("data", [])):
+                rid = "STJ" + str(x.get("id") or x.get("numeroRegistro") or hash(json.dumps(x, sort_keys=True)))
+                cls = x.get("siglaClasse") or x.get("descricaoClasse") or ""
+                case = x.get("numeroProcesso") or x.get("processo") or ""
+                date = stj_date(x.get("dataDecisao") or x.get("dataJulgamento")) or stj_date(x.get("dataPublicacao"))
+                ementa = flat(x.get("ementa") or "")
+                st.put({"id": rid, "country": "Brazil", "court": "Superior Tribunal de Justiça (STJ)", "chamber": x.get("nomeOrgaoJulgador") or organ,
+                        "kind": "Judgment summary (espelho do acórdão)", "date": date, "case": f"{cls} {case}".strip(),
+                        "title": f"STJ {cls} {case}: {ementa[:200]}".strip(), "judge": x.get("ministroRelator") or "",
+                        "summary": ementa[:1200], "url": f"https://scon.stj.jus.br/SCON/pesquisar.jsp?b=ACOR&livre={urllib.parse.quote(str(x.get('numeroRegistro') or case))}",
+                        "fields": x})
+            done.add(f"{pk}/{name}")
+            print("stj", pk, name, len(rows) if isinstance(rows, list) else "?")
+    st.close({"files_done": sorted(done)})
+
+
+# ---------------------------------------------------------------- Colombia, Corte Constitucional
+def co_cc():
+    st = Store("co_cc")
+    off = 0
+    while left() > 600:
+        rows = jget(f"https://www.datos.gov.co/resource/v2k4-2t8s.json?$limit=5000&$offset={off}&$order=:id")
+        if not rows:
+            break
+        for x in rows:
+            s = x.get("sentencia", "")
+            rid = "COCC" + re.sub(r"[^A-Za-z0-9]", "", s)
+            date = (x.get("fecha_sentencia") or "")[:10]
+            m = re.match(r"([A-Z]+(?:-[A-Z]+)?)-?(\d+[A-Z]?)/(\d\d)", s.replace(" ", ""))
+            slug = f"{m.group(1)}-{m.group(2)}-{m.group(3)}" if m else s.replace("/", "-")
+            year = date[:4]
+            page = f"https://www.corteconstitucional.gov.co/relatoria/{year}/{slug}.htm"
+            st.put({"id": rid, "country": "Colombia", "court": "Corte Constitucional", "chamber": x.get("sala", ""), "kind": f"Judgment ({x.get('proceso', '')})",
+                    "date": date, "case": s, "judge": x.get("magistrado_a", ""), "title": f"Constitutional Court judgment {s} ({x.get('proceso', '')}), rapporteur {x.get('magistrado_a', '')}",
+                    "url": page, "fields": x})
+        off += len(rows)
+        if len(rows) < 5000:
+            break
+    # full text of judgments from 2023 on, newest first, a batch per run
+    todo = [r for r in st.recs.values() if (r.get("date") or "") >= SINCE and not r.get("text") and not r.get("text_error")]
+    todo.sort(key=lambda r: r["date"], reverse=True)
+    got = 0
+    for r in todo:
+        if left() < 240:
+            break
+        try:
+            b = get(r["url"], timeout=90, pause=1.5)
+        except Stop:
+            break
+        except Exception as e:
+            r["text_error"] = str(e)[:120]; continue
+        t = b.decode("cp1252", "replace") if b"charset=windows-1252" in b[:3000].lower() or b"charset=windows-1252" in b.lower()[:6000] else b.decode("utf-8", "replace")
+        text = strip_html(t)
+        r["text"] = text[:TEXT_MAX]
+        r["text_chars"] = len(text)
+        r["archive"] = st.original(r["date"][:7], r["url"].rsplit("/", 1)[-1] + ".gz", gzip.compress(b))
+        # the opening paragraphs say what the case was about: parties and the right claimed
+        r["summary"] = flat(re.sub(r"(?s)^.*?(Referencia|Expediente|Asunto)", r"\1", text[:6000]))[:1200]
+        got += 1
+    print("co_cc full texts this run:", got, "left to fetch:", max(0, len(todo) - got))
+    st.close()
+
+
+# ---------------------------------------------------------------- Argentina, SAIJ
+SAIJ = "https://www.saij.gob.ar/busqueda?o={o}&p={p}&f={f}&s=fecha-rango%7CDESC&v=colapsada"
+
+
+def saij_rows(facet, o, p=50):
+    j = jget(SAIJ.format(o=o, p=p, f=urllib.parse.quote(facet)), timeout=90)
+    out = []
+    for d in (j.get("searchResults") or {}).get("documentResultList") or []:
+        try:
+            a = json.loads(d.get("documentAbstract") or "{}").get("document", {})
+        except Exception:
+            continue
+        out.append((d.get("uuid"), a))
+    return out
+
+
+def saij_rec(uuid, a, kind):
+    md, c = a.get("metadata", {}), a.get("content", {})
+    fu = md.get("friendly-url") or {}
+    def s(v):
+        return v if isinstance(v, str) else json.dumps(v, ensure_ascii=False)
+    date = ""
+    for k in ("fecha", "fecha-rango", "fecha-umod"):
+        m = re.search(r"(\d{4})-?(\d\d)-?(\d\d)", s(c.get(k, "")))
+        if m:
+            date = "-".join(m.groups()); break
+    court = s(c.get("tribunal") or c.get("organismo") or "")
+    title = flat(" ".join(s(c.get(k, "")) for k in ("actor", "demandado", "sobre") if c.get(k))) or flat(s(c.get("titulo", "")))
+    text = flat(s(c.get("texto", "")))
+    return {"id": "SAIJ" + uuid, "country": "Argentina", "court": court or "Argentine court", "kind": kind, "date": date,
+            "case": s(c.get("numero-fallo") or c.get("numero-sumario") or c.get("expediente") or ""),
+            "title": (f"{court}: {title}" if title else f"{court}: {text[:160]}")[:300], "summary": text[:1200],
+            "url": f"https://www.saij.gob.ar/{fu.get('description', '')}" if fu.get("description") else "https://www.saij.gob.ar/",
+            "fields": {"metadata": md, "content": c}}
+
+
+def ar_saij():
+    st = Store("ar_saij")
+    man = load("courts/ar_saij.json", {})
+    for facet, kind, key in (("Total|Tipo de Documento/Jurisprudencia/Fallo", "Ruling (fallo)", "fallo"),
+                             ("Total|Tipo de Documento/Jurisprudencia/Sentencia", "Judgment (sentencia)", "sentencia")):
+        # newest first until a page is all known, then continue the walk back to 2023
+        o, known_pages = 0, 0
+        while left() > 300 and known_pages < 2 and o < 5000:
+            rows = saij_rows(facet, o)
+            if not rows:
+                break
+            fresh = 0
+            for u, a in rows:
+                if not st.has("SAIJ" + u):
+                    fresh += 1
+                st.put(saij_rec(u, a, kind))
+            known_pages = known_pages + 1 if not fresh else 0
+            o += len(rows)
+        back = man.get(f"back_{key}", 0)
+        while left() > 300 and not man.get(f"done_{key}"):
+            rows = saij_rows(facet, back)
+            if not rows:
+                man[f"done_{key}"] = True; break
+            recs = [saij_rec(u, a, kind) for u, a in rows]
+            for r in recs:
+                st.put(r)
+            back += len(rows)
+            man[f"back_{key}"] = back
+            if all((r["date"] or "9") < SINCE for r in recs):
+                man[f"done_{key}"] = True
+    st.close({k: v for k, v in man.items() if k.startswith(("back_", "done_"))})
+
+
+# ---------------------------------------------------------------- Brazil, TCU
+TCU_TERMS = ["Odebrecht", "Novonor", "Braskem", "Lava Jato", "Petrobras corrupção", "Andrade Gutierrez", "Camargo Corrêa", "Construtora OAS", "UTC Engenharia",
+             "Queiroz Galvão", "Engevix", "Mendes Júnior", "Galvão Engenharia", "Eletronuclear", "Angra 3", "Abreu e Lima", "Comperj", "Sete Brasil", "Keppel Fels",
+             "Samsung Heavy", "SBM Offshore", "Rolls-Royce", "J&F", "JBS", "Americanas", "Banco Master", "Vorcaro", "Reag Investimentos", "INSS descontos",
+             "acordo de leniência", "Valec", "Belo Monte", "Transpetro"]
+TCU = "https://pesquisa.apps.tcu.gov.br/rest/publico/base/acordao-completo/documentosResumidos?termo={t}&ordenacao=DTRELEVANCIA%20desc&quantidade=100&inicio={i}"
+
+
+def br_tcu():
+    st = Store("br_tcu")
+    for term in TCU_TERMS:
+        i = 0
+        while left() > 240 and i < 2000:
+            j = jget(TCU.format(t=urllib.parse.quote(term), i=i), timeout=90)
+            docs = (j or {}).get("documentos") or []
+            for x in docs:
+                d = re.match(r"(\d\d)/(\d\d)/(\d{4})", x.get("DATASESSAO") or "")
+                date = f"{d.group(3)}-{d.group(2)}-{d.group(1)}" if d else ""
+                num = f"{x.get('NUMACORDAO')}/{x.get('ANOACORDAO')}"
+                rid = "TCU" + (x.get("KEY") or num)
+                old = st.recs.get(rid, {})
+                terms = sorted(set(old.get("matched_terms", [])) | {term})
+                st.put({"id": rid, "country": "Brazil", "court": "Tribunal de Contas da União (TCU)", "chamber": x.get("COLEGIADO", ""), "kind": "Audit-court ruling (acórdão)",
+                        "date": date, "case": f"Acórdão {num}; processo TC {x.get('PROC', '')}", "judge": x.get("RELATOR", ""),
+                        "title": f"TCU Acórdão {num} ({x.get('COLEGIADO', '')}): {flat(x.get('SUMARIO') or '')[:220]}",
+                        "summary": flat(x.get("SUMARIO") or "")[:1500], "matched_terms": terms,
+                        "url": "https://pesquisa.apps.tcu.gov.br/pesquisa/acordao-completo?termo=" + urllib.parse.quote(f"NUMACORDAO:{x.get('NUMACORDAO')} ANOACORDAO:{x.get('ANOACORDAO')}"),
+                        "fields": {k: re.sub(r"</?em>", "", v) if isinstance(v, str) else v for k, v in x.items()}})
+            i += len(docs)
+            if len(docs) < 100:
+                break
+        print("tcu", term, i)
+    st.close()
+
+
+# ---------------------------------------------------------------- WordPress court libraries (PDFs)
+WP = {"bz_courts": ("https://www.belizejudiciary.org", "Belize", "Senior Courts of Belize"),
+      "gt_cc": ("https://www.cc.gob.gt", "Guatemala", "Corte de Constitucionalidad"),
+      "ky_courts": ("https://judicial.ky", "Cayman Islands", "Judicial Administration of the Cayman Islands")}
+
+
+def wp_pdfs(sid):
+    base, country, court = WP[sid]
+    st = Store(sid)
+    page = 1
+    while left() > 300:
+        try:
+            items = jget(f"{base}/wp-json/wp/v2/media?mime_type=application/pdf&per_page=100&page={page}&orderby=date&order=desc", timeout=90)
+        except Exception as e:
+            print(sid, "page", page, str(e)[:120]); break
+        if not items:
+            break
+        fresh = 0
+        for it in items:
+            rid = f"{sid}-{it['id']}"
+            if st.has(rid) and st.recs[rid].get("archive"):
+                continue
+            fresh += 1
+            url = it.get("source_url") or ""
+            title = flat(html.unescape(re.sub(r"<[^>]+>", "", (it.get("title") or {}).get("rendered", "")))) or url.rsplit("/", 1)[-1]
+            date = (it.get("date") or "")[:10]
+            rec = {"id": rid, "country": country, "court": court, "kind": "Court document (PDF)", "date": date, "title": title, "url": url, "pdf": url,
+                   "page": it.get("link", ""), "fields": {k: it.get(k) for k in ("id", "date", "modified", "slug", "link", "source_url", "mime_type", "media_details", "caption", "description", "alt_text") if it.get(k) not in (None, "")}}
+            m = re.search(r"(?i)\b(claim|appeal|indictment|case|expediente|cause|petition)\b.{0,40}?\b(no\.?|n[úu]mero)?\s*([A-Z0-9][\w/.-]*)", title)
+            if m:
+                rec["case"] = m.group(0)[:80]
+            try:
+                b = get(url, timeout=180, pause=1.5)
+                if b[:4] == b"%PDF" and len(b) < 60_000_000:
+                    t = pdf_text(b)
+                    rec["text"] = flat(t)[:TEXT_MAX]
+                    rec["summary"] = flat(t)[:1200]
+                    rec["archive"] = st.original(date[:7] or "undated", url.rsplit("/", 1)[-1][:150], b)
+                    if not rec["text"]:
+                        rec["note"] = "scanned PDF without a text layer: open the original"
+            except Stop:
+                st.put(rec); st.close(); return
+            except Exception as e:
+                rec["fetch_error"] = str(e)[:120]
+            st.put(rec)
+        page += 1
+        if not fresh and page > 3 and load(f"courts/{sid}.json", {}).get("complete"):
+            break
+    extra = {"complete": True} if left() > 300 else {}
+    st.close(extra)
+
+
+if __name__ == "__main__":
+    sid = sys.argv[1]
+    fn = {"br_stj": br_stj, "co_cc": co_cc, "ar_saij": ar_saij, "br_tcu": br_tcu}.get(sid)
+    fn() if fn else wp_pdfs(sid)
