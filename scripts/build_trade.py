@@ -690,6 +690,8 @@ def colombia_customs(sh, folder):
     for k, e in ents.items():
         if not e["tot"] and not e["decl"]:
             continue
+        if len(e["n"]) < 3:   # older DIAN files give the tax ID only; no name was found in any later month
+            e["n"] = f"NIT {e['doc']} (name not given in the customs files)"
         rid = "COCU" + hashlib.sha1(k.encode()).hexdigest()[:12]
         ms = sorted(e["months"])
         prods = sorted(e["ncm"].items(), key=lambda x: -x[1][0])

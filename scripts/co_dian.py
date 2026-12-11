@@ -17,12 +17,12 @@ MES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto",
 
 # column names as DIAN publishes them; the first one found in a file's header is used (names changed over the years)
 COLS = {
-    "E": {"doc": ["NIT_EXPORTADOR", "NIT EXPORTADOR", "NIT"], "dtype": ["TIPO_IDENT", "TIPO_IDENTIFICACION"], "name": ["RAZON_SOCIAL_EXPORTADOR", "RAZON SOCIAL EXPORTADOR", "RAZON_SOCIAL"],
+    "E": {"doc": ["NIT_EXPORTADOR", "NIT_EXPORTADOR_", "NIT EXPORTADOR", "NIT"], "dtype": ["TIPO_IDENT", "TIPO_IDENTIFICACION"], "name": ["RAZON_SOCIAL_EXPORTADOR", "RAZON SOCIAL EXPORTADOR", "RAZON_SOCIAL"],
           "addr": ["DIREC_EXPORTADOR", "DIRECCION_EXPORTADOR"], "hs": ["SUBPARTIDA", "POSICION_ARANCELARIA", "SUBPARTIDA_ARANCELARIA"], "v": ["VALOR_FOB_USD", "FOB_USD", "VALOR FOB USD", "VALOR_FOB_DOLARES"],
           "kg": ["PESO_NETO_KGS", "PESO_NETO", "PESO NETO KGS"], "ctry": ["PAIS_DESTINO_FINAL", "PAIS_DESTINO", "COD_PAIS_DESTINO_ALF"], "office": ["ADUANA_SALIDA", "ADUANA_DESPACHO", "COD_ADUANA_SALIDA"],
           "partner": ["RAZON_SOCIAL_DESTINATARIO", "NOMBRE_DESTINATARIO"], "broker": ["RAZON_SOCIAL_DECLARANTE"], "mode": ["MODO_TRANSPORTE"], "region": ["REGION_DE_ORIGEN", "REGION_ORIGEN", "DEPARTAMENTO_ORIGEN"], "carrier": [], "cls": [], "pctry": ["CIUDAD_DESTINATARIO"],
           "decl": ["NUMERO_FORMULARIO", "NUM_SOLICITUD_AUTO_EMBARQUE", "NUMERO_DECLARACION"], "date": ["FECHA_DECLARACION_EXPORTACION", "FECHA_PROCESO"], "regime": ["MODALIDAD_EXPORTACION"]},
-    "I": {"doc": ["NIT_IMPORTADOR", "NIT IMPORTADOR", "NIT"], "dtype": ["TIPO_IDENTIFICAC_IMPORTAD", "TIPO_IDENT", "TIPO_IDENTIFICACION", "TIPO_IDENT_IMPORTADOR"], "name": ["NOMBRE_IMPORTADOR", "RAZON_SOCIAL_IMPORTADOR", "RAZON SOCIAL IMPORTADOR", "RAZON_SOCIAL"],
+    "I": {"doc": ["NIT_IMPORTADOR", "NIT_IMPORTADOR_", "NIT IMPORTADOR", "NIT"], "dtype": ["TIPO_IDENTIFICAC_IMPORTAD", "TIPO_IDENT", "TIPO_IDENTIFICACION", "TIPO_IDENT_IMPORTADOR"], "name": ["NOMBRE_IMPORTADOR", "RAZON_SOCIAL_IMPORTADOR", "RAZON SOCIAL IMPORTADOR", "RAZON_SOCIAL"],
           "addr": ["DIREC_IMPORTADOR", "DIRECCION_IMPORTADOR"], "hs": ["SUBPARTIDA", "POSICION_ARANCELARIA", "SUBPARTIDA_ARANCELARIA"], "v": ["VALOR_FOB_USD", "FOB_USD", "VALOR FOB USD", "VALOR_FOB_DOLARES"],
           "cif": ["VALOR_CIF_USD", "CIF_USD", "VALOR CIF USD", "VALOR_CIF_DOLARES"], "kg": ["PESO_NETO_KGS", "PESO_NETO", "PESO NETO KGS"],
           "ctry": ["PAIS_ORIGEN", "PAIS_DE_ORIGEN", "COD_PAIS_ORIGEN_ALF", "PAIS_PROCEDENCIA"], "office": ["ADUANA_PRESENTADA", "ADUANA", "ADUANA_DESPACHO", "ADUANA_INGRESO", "COD_ADUANA"],
@@ -64,7 +64,7 @@ def summarise(flow, ym, path):
     it = rows(path)
     head = [h.strip().upper() for h in next(it)]
     pos = {k: next((head.index(c) for c in cands if c in head), None) for k, cands in COLS[flow].items()}
-    missing = [k for k in ("doc", "name", "v") if pos[k] is None]
+    missing = [k for k in ("doc", "v") if pos[k] is None]   # files before about 2012 give the NIT only, no name
     if missing:
         raise ValueError(f"{ym} {flow}: no column for {missing}; header: {head}")
     print(ym, flow, "columns:", {k: head[v] for k, v in pos.items() if v is not None}, flush=True)
