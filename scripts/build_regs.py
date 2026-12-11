@@ -224,8 +224,71 @@ def pa_asep(folder):
     COUNTS["Panama electricity generation concession holders (ASEP)"] = len(cos)
 
 
+# ---- Mexico: SAT import and export registers ----
+RFC = r"([A-Z&Ñ]{3,4}\d{6}[A-Z0-9]{3})"
+
+
+def mx_padron(folder):
+    import pypdf
+    C = "Mexico"
+    ents = {}
+    def ent(rfc, name):
+        e = ents.setdefault(rfc, {"n": name, "rfc": rfc, "lists": [], "sectors": [], "susp": []})
+        return e
+    def lines(pat):
+        f = latest(folder, pat)
+        if not f:
+            return
+        for pg in pypdf.PdfReader(f).pages:
+            for ln in (pg.extract_text() or "").splitlines():
+                yield re.sub(r"\s+", " ", ln).strip()
+    cut = ""
+    f = latest(folder, "*mx_padron_Cifras.pdf")
+    if f:
+        m = re.search(r"Fecha de corte: (\d+ de \w+ de \d{4})", " ".join(pg.extract_text() or "" for pg in pypdf.PdfReader(f).pages))
+        cut = m.group(1) if m else ""
+    for ln in lines("*mx_padron_Pad_Imp.pdf"):
+        m = re.match(r"^[\d,]+ " + RFC + r" (.+)$", ln)
+        if m:
+            ent(m.group(1), m.group(2))["lists"].append("Padrón de Importadores")
+    for pat, lab in (("*mx_padron_Pad_Imp_Sec.pdf", "Padrón de Importadores de Sectores Específicos"), ("*mx_padron_Pad_Exp_Sec.pdf", "Padrón de Exportadores Sectorial")):
+        for ln in lines(pat):
+            m = re.match(r"^[\d,]+ " + RFC + r" (.+?) (\d\d/\d\d/\d{4}) (\d+) (.+)$", ln)
+            if m:
+                e = ent(m.group(1), m.group(2)); e["lists"].append(lab); e["sectors"].append([lab, m.group(5).rstrip("."), m.group(4), m.group(3)])
+    for ln in lines("*mx_padron_ImportadoresActivos_CanastaBasica.pdf"):
+        m = re.match(r"^[\d,]+ " + RFC + r" (.+?) (\d\d/\d\d/\d{4})$", ln)
+        if m:
+            e = ent(m.group(1), m.group(2)); e["lists"].append("Importadores activos de canasta básica (PACIC)"); e["sectors"].append(["Canasta básica (PACIC)", "Basic-basket importer", "", m.group(3)])
+    for ln in lines("*mx_padron_ContribuyentesSuspendidos.pdf"):
+        m = re.match(r"^[\d,]+ " + RFC + r" (.+?) ((?:[IVX]+(?:, )?)+) (\d\d/\d\d/\d{4}) (\w+)$", ln)
+        if m:
+            e = ent(m.group(1), m.group(2)); e["lists"].append("Suspended from the padrón"); e["susp"].append([m.group(4), "Suspension (causal " + m.group(3).strip() + ", " + m.group(5).lower() + ")"])
+    X = "https://www.sat.gob.mx/minisitio/PadronImportadoresExportadores/material_adicional.html"
+    nco = npe = 0
+    for rfc, e in ents.items():
+        person = len(rfc) == 13
+        ls = list(dict.fromkeys(e["lists"]))
+        s = "; ".join(ls) + (f" (cut-off {cut})" if cut else "")
+        if person:   # individuals: name and lists only, as elsewhere in the app their RFC is not kept
+            SH.person(C, {"n": e["n"].title(), "r": "SAT import/export registers: " + s + ("; " + "; ".join(f"{a}: {b}" for a, b in e["susp"]) if e["susp"] else "") + ("; sectors: " + "; ".join(x[1] for x in e["sectors"]) if e["sectors"] else ""),
+                          "co": "", "x": X}); npe += 1
+            continue
+        rid = "MXPI" + rfc
+        SH.company(C, {"id": rid, "n": e["n"], "t": "RFC " + rfc, "e": "Company or organisation", "s": s[:220], "k": "; ".join(dict.fromkeys(x[1] for x in e["sectors"]))[:200] + ("; SUSPENDED: " + "; ".join(f"{a} {b}" for a, b in e["susp"]) if e["susp"] else ""),
+                       "x": X, "src": "SAT: Padrón de Importadores, Sectores Específicos, Exportadores Sectorial, suspended taxpayers"})
+        d = {"kv": [["Lists", "; ".join(ls)], ["Cut-off date", cut]]}
+        if e["sectors"]: d["ps2"] = e["sectors"]
+        if e["susp"]: d["sx"] = [[a, "", b, "", ""] for a, b in e["susp"]]
+        SH.detail(C, rid, d); nco += 1
+    COUNTS["Mexico companies in SAT import and export registers (padrón)"] = nco
+    COUNTS["Mexico individuals in SAT import and export registers (padrón)"] = npe
+
+
 META = {"Dominican Republic": {"mt": {"title": "Mining rights and applications", "src": "Dirección General de Minería: general list of mining rights and applications entered in the public register; Ministerio de Energía y Minas: concessions 1958 on (datos.gob.do)",
                                        "cols": ["Code", "Name", "Type", "Minerals", "Status", "Applied / changed", "Granted", "Expires", "Area (ha)", "Provinces", "Municipalities", "Source list"]}},
+        "Mexico": {"ps2": {"title": "Sector registrations", "src": "SAT: Padrón de Importadores de Sectores Específicos and Padrón de Exportadores Sectorial (sector number and description, registration date)", "cols": ["Register", "Sector", "Sector no.", "Registered"]},
+                   "sx": {"src": "SAT: taxpayers suspended from the import/export registers (causal under rule 1.3.3 of the Reglas Generales de Comercio Exterior, date, type)", "cols": ["Date", "", "Suspension", "", ""]}},
         "Panama": {"sv": {"title": "Registered shares and participation units", "src": "SMV: issuers with registered shares, year by year (datosabiertos.gob.pa)", "cols": ["Year", "Type", "Registration resolution", "Registered amount (USD)"]},
                    "ep": {"title": "Generation concessions", "src": "ASEP: hydro and other generation concessions in operation, granted and in process (datosabiertos.gob.pa)", "cols": ["Project", "Resource", "MW", "Province", "District", "Corregimiento", "Start of operation", "Condition", "List"]}}}
 
@@ -234,7 +297,7 @@ def main():
     out = pathlib.Path(sys.argv[1])
     inputs = dict(a.split("=", 1) for a in sys.argv[2:])
     errors = []
-    for fn, key in ((do_mining, "do_regs"), (pa_smv, "pa_regs"), (pa_asep, "pa_regs")):
+    for fn, key in ((do_mining, "do_regs"), (pa_smv, "pa_regs"), (pa_asep, "pa_regs"), (mx_padron, "mx_padron")):
         if key in inputs:
             try:
                 fn(inputs[key])
