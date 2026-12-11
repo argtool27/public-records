@@ -27,12 +27,15 @@ def pdf_text(b):
 
 def run(page, d0, d1, detail):
     page.goto(URL, wait_until="networkidle", timeout=120000)
+    time.sleep(3)
     for name, d, hm in (("vVIAETA", d0, "0000"), ("vVIAETAFIN", d1, "2359")):
         el = page.locator(f"[name={name}]")
         el.click()
-        el.press("Home")
-        page.keyboard.type(d.strftime("%d%m%Y") + hm, delay=60)
-        page.keyboard.press("Tab")
+        time.sleep(0.5)
+        el.press_sequentially(d.strftime("%d%m%Y") + hm, delay=80)
+        if d.strftime("%d/%m/%Y") not in el.input_value():  # the date mask did not take the keys: set the value directly
+            el.fill(d.strftime("%d/%m/%Y") + " " + hm[:2] + ":" + hm[2:])
+        el.press("Tab")
     box = page.locator("[name=vDETALLEDEARRIBOS]")
     if box.is_checked() != detail:
         box.click()
