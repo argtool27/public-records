@@ -175,6 +175,12 @@ Verified 2026-12-11 (item 7): no open declaration-level customs data with trader
    Costa Rica PROCOMER directory (404), Guatemala export.gov.gt, Peru APN, Ecuador port authorities, Guyana MARAD, Suriname MAS
    (no answer). Found: Ecuador PRO ECUADOR exporter directory (ec_proecuador, collecting), Guyana petroleum agreements and
    licences (gy_petroleum documents, Records app), Staatsolie site answers (reports only).
+   Ports rechecked 14:05: Panama AMP open data (353 datasets) holds only monthly port aggregates (containers, vehicles, fuel,
+   fish landings, registry document counts); its ship-registry page is a fee table and the licence-cancellation list names
+   seafarers (individuals, not taken). Suriname MAS answers: nautical shipping notices and a river marking list only.
+   Guyana MARAD answers but its site has no vessel or agent lists. Bolipuertos SROP is a login-only operator register.
+   Contecon, DP World Posorja, Cartagena and Buenaventura terminals: no DNS, 404 or empty page; APG Ecuador times out.
+   No open port vessel-call list exists for these countries; the mirror-trade view is the trade coverage.
 7. (added 05:24/05:26) Customs and trade, remaining countries. Verify declaration-level data for Ecuador (SENAE: check
    whether the importer RUC/name is published), Mexico (importer/exporter registers), Dominican Republic (DGA), Costa Rica,
    Panama, Guatemala, Bolivia, Honduras, El Salvador, Nicaragua, Belize, Argentina. Load what exists. For the rest (and for
