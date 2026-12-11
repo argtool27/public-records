@@ -162,7 +162,7 @@ def cvm_site(out, terms):
         while start < 1500 and time.time() < DEADLINE:
             try:
                 time.sleep(0.6)
-                j = json.loads(urllib.request.urlopen(urllib.request.Request(f"https://www.gov.br/cvm/pt-br/@search?SearchableText={urllib.parse.quote(q)}&b_size=100&b_start={start}&sort_on=effective&sort_order=descending&metadata_fields=effective", headers=hdr), timeout=60).read())
+                j = json.loads(urllib.request.urlopen(urllib.request.Request(f"https://www.gov.br/cvm/pt-br/++api++/@search?SearchableText={urllib.parse.quote(q)}&b_size=100&b_start={start}&sort_on=effective&sort_order=descending&metadata_fields=effective", headers=hdr), timeout=60).read())
             except Exception as e:
                 print("cvm search", case, repr(e)[:160]); break
             items = j.get("items") or []
@@ -183,6 +183,15 @@ def cvm_site(out, terms):
             if len(items) < 100:
                 break
         print("cvm site", case, len(seen))
+    # documents known from the regulator's own notices (settlement-committee opinions and a board decision on Americanas)
+    for u, title, date in (("https://www.gov.br/cvm/pt-br/assuntos/noticias/anexos/2026/20261027-pas-cvm-19957-017900-2024-09-parecer-comite-termo-de-compromisso.pdf", "CVM settlement committee opinion, PAS 19957.017900/2024-09 (former Americanas employee, insider trading)", "2026-10-27"),
+                           ("https://www.gov.br/cvm/pt-br/assuntos/noticias/anexos/2026/20260623-pas-cvm-19957-000946-2023-08-parecer-do-comite-de-termo-de-compromisso.pdf", "CVM settlement committee opinion, PAS 19957.000946/2023-08 (Americanas share sales by insiders)", "2026-06-23"),
+                           ("https://www.gov.br/cvm/pt-br/assuntos/noticias/anexos/2024/20240326_PAS_CVM_19957_003980_2023_26_parecer_do_comite_de_termo_de_compromisso.pdf", "CVM settlement committee opinion, PAS 19957.003980/2023-26 (Americanas: former CEO and investor-relations director)", "2024-03-26"),
+                           ("https://conteudo.cvm.gov.br/export/sites/cvm/decisoes/anexos/2025/20250617/3244_25.pdf", "CVM board decision annex 3244/25 (auditors' appeal on access to the Americanas sanctioning cases)", "2025-06-17")):
+        if not any(r["url"] == u for r in out):
+            t = pdf_text(u)
+            if t:
+                out.append({"case": "Americanas", "source": "CVM", "kind": "CVM document", "date": date, "title": title, "url": u, "text": t}); n += 1
     print("cvm site kept", n)
 
 
