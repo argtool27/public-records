@@ -9,10 +9,6 @@ on:
         description: "one source id (empty = all)"
         required: false
 
-concurrency:
-  group: courts
-  cancel-in-progress: false
-
 permissions:
   contents: write
 
@@ -20,6 +16,9 @@ jobs:
   collect:
     runs-on: ubuntu-latest
     timeout-minutes: 100
+    concurrency:
+      group: courts-${{ matrix.source }}
+      cancel-in-progress: false
     strategy:
       fail-fast: false
       matrix:
