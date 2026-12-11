@@ -1,0 +1,84 @@
+{
+ "doc_files": [
+  {
+   "asset": "mx_psm_docs_2026-12-11T025332.jsonl.gz",
+   "docs": 5,
+   "fetched": "2026-12-11T02:53:34+00:00"
+  }
+ ],
+ "doc_window": {},
+ "docs_done": {
+  "2026-0000032958": "426568",
+  "2026-0000032967": "426580",
+  "2026-0000032976": "426589",
+  "2026-0000032978": "426591",
+  "2026-0000032986": "426603"
+ },
+ "last_run": "2026-12-11T02:53:34+00:00",
+ "months": {
+  "2026-04": {
+   "asset": "mx_psm_index_2026-04.jsonl.gz",
+   "complete": true,
+   "indexed": "2026-12-11T02:43:09+00:00",
+   "notices": 4646,
+   "total": 4646
+  },
+  "2026-05": {
+   "asset": "mx_psm_index_2026-05.jsonl.gz",
+   "complete": true,
+   "indexed": "2026-12-11T02:37:56+00:00",
+   "notices": 2674,
+   "total": 2674
+  },
+  "2026-06": {
+   "asset": "mx_psm_index_2026-06.jsonl.gz",
+   "complete": true,
+   "indexed": "2026-12-11T02:34:53+00:00",
+   "notices": 2142,
+   "total": 2142
+  },
+  "2026-07": {
+   "asset": "mx_psm_index_2026-07.jsonl.gz",
+   "complete": true,
+   "indexed": "2026-12-11T02:32:25+00:00",
+   "notices": 2327,
+   "total": 2327
+  },
+  "2026-08": {
+   "asset": "mx_psm_index_2026-08.jsonl.gz",
+   "complete": true,
+   "indexed": "2026-12-11T02:29:43+00:00",
+   "notices": 2126,
+   "total": 2126
+  },
+  "2026-09": {
+   "asset": "mx_psm_index_2026-09.jsonl.gz",
+   "complete": true,
+   "indexed": "2026-12-11T02:27:17+00:00",
+   "notices": 2540,
+   "total": 2540
+  },
+  "2026-10": {
+   "asset": "mx_psm_index_2026-10.jsonl.gz",
+   "complete": true,
+   "indexed": "2026-12-11T02:24:21+00:00",
+   "notices": 2504,
+   "total": 2504
+  },
+  "2026-11": {
+   "asset": "mx_psm_index_2026-11.jsonl.gz",
+   "complete": true,
+   "indexed": "2026-12-11T02:21:30+00:00",
+   "notices": 2514,
+   "total": 2514
+  },
+  "2026-12": {
+   "asset": "mx_psm_index_2026-12.jsonl.gz",
+   "complete": false,
+   "indexed": "2026-12-11T02:18:37+00:00",
+   "notices": 1079,
+   "total": 1079
+  }
+ },
+ "source": "Mexico: company notices (PSM, Secretaría de Economía)"
+}
