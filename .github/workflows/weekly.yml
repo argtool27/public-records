@@ -1,0 +1,51 @@
+name: Collect slow-changing registers (weekly)
+
+on:
+  schedule:
+    - cron: "23 3 * * 1"
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Comma-separated source ids to collect (empty = all)"
+        required: false
+        default: ""
+
+concurrency:
+  group: collect-weekly-${{ github.event_name }}-${{ inputs.only }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        source:
+          - { id: ec_proecuador, cmd: "python3 ec_proecuador.py" }
+          - { id: mx_pdn_s3_morales, cmd: "python3 mx_pdn_s3.py faltas_graves_personas_morales" }
+          - { id: mx_pdn_s3_fisicas, cmd: "python3 mx_pdn_s3.py faltas_graves_personas_fisicas" }
+          - { id: mx_pdn_s3_graves, cmd: "python3 mx_pdn_s3.py faltas_administrativas_graves" }
+          - { id: mx_pdn_s3_no_graves, cmd: "python3 mx_pdn_s3.py faltas_administrativas_no_graves" }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collect ${{ matrix.source.id }}
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.only == '' || contains(format(',{0},', inputs.only), format(',{0},', matrix.source.id)) }}
+        continue-on-error: true
+        timeout-minutes: 50
+        env:
+          MINUTES: "45"
+        run: cd scripts && ${{ matrix.source.cmd }}
+      - name: Save
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data || true
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -q -m "Update ${{ matrix.source.id }} ($(date -u +%Y-%m-%dT%H:%MZ))"
+          for i in 1 2 3 4 5 6; do git pull --rebase --quiet origin main && git push && break; sleep $((RANDOM % 20 + 5)); done
