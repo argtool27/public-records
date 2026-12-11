@@ -143,7 +143,6 @@ def jget(url, **kw):
 
 
 # ---------------------------------------------------------------- Brazil, STJ
-STJ = "https://dadosabertos.web.stj.jus.br/api/3/action/"
 
 
 def stj_date(v):
@@ -155,27 +154,32 @@ def stj_date(v):
     return f"{c}-{b}-{a}" if len(c) == 4 else f"{a}-{b}-{c}"
 
 
+STJ_SITE = "https://dadosabertos.web.stj.jus.br"
+STJ_PAUSE = 10  # the portal's robots.txt asks for 10 seconds between requests and excludes /api/: dataset pages only
+
+
 def br_stj():
     st = Store("br_stj")
     man = load("courts/br_stj.json", {})
     done = set(man.get("files_done", []))
-    pkgs = [n for n in jget(STJ + "package_list")["result"] if n.startswith("espelhos-de-acordaos-")]
+    listing = get(f"{STJ_SITE}/dataset/?q=espelhos-de-acordaos", pause=STJ_PAUSE).decode("utf-8", "replace")
+    pkgs = sorted(set(re.findall(r'href="/dataset/(espelhos-de-acordaos-[a-z-]+)"', listing)))
     for pk in pkgs:
         organ = pk.replace("espelhos-de-acordaos-", "").replace("-", " ").title()
-        res = jget(STJ + f"package_show?id={pk}")["result"]["resources"]
-        for r in sorted(res, key=lambda r: r.get("name", ""), reverse=True):
-            name, url = r.get("name", ""), r.get("url", "")
-            if not re.match(r"20\d{6}\.json$", name) or name[:8] < SINCE.replace("-", "") or f"{pk}/{name}" in done:
+        page = get(f"{STJ_SITE}/dataset/{pk}", pause=STJ_PAUSE).decode("utf-8", "replace")
+        files = sorted(set(re.findall(r'href="(https?://[^"]+/download/(20\d{6})\.json)"', page)), key=lambda x: x[1], reverse=True)
+        for url, stamp in files:
+            name = stamp + ".json"
+            if stamp < SINCE.replace("-", "") or f"{pk}/{name}" in done:
                 continue
             if left() < 300:
                 break
-            raw = get(url, timeout=600)
+            raw = get(url, timeout=600, pause=STJ_PAUSE)
             try:
                 rows = json.loads(raw)
             except Exception as e:
                 print("stj bad json", pk, name, e); continue
-            # the published file itself, as an original
-            st.original(name[:4] + "-" + name[4:6], f"{pk}_{name}.gz", gzip.compress(raw))
+            st.original(stamp[:4] + "-" + stamp[4:6], f"{pk}_{name}.gz", gzip.compress(raw))  # the published file itself
             for x in rows if isinstance(rows, list) else rows.get("documentos", rows.get("data", [])):
                 rid = "STJ" + str(x.get("id") or x.get("numeroRegistro") or hash(json.dumps(x, sort_keys=True)))
                 cls = x.get("siglaClasse") or x.get("descricaoClasse") or ""
