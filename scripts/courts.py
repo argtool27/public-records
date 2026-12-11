@@ -566,9 +566,10 @@ def jm_year(st, tid):
 
 def jm_pdfs(st):
     # each judgment's PDF, newest first, a batch per run
-    for r in sorted((x for x in st.recs.values() if not x.get("archive") and not x.get("fetch_error")), key=lambda x: x.get("date") or "", reverse=True):
+    for r in sorted((x for x in st.recs.values() if not x.get("archive") and (x.get("fetch_error") or "") in ("", "no PDF on the page")), key=lambda x: x.get("date") or "", reverse=True):
         if left() < 240:
             break
+        r.pop("fetch_error", None)
         try:
             h = get(r["url"], timeout=90).decode("utf-8", "replace")
             pdfs = list(dict.fromkeys(re.findall(r'href="([^"]+\.pdf)"', h)))
@@ -755,14 +756,28 @@ def pe_oece():
         if not items or "sheet=" + str(page + 1) not in h:
             break
         page += 1
-    for r in sorted((x for x in st.recs.values() if not x.get("archive") and not x.get("fetch_error")), key=lambda x: x.get("date") or "", reverse=True):
+    for r in sorted((x for x in st.recs.values() if not x.get("archive") and (x.get("fetch_error") or "") in ("", "no PDF on the page")), key=lambda x: x.get("date") or "", reverse=True):
         if left() < 240:
             break
+        r.pop("fetch_error", None)
         try:
             h = get(r["url"], timeout=90).decode("utf-8", "replace")
-            pdfs = [u if u.startswith("http") else "https://www.gob.pe" + u for u in re.findall(r'href="([^"]*(?:/rails/active_storage/[^"]+|\.pdf))"', h)]
-            page_text = strip_html(h)
-            r["summary"] = page_text[:1200]
+            pdfs = list(dict.fromkeys(u if u.startswith("http") else "https://www.gob.pe" + u for u in re.findall(r'href="([^"]*(?:/rails/active_storage/[^"]+|cdn\.www\.gob\.pe/uploads/[^"]+\.pdf[^"]*|\.pdf))"', h)))
+            main = re.search(r"(?s)<main.*?</main>", h)
+            page_text = strip_html(re.sub(r"(?s)<svg.*?</svg>", "", main.group(0) if main else h))
+            page_text = re.sub(r"(?s)\s*(Imprimir|Compartir)\s.*$", "", page_text)
+            mm = re.search(r"(\d{1,2}) de (\w+) de (\d{4})", page_text)
+            months = {"enero": 1, "febrero": 2, "marzo": 3, "abril": 4, "mayo": 5, "junio": 6, "julio": 7, "agosto": 8, "septiembre": 9, "setiembre": 9, "octubre": 10, "noviembre": 11, "diciembre": 12}
+            if mm and mm.group(2).lower() in months:
+                r["date"] = f"{mm.group(3)}-{months[mm.group(2).lower()]:02d}-{int(mm.group(1)):02d}"
+            # the page's one-line description of the resolution (who appealed or was sanctioned, against what)
+            desc = re.search(r"\d{4}\s+(.{20,600}?)\s+Esta norma pertenece", page_text)
+            if desc:
+                r["summary"] = flat(desc.group(1))
+                r["title"] = f"{r['fields'].get('listing', r['title'])[:80]}: {flat(desc.group(1))[:200]}"
+            else:
+                r["summary"] = page_text[:1200]
+            r["fields"]["page_text"] = page_text[:3000]
             if pdfs:
                 b = get(pdfs[0], timeout=180)
                 if b[:4] == b"%PDF":
