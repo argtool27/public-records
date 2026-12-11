@@ -26,6 +26,27 @@ def slim(r):
             "url": LINK.format(r.get("post_name", ""))}
 
 
+def wp_fallback(have):
+    """The judgments site (judgments.eccourts.org) is WordPress: its public posts list, newest first, when the API times out."""
+    for page in range(1, 60):
+        try:
+            rows = json.loads(get(f"https://judgments.eccourts.org/wp-json/wp/v2/posts?per_page=100&page={page}&_fields=id,date,slug,title,excerpt,link", timeout=120) or "[]")
+        except Stop:
+            return
+        except Exception as e:
+            print("wp fallback", page, str(e)[:120]); return
+        if not rows:
+            return
+        for r in rows:
+            rid = r.get("id")
+            if rid in have:
+                continue
+            have[rid] = {"id": rid, "date": (r.get("date") or "")[:10], "title": _h.unescape(re.sub(r"<[^>]+>", "", (r.get("title") or {}).get("rendered", ""))),
+                         "excerpt": _h.unescape(re.sub(r"<[^>]+>", " ", (r.get("excerpt") or {}).get("rendered", ""))).strip(), "slug": r.get("slug", ""),
+                         "terms": [], "url": r.get("link") or LINK.format(r.get("slug", ""))}
+        print("wp fallback page", page, len(have))
+
+
 def main():
     man = load(f"{SID}/manifest.json", {"source": TITLE})
     path = DATA / SID / "judgments.jsonl.gz"
@@ -36,13 +57,20 @@ def main():
                 r = json.loads(line); have[r["id"]] = r
     page, new, back = 1, 0, man.get("back_page") or 1
     pages = list(range(1, 6)) + list(range(max(back, 6), max(back, 6) + 200))
+    fails = 0
     for page in pages:
         try:
             rows = json.loads(get(API.format(page), timeout=300) or "[]")
+            fails = 0
         except Stop:
             break
         except Exception as e:
-            print(f"page {page}: {e}"); continue
+            print(f"page {page}: {e}")
+            fails += 1
+            if fails >= 3:  # the court's API is timing out: stop asking, try the judgments site's own listing instead
+                wp_fallback(have)
+                break
+            continue
         if not rows:
             if page > 5:
                 man["complete"] = True
