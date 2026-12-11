@@ -24,12 +24,12 @@ def main():
     def ent(doc, name, person):
         k = re.sub(r"\D", "", doc) if not person and re.sub(r"\D", "", doc) else (doc + "|" + name.upper())
         return ents.setdefault(k, {"doc": doc, "n": name, "person": person, "ev": [], "aka": set()})
-    for reg, label in (("ceis", "CEIS (debarred or suspended supplier)"), ("cnep", "CNEP (punished under the anti-corruption law)")):
+    for reg, label in (("ceis", "CEIS (debarred or suspended supplier)"), ("cnep", "CNEP (punished under the anti-corruption law)"), ("ceaf", "CEAF (expelled from the federal civil service)")):
         for r in rows(folder, reg, "*.csv"):
             name = r.get("NOME DO SANCIONADO") or r.get("RAZÃO SOCIAL - CADASTRO RECEITA") or ""
             if len(name) < 3:
                 continue
-            e = ent(r.get("CPF OU CNPJ DO SANCIONADO", ""), name, r.get("TIPO DE PESSOA", "").upper().startswith("F"))
+            e = ent(r.get("CPF OU CNPJ DO SANCIONADO", ""), name, reg == "ceaf" or r.get("TIPO DE PESSOA", "").upper().startswith("F"))
             for a in (r.get("NOME INFORMADO PELO ÓRGÃO SANCIONADOR"), r.get("RAZÃO SOCIAL - CADASTRO RECEITA"), r.get("NOME FANTASIA - CADASTRO RECEITA")):
                 if a and a.upper() != name.upper():
                     e["aka"].add(a)
@@ -37,6 +37,7 @@ def main():
             e["ev"].append((r.get("DATA INÍCIO SANÇÃO", ""), label, "; ".join(x for x in (r.get("CATEGORIA DA SANÇÃO", ""), ("from " + r["DATA INÍCIO SANÇÃO"]) if r.get("DATA INÍCIO SANÇÃO") else "",
                             ("to " + r["DATA FINAL SANÇÃO"]) if r.get("DATA FINAL SANÇÃO") else "no end date", ("fine R$ " + fine) if fine and fine not in ("0", "0,00") else "", "by " + r.get("ÓRGÃO SANCIONADOR", "") + (" (" + r["UF ÓRGÃO SANCIONADOR"] + ")" if r.get("UF ÓRGÃO SANCIONADOR") else ""),
                             ("scope: " + r["ABRAGÊNCIA DA SANÇÃO"]) if r.get("ABRAGÊNCIA DA SANÇÃO") else "", ("process " + r["NÚMERO DO PROCESSO"]) if r.get("NÚMERO DO PROCESSO") else "", ("legal basis: " + r["FUNDAMENTAÇÃO LEGAL"][:300]) if r.get("FUNDAMENTAÇÃO LEGAL") else "",
+                            ("post: " + r["CARGO EFETIVO"]) if r.get("CARGO EFETIVO") else "", ("position of trust: " + r["FUNÇÃO OU CARGO DE CONFIANÇA"]) if r.get("FUNÇÃO OU CARGO DE CONFIANÇA") else "", ("body: " + r["ÓRGÃO DE LOTAÇÃO"]) if r.get("ÓRGÃO DE LOTAÇÃO") else "",
                             r.get("OBSERVAÇÕES", "")[:300]) if x)))
             n[reg] += 1
     for r in rows(folder, "cepim", "*.csv"):
