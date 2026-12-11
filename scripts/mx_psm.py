@@ -45,6 +45,22 @@ def explore():
         q = dict(h, calendar1=d1, calendar2=d2, pClave="", numPub="", tipoPublicacionesGB=tipo, j_idt18="Buscar")
         res, u3 = req(BASE + "busqueda_resultados.jsf", q)
         save("res_tipo" + tipo, res); print("res", tipo, u3, len(res))
+        if tipo == "30":
+            h2, f2 = hidden(res, "j_idt9")
+            for fld in ("j_idt37", "j_idt25"):
+                q2 = dict(h2, calendar1=d1, calendar2=d2, pClave="", numPub="", tipoPublicacionesGB=tipo)
+                q2[f"tabla:0:{fld}"] = f"tabla:0:{fld}"
+                r = urllib.request.Request(BASE + "busqueda_resultados.jsf", data=urllib.parse.urlencode(q2).encode(), headers={"User-Agent": UA})
+                with op.open(r, timeout=120) as fh:
+                    raw = fh.read(); ct = fh.headers.get("Content-Type", ""); cd = fh.headers.get("Content-Disposition", "")
+                pth = pathlib.Path(f"/tmp/mx_psm_{now()[:10]}_row0_{fld}" + (".pdf" if "pdf" in ct else ".html"))
+                pth.write_bytes(raw); store_release("mx_psm-debug", "debug", pth); print("row0", fld, ct, cd, len(raw), fh.geturl())
+            # page 2 through the PrimeFaces paginator
+            q3 = dict(h2, calendar1=d1, calendar2=d2, pClave="", numPub="", tipoPublicacionesGB=tipo)
+            q3.update({"jakarta.faces.partial.ajax": "true", "jakarta.faces.source": "tabla", "jakarta.faces.partial.execute": "tabla", "jakarta.faces.partial.render": "tabla",
+                       "tabla": "tabla", "tabla_pagination": "true", "tabla_first": "20", "tabla_rows": "20", "tabla_encodeFeature": "true"})
+            pg, _ = req(BASE + "busqueda_resultados.jsf", q3)
+            save("page2", pg); print("page2", len(pg))
 
 
 if __name__ == "__main__":
