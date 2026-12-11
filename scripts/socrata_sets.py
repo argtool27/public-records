@@ -25,16 +25,18 @@ SETS = {
 def ckan_latest(sid, title, api, pkg, pat):
     """The newest resource of a CKAN dataset whose name matches pat, stored gzipped."""
     import json, re
-    res = json.loads(get(f"{api}/api/3/action/package_show?id={pkg}"))["result"]["resources"]
+    import subprocess
+    res = json.loads(subprocess.run(["curl", "-sSL", "--retry", "3", "--max-time", "120", f"{api}/api/3/action/package_show?id={pkg}"], capture_output=True, check=True).stdout)["result"]["resources"]
     res = [r for r in res if re.search(pat, r.get("url", "") or "", re.I)]
     res.sort(key=lambda r: r.get("created") or "", reverse=True)
     if not res:
         print(sid, "no resource"); return
     url = res[0]["url"]
-    data = get(url, timeout=1800)
-    p = pathlib.Path(f"/tmp/{sid}_{pathlib.Path(url).name}.gz")
-    with gzip.open(p, "wb") as fh:
-        fh.write(data)
+    raw = pathlib.Path(f"/tmp/{sid}_{pathlib.Path(url).name}")
+    subprocess.run(["curl", "-sSL", "--retry", "3", "--max-time", "3000", "-o", str(raw), url], check=True)
+    p = pathlib.Path(str(raw) + ".gz")
+    subprocess.run(["gzip", "-9", "-f", str(raw)], check=True)
+    data = p.read_bytes()
     store_release(f"{sid}-files", title, p)
     print(sid, url, len(data), "bytes")
 
