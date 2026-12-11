@@ -882,6 +882,80 @@ def cb_regs(folder):
         SH.detail(C, rid, {"kv": [["Categories", "; ".join(e["cats"])]]})
     COUNTS["Jamaica trust and corporate service providers licensed by the FSC"] = len(jm)
 
+
+# ---- Turks and Caicos, Belize, Haiti: regulators' lists (tables, headings or body text lines) ----
+TC_PAGES = {"tc_fsc_banks_licensed_banks": "Licensed bank", "tc_fsc_company_managers_company_managers_agents": "Company manager or agent", "tc_fsc_domestic_insurance_insurance_agents": "Insurance agent",
+            "tc_fsc_domestic_insurance_insurance_brokers": "Insurance broker", "tc_fsc_domestic_insurance_insurance_companies": "Domestic insurance company", "tc_fsc_domestic_insurance_insurance_sub_agents": "Insurance sub-agent",
+            "tc_fsc_international_insurance_insurance_managers": "Insurance manager", "tc_fsc_international_insurance_non_us_direct_writers": "International insurer (non-US direct writer)",
+            "tc_fsc_investment_dealers_investment_dealers_and_advisors": "Investment dealer or adviser", "tc_fsc_investments_mutual_funds_exempt_mutual_funds": "Exempt mutual fund",
+            "tc_fsc_investments_mutual_funds_mutual_fund_administrators": "Mutual fund administrator", "tc_fsc_money_transmitters_licensed_money_transmitters": "Licensed money transmitter", "tc_fsc_trust_companies_licensed_trust_companies": "Licensed trust company"}
+BZ_PAGES = {"bz_cbb_domestic_banks": "Domestic bank", "bz_cbb_international_banks": "International bank", "bz_cbb_credit_unions": "Credit union", "bz_cbb_moneylenders": "Moneylender or pawnbroker",
+            "bz_cbb_other_fi": "Other licensed financial institution", "bz_cbb_psp": "Payment service provider or agent", "bz_cbb_remittance": "Remittance service provider or agent"}
+HT_PAGES = {"ht_brh_banks": "Bank", "ht_brh_transfer": "Money transfer house", "ht_brh_exchange": "Bureau de change", "ht_brh_psp": "Electronic payment service provider"}
+NAV_WORDS = re.compile(r"(?i)^(get to know|related content|prudential supervision|quick links|affiliate sites|sectors|about the|overview|legislation|policies|notices|forms|fee schedule|faq|how to apply|\w+ act$|actualit|la direction|le fmi|procédure|cartographie|banque de la république|liste des|bureaux de|maisons de|fournisseur|\d)")
+
+
+def _list_entries(d, after=None):
+    """names from a page's headings (Belize, Haiti) or its body text lines (TCI lists without tables), as published."""
+    out, src = [], d.get("headings") or []
+    sec = ""
+    for h in src:
+        h = clean(h)
+        if not h or NAV_WORDS.search(h) or len(h) < 3:
+            continue
+        if re.fullmatch(r"(Licensed |Domestic |International |Exempt )?(Banks|Insurance Companies|Insurance Agents|Insurance Brokers|Insurance Sub-Agents|Insurance Managers|Investment Dealers and Advisers|Mutual Funds|Mutual Fund Administrators|Money Transmitters|Trust Companies|Company Managers & Agents)", h):
+            continue
+        if re.fullmatch(r"(Single Store|Master Agent) (Moneylenders|Pawnbrokers)|International Banks with [AB] Class[^$]*|Life Insurance|Non-Life Insurance|Composite|Fund Managers|Execution Only Investment Dealer|Mutual Funds|Domestic Insurance|International Insurance|Non – US Direct Writers|Credit Unions|Domestic Banks|International Banks|Moneylenders|Payment Service Providers|Remittance Service Providers|Other Licensed Financial Institution|Other Financial Institutions", h):
+            sec = h; continue
+        out.append((h, sec))
+    return out
+
+
+def cb_regs2(folder):
+    for C, pages, X, SRC, pre in (("Turks and Caicos Islands", TC_PAGES, "https://www.tcifsc.tc/", "Turks and Caicos Islands Financial Services Commission: licensed and regulated entities", "TCFS"),
+                                   ("Belize", BZ_PAGES, "https://www.centralbank.org.bz/home/core-functions/prudential-supervision", "Central Bank of Belize: licensed institutions", "BZCB"),
+                                   ("Haiti", HT_PAGES, "https://www.brh.ht/supervision-bancaire/", "Banque de la République d'Haïti: supervised institutions", "HTBR")):
+        ents = {}
+        for pid, label in pages.items():
+            d = _jl(folder, pid)
+            if not d:
+                continue
+            rows = []
+            t = max(d["tables"], key=len) if d.get("tables") else None
+            if t and len(t) > 1:
+                head = [c["t"].lower() for c in t[0]]
+                for r in t[1:]:
+                    cells = [c["t"] for c in r] + [""] * 4
+                    name = cells[0]
+                    if not name:
+                        continue
+                    kv = []
+                    for i, hname in enumerate(head[1:], 1):
+                        v = cells[i] if i < len(cells) else ""
+                        if v:
+                            kv.append([hname.title(), re.sub(r"Tele:.*$", "", v).strip()])
+                    rows.append((name, label, kv))
+            else:
+                for name, sec in _list_entries(d):
+                    rows.append((name, label + (f" ({sec})" if sec else ""), []))
+            for name, lab, kv in rows:
+                base = re.sub(r"\s*\([^)]*\)\s*$", "", name) if C == "Belize" and re.search(r"\((Belmopan|Orange Walk|Cayo|Corozal|Dangriga|Independence|Punta Gorda|San Ignacio|Santa Elena|San Pedro|Belize City|Ladyville|Benque Viejo|Pound Yard|Corozal Town)\)$", name) else name
+                e = ents.setdefault(bc._pkey(base), {"n": base, "cats": [], "kv": [], "branches": [], "url": d["url"]})
+                if lab not in e["cats"]:
+                    e["cats"].append(lab)
+                for x in kv:
+                    if x not in e["kv"]:
+                        e["kv"].append(x)
+                if base != name:
+                    e["branches"].append(name[len(base):].strip(" ()"))
+        for k, e in ents.items():
+            rid = pre + H(k)
+            cats = "; ".join(e["cats"])
+            SH.company(C, {"id": rid, "n": e["n"], "e": "Entity regulated by the financial regulator", "s": f"{SRC.split(':')[0]}: {cats}" + (f"; branches or outlets: {', '.join(e['branches'][:6])}" if e["branches"] else ""),
+                           "a": next((v for k2, v in e["kv"] if "address" in k2.lower()), "")[:200], "x": e["url"], "src": SRC, "et": "finance"})
+            SH.detail(C, rid, {"kv": [["Categories", cats]] + e["kv"] + ([["Branches or outlets listed", ", ".join(e["branches"])]] if e["branches"] else [])})
+        COUNTS[f"{C} entities licensed by the financial regulator"] = len(ents)
+
 CA_META = {"sn": {"title": "Sanctions by the regulator", "src": "SUGEF (Costa Rica) and SIBOIF (Nicaragua) lists of sanctions imposed", "cols": ["Final / date", "Regulator's act", "Confirming resolution", "Sanction", "Amount", "Rules"]},
            "cg": {"title": "Financial conglomerate", "src": "SUGEF list of supervised entities: conglomerates and their member entities with share of aggregated assets", "cols": ["Conglomerate / entity", "Domicile", "Supervisor", "Share of assets"]}}
 META = {"Costa Rica": dict(CA_META), "Nicaragua": dict(CA_META),
@@ -904,7 +978,7 @@ def main():
     out = pathlib.Path(sys.argv[1])
     inputs = dict(a.split("=", 1) for a in sys.argv[2:])
     errors = []
-    for fn, key in ((do_mining, "do_regs"), (pa_smv, "pa_regs"), (pa_asep, "pa_regs"), (pa_broadcast, "pa_regs"), (mx_padron, "mx_padron"), (gy_lifts, "gy_mnr"), (ec_exporters, "ec_proecuador"), (mx_pdn, "mx_pdn_s3"), (ca_regs, "ca_regs"), (hn_cnbs, "ca_regs"), (cb_regs, "cb_regs")):
+    for fn, key in ((do_mining, "do_regs"), (pa_smv, "pa_regs"), (pa_asep, "pa_regs"), (pa_broadcast, "pa_regs"), (mx_padron, "mx_padron"), (gy_lifts, "gy_mnr"), (ec_exporters, "ec_proecuador"), (mx_pdn, "mx_pdn_s3"), (ca_regs, "ca_regs"), (hn_cnbs, "ca_regs"), (cb_regs, "cb_regs"), (cb_regs2, "cb_regs")):
         if key in inputs:
             try:
                 fn(inputs[key])
