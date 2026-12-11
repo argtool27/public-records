@@ -44,7 +44,27 @@ def ckan_latest(sid, title, api, pkg, pat):
 CKAN = {"br_rntrc": ("Brazil: road cargo carriers register (ANTT RNTRC)", "https://dados.antt.gov.br", "rntrc", r"transportadores_rntrc_\d+_\d+\.csv$")}
 
 
+DIRECT = {"br_anp": ("Brazil: ANP authorised fuel distributors and gas facilities", [
+    "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/dcl/planilha-aea-filiais.csv",
+    "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/dcl/ce-cr.csv",
+    "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/autorizacoes-gas-natural/autorizacoes-construcao-operacao-gas-natural.csv"])}
+
+
+def direct(sid, title, urls):
+    import subprocess
+    for url in urls:
+        raw = pathlib.Path(f"/tmp/{sid}_{now()[:10]}_{pathlib.Path(url).name}")
+        r = subprocess.run(["curl", "-sSL", "--retry", "3", "--max-time", "600", "-o", str(raw), url])
+        if r.returncode or not raw.exists() or raw.stat().st_size < 200:
+            print(sid, url, "failed"); continue
+        subprocess.run(["gzip", "-9", "-f", str(raw)], check=True)
+        store_release(f"{sid}-files", title, pathlib.Path(str(raw) + ".gz"))
+        print(sid, url, "stored")
+
+
 def main(sid):
+    if sid in DIRECT:
+        return direct(sid, *DIRECT[sid])
     if sid in CKAN:
         return ckan_latest(sid, *CKAN[sid])
     title, sets = SETS[sid]
