@@ -16,6 +16,69 @@
  },
  "last_run": "2026-12-11T02:53:34+00:00",
  "months": {
+  "2025-07": {
+   "asset": "mx_psm_index_2025-07.jsonl.gz",
+   "complete": true,
+   "indexed": "2026-12-11T03:25:57+00:00",
+   "notices": 2739,
+   "total": 2739
+  },
+  "2025-08": {
+   "asset": "mx_psm_index_2025-08.jsonl.gz",
+   "complete": true,
+   "indexed": "2026-12-11T03:22:49+00:00",
+   "notices": 1506,
+   "total": 1506
+  },
+  "2025-09": {
+   "asset": "mx_psm_index_2025-09.jsonl.gz",
+   "complete": true,
+   "indexed": "2026-12-11T03:21:02+00:00",
+   "notices": 2183,
+   "total": 2183
+  },
+  "2025-10": {
+   "asset": "mx_psm_index_2025-10.jsonl.gz",
+   "complete": true,
+   "indexed": "2026-12-11T03:18:30+00:00",
+   "notices": 2338,
+   "total": 2338
+  },
+  "2025-11": {
+   "asset": "mx_psm_index_2025-11.jsonl.gz",
+   "complete": true,
+   "indexed": "2026-12-11T03:15:49+00:00",
+   "notices": 2059,
+   "total": 2059
+  },
+  "2025-12": {
+   "asset": "mx_psm_index_2025-12.jsonl.gz",
+   "complete": true,
+   "indexed": "2026-12-11T03:13:26+00:00",
+   "notices": 1581,
+   "total": 1581
+  },
+  "2026-01": {
+   "asset": "mx_psm_index_2026-01.jsonl.gz",
+   "complete": true,
+   "indexed": "2026-12-11T03:11:34+00:00",
+   "notices": 1362,
+   "total": 1362
+  },
+  "2026-02": {
+   "asset": "mx_psm_index_2026-02.jsonl.gz",
+   "complete": true,
+   "indexed": "2026-12-11T03:09:56+00:00",
+   "notices": 1558,
+   "total": 1558
+  },
+  "2026-03": {
+   "asset": "mx_psm_index_2026-03.jsonl.gz",
+   "complete": true,
+   "indexed": "2026-12-11T03:08:06+00:00",
+   "notices": 7657,
+   "total": 7657
+  },
   "2026-04": {
    "asset": "mx_psm_index_2026-04.jsonl.gz",
    "complete": true,
@@ -75,9 +138,9 @@
   "2026-12": {
    "asset": "mx_psm_index_2026-12.jsonl.gz",
    "complete": false,
-   "indexed": "2026-12-11T02:18:37+00:00",
-   "notices": 1079,
-   "total": 1079
+   "indexed": "2026-12-11T02:59:27+00:00",
+   "notices": 1086,
+   "total": 1086
   }
  },
  "source": "Mexico: company notices (PSM, Secretaría de Economía)"
