@@ -14,6 +14,7 @@ Usage: python3 courts.py <source_id>
   bz_courts  Belize, Judiciary: judgments and rulings (PDFs) of the Senior Courts, from the judiciary's own site.
   gt_cc      Guatemala, Corte de Constitucionalidad: documents published on its site (PDFs).
   ky_courts  Cayman Islands, Judicial Administration: published judgments, lists and notices (PDFs).
+  jm_supreme Jamaica, Supreme Court: judgments list (case number, parties, judge, date) and each judgment's PDF.
   us_courts  United States federal dockets naming Latin American companies and people (CourtListener). Its API needs a
              token for use from servers, so this is not scheduled; the records are gathered with the CourtListener connector.
 
@@ -427,6 +428,64 @@ def wp_pdfs(sid):
     st.close(extra)
 
 
+# ---------------------------------------------------------------- Jamaica, Supreme Court
+JM = "https://supremecourt.gov.jm"
+
+
+def jm_supreme():
+    """Supreme Court of Jamaica judgments list (case number, parties, presiding judge, delivery date), each judgment's PDF from
+    its page, with text; originals archived. Names are as the court publishes them (family cases are anonymised by the court)."""
+    st = Store("jm_supreme")
+    page, empty = 0, 0
+    while left() > 300 and page < 200:
+        try:
+            h = get(f"{JM}/content/judgments?page={page}", timeout=90).decode("utf-8", "replace")
+        except Stop:
+            break
+        except Exception as e:
+            print("jm page", page, str(e)[:120]); break
+        rows = [r for r in re.findall(r"(?s)<tr[^>]*>(.*?)</tr>", h) if "views-field-field-case-number" in r]
+        if not rows:
+            break
+        fresh = 0
+        for r in rows:
+            cell = lambda name: flat(html.unescape(re.sub(r"<[^>]+>", " ", (re.search(r'(?s)class="views-field views-field-' + name + r'"[^>]*>(.*?)</td>', r) or [None, ""])[1])))
+            node = re.search(r'href="(/node/\d+)"', r)
+            if not node:
+                continue
+            rid = "JM" + node.group(1).rsplit("/", 1)[-1]
+            title, case, judge, date = cell("title"), cell("field-case-number"), cell("field-presiding"), cell("field-date-of-delivery")[:10]
+            if not st.has(rid):
+                fresh += 1
+            st.put({"id": rid, "country": "Jamaica", "court": "Supreme Court of Judicature of Jamaica", "kind": "Judgment", "date": date, "case": case, "judge": judge,
+                    "title": f"{title} ({case})" if case else title, "url": JM + node.group(1), "fields": {"case_number": case, "title": title, "presiding_judge": judge, "date_of_delivery": date, "node": node.group(1)}})
+        empty = empty + 1 if not fresh else 0
+        page += 1
+        if empty >= 3 and load("courts/jm_supreme.json", {}).get("complete"):
+            break
+    # each judgment's PDF, newest first, a batch per run
+    for r in sorted((x for x in st.recs.values() if not x.get("archive") and not x.get("fetch_error")), key=lambda x: x.get("date") or "", reverse=True):
+        if left() < 240:
+            break
+        try:
+            h = get(r["url"], timeout=90).decode("utf-8", "replace")
+            pdfs = list(dict.fromkeys(re.findall(r'href="([^"]+\.pdf)"', h)))
+            pdfs = [u if u.startswith("http") else JM + u for u in pdfs if "Proc.-Judicature" not in u and "NOTICE" not in u]
+            if not pdfs:
+                r["fetch_error"] = "no PDF on the judgment page"; continue
+            b = get(pdfs[0], timeout=180)
+            r["pdf"] = pdfs[0]
+            if b[:4] == b"%PDF":
+                tx = flat(pdf_text(b))
+                r["text"], r["summary"] = tx[:TEXT_MAX], tx[:1200]
+                r["archive"] = st.original((r.get("date") or "undated")[:7], pdfs[0].rsplit("/", 1)[-1][:150], b)
+        except Stop:
+            break
+        except Exception as e:
+            r["fetch_error"] = str(e)[:120]
+    st.close({"complete": True} if left() > 300 else {})
+
+
 # ---------------------------------------------------------------- United States, federal courts (CourtListener / RECAP)
 US_QUERIES = ["Odebrecht", "Novonor", "Braskem", "Petrobras", "Petroleo Brasileiro", "Americanas", "Banco Master", "Vorcaro", "Saab Moran", "Petroleos de Venezuela",
               "PDVSA", "Citgo", "Crystallex", "Pemex", "Petroleos Mexicanos", "Garcia Luna", "Embraer", "Eletrobras", "JBS", "J&F Investimentos", "Vale S.A.",
@@ -487,7 +546,7 @@ def us_courts_api():
 
 if __name__ == "__main__":
     sid = sys.argv[1]
-    fn = {"br_stj": br_stj, "co_cc": co_cc, "ar_saij": ar_saij, "br_tcu": br_tcu, "us_courts": us_courts}.get(sid)
+    fn = {"br_stj": br_stj, "co_cc": co_cc, "ar_saij": ar_saij, "br_tcu": br_tcu, "us_courts": us_courts, "jm_supreme": jm_supreme}.get(sid)
     try:
         fn() if fn else wp_pdfs(sid)
     except Exception as e:
