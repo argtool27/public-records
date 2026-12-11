@@ -61,7 +61,7 @@ class Out:
             if not always:
                 return
         self.n += 1
-        prefix = {"cl_lobby": "CL", "br_agendas": "BA", "br_camara": "BC", "co_secop": "CO", "mx_dof": "MX", "gy_petro": "GY", "ve_armando": "VA", "gt_cicig": "GT", "br_lavajato": "LJ", "br_cgu_pj": "PJ", "br_americanas": "AM", "br_master": "BM", "br_stj": "SJ", "co_cc": "CC", "ar_saij": "AR", "br_tcu": "TU", "bz_courts": "BZ", "gt_cc": "GC", "ky_courts": "KY", "us_courts": "US", "jm_supreme": "JM", "pr_tspr": "PR", "sr_courts": "SR", "lk_catalog": "LK", "br_lj_mpf": "LM"}.get(key, key[:2].upper())
+        prefix = {"cl_lobby": "CL", "br_agendas": "BA", "br_camara": "BC", "co_secop": "CO", "mx_dof": "MX", "gy_petro": "GY", "ve_armando": "VA", "gt_cicig": "GT", "br_lavajato": "LJ", "br_cgu_pj": "PJ", "br_americanas": "AM", "br_master": "BM", "br_stj": "SJ", "co_cc": "CC", "ar_saij": "AR", "br_tcu": "TU", "bz_courts": "BZ", "gt_cc": "GC", "ky_courts": "KY", "us_courts": "US", "jm_supreme": "JM", "pr_tspr": "PR", "sv_corrupcion": "SV", "sr_courts": "SR", "lk_catalog": "LK", "br_lj_mpf": "LM"}.get(key, key[:2].upper())
         h = hashlib.sha1("|".join([key, doc.get("date", ""), doc.get("title", ""), doc.get("url", ""), (text or "")[:300]]).encode("utf-8")).hexdigest()
         doc["id"] = f"{prefix}{int(h[:12], 16) % 10**11}"  # stable across builds, so citations and files never get mixed up
         while doc["id"] in self.ids:
@@ -341,6 +341,7 @@ COURTS = {  # source id -> (app key, label, kept whole (all years) or by month f
     "ky_courts": ("ky_courts", "Cayman Islands: court judgments and notices", False),
     "jm_supreme": ("jm_supreme", "Jamaica: Supreme Court judgments", False),
     "pr_tspr": ("pr_tspr", "Puerto Rico: Supreme Court opinions", False),
+    "sv_corrupcion": ("sv_corrupcion", "El Salvador: judgments on corruption offences", True),
     "us_courts": ("us_courts", "United States: federal court cases on Latin American companies and people (CourtListener)", True),
 }
 

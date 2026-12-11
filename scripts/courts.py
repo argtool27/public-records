@@ -16,6 +16,7 @@ Usage: python3 courts.py <source_id>
   ky_courts  Cayman Islands, Judicial Administration: published judgments, lists and notices (PDFs).
   jm_supreme Jamaica, Supreme Court: judgments list (case number, parties, judge, date) and each judgment's PDF.
   pr_tspr    Puerto Rico, Supreme Court: opinions (TSPR) from 2010, with PDFs.
+  sv_corrupcion El Salvador: judgments on corruption offences (2020 on), with PDFs.
   us_courts  United States federal dockets naming Latin American companies and people (CourtListener). Its API needs a
              token for use from servers, so this is not scheduled; the records are gathered with the CourtListener connector.
 
@@ -547,6 +548,61 @@ def pr_tspr():
     st.close({"years_done": sorted(done)})
 
 
+# ---------------------------------------------------------------- El Salvador, judgments on corruption offences
+SV = "https://www.jurisprudencia.gob.sv/ddj/consulta-de-sentencias-delitos-de-corrupcion/"
+
+
+def sv_corrupcion():
+    """El Salvador's judiciary documentation department: published judgments on corruption offences (peculado, cohecho,
+    enriquecimiento ilícito and others), 2020 on, by offence and year, with each judgment's PDF and text; originals archived."""
+    st = Store("sv_corrupcion")
+    form = get(SV, timeout=90).decode("utf-8", "replace")
+    sel = re.search(r'(?s)<select id="s_del".*?</select>', form)
+    offences = [html.unescape(v) for v in re.findall(r'<option value="([^"]+)"', sel.group(0))] if sel else []
+    this = int(now()[:4])
+    for off in offences:
+        for y in range(this, 2019, -1):
+            if left() < 300:
+                break
+            try:
+                h = get(SV + "?" + urllib.parse.urlencode({"s_del": off, "s_anio": y}), timeout=90).decode("utf-8", "replace")
+            except Stop:
+                break
+            except Exception as e:
+                print("sv", off, y, str(e)[:100]); continue
+            for row in re.findall(r'(?s)<tr style="border-bottom[^>]*>(.*?)</tr>', h):
+                cells = [flat(html.unescape(re.sub(r"<[^>]+>", " ", c))) for c in re.findall(r"(?s)<td[^>]*>(.*?)</td>", row)]
+                pdf = re.search(r'href="([^"]+\.(?:PDF|pdf))"', row)
+                if not cells:
+                    continue
+                ref = cells[0]
+                d = re.match(r"(\d\d)/(\d\d)/(\d{4})", cells[1] if len(cells) > 1 else "")
+                date = f"{d.group(3)}-{d.group(2)}-{d.group(1)}" if d else f"{y}-01-01"
+                rid = "SV" + re.sub(r"\W", "", ref)
+                old = st.recs.get(rid, {})
+                offs = sorted(set(old.get("offences", [])) | {off})
+                court = cells[2] if len(cells) > 2 else ""
+                st.put({"id": rid, "country": "El Salvador", "court": court, "kind": "Judgment (corruption offence)", "date": date, "case": ref,
+                        "title": f"{court}: judgment {ref} ({', '.join(offs).lower()})", "offences": offs, "url": pdf.group(1) if pdf else SV, "pdf": pdf.group(1) if pdf else "",
+                        "fields": {"referencia": ref, "fecha": cells[1] if len(cells) > 1 else "", "tribunal": court, "otros": cells[3:], "delitos_consultados": offs, "pdf": pdf.group(1) if pdf else ""}})
+    for r in sorted((x for x in st.recs.values() if x.get("pdf") and not x.get("archive") and "403" not in (x.get("fetch_error") or "")), key=lambda x: x["date"], reverse=True):
+        if left() < 240:
+            break
+        try:
+            b = get(r["pdf"], timeout=180)
+            if b[:4] == b"%PDF":
+                tx = flat(pdf_text(b))
+                r["text"], r["summary"] = tx[:TEXT_MAX], tx[:1200]
+                if not tx:
+                    r["note"] = "scanned PDF without a text layer: open the original"
+                r["archive"] = st.original(r["date"][:7], r["pdf"].rsplit("/", 1)[-1], b)
+        except Stop:
+            break
+        except Exception as e:
+            r["fetch_error"] = str(e)[:120]
+    st.close()
+
+
 # ---------------------------------------------------------------- United States, federal courts (CourtListener / RECAP)
 US_QUERIES = ["Odebrecht", "Novonor", "Braskem", "Petrobras", "Petroleo Brasileiro", "Americanas", "Banco Master", "Vorcaro", "Saab Moran", "Petroleos de Venezuela",
               "PDVSA", "Citgo", "Crystallex", "Pemex", "Petroleos Mexicanos", "Garcia Luna", "Embraer", "Eletrobras", "JBS", "J&F Investimentos", "Vale S.A.",
@@ -607,7 +663,7 @@ def us_courts_api():
 
 if __name__ == "__main__":
     sid = sys.argv[1]
-    fn = {"br_stj": br_stj, "co_cc": co_cc, "ar_saij": ar_saij, "br_tcu": br_tcu, "us_courts": us_courts, "jm_supreme": jm_supreme, "pr_tspr": pr_tspr}.get(sid)
+    fn = {"br_stj": br_stj, "co_cc": co_cc, "ar_saij": ar_saij, "br_tcu": br_tcu, "us_courts": us_courts, "jm_supreme": jm_supreme, "pr_tspr": pr_tspr, "sv_corrupcion": sv_corrupcion}.get(sid)
     try:
         fn() if fn else wp_pdfs(sid)
     except Exception as e:
