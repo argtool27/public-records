@@ -195,12 +195,69 @@ def cvm_site(out, terms):
     print("cvm site kept", n)
 
 
+def senado(out, case, terms, pat):
+    """Senate bills, requests and other processes that name a case (Senate open data, process search), with full text."""
+    seen, n = set(), 0
+    for term in terms:
+        rows = json.loads(get(f"https://legis.senado.leg.br/dadosabertos/processo?termo={urllib.parse.quote(term)}") or "[]")
+        for r in rows if isinstance(rows, list) else []:
+            if r.get("id") in seen or not re.search(pat, json.dumps(r, ensure_ascii=False), re.I):
+                continue
+            seen.add(r.get("id"))
+            u = r.get("urlDocumento") or r.get("urlInteiroTeor") or ""
+            text = pdf_text(u) if u.lower().endswith(".pdf") or "sdleg-getter" in u else ""
+            out.append({"case": case, "source": "Senado Federal", "kind": r.get("tipoDocumento") or "Process", "date": (r.get("dataApresentacao") or "")[:10],
+                        "title": f"{r.get('identificacao', '')}: {(r.get('ementa') or '')[:260]}", "file": u,
+                        "url": f"https://www25.senado.leg.br/web/atividade/materias/-/materia/{r.get('codigoMateria')}" if r.get("codigoMateria") else "https://www25.senado.leg.br/",
+                        "text": ((r.get("ementa") or "") + "\n\n" + text).strip(), "status": r.get("situacaoAtual") or "", "author": r.get("autoria") or "",
+                        "fields": {k: v for k, v in r.items() if k != "ementa"}})
+            n += 1
+    print("senado", case, n)
+
+
+def plone(out, base, source, case, queries, pat, limit=600):
+    """A government Plone site's own search (its JSON interface): pages and files that name a case, with their text."""
+    hdr = dict(UA, Accept="application/json")
+    seen, n = set(), 0
+    for q in queries:
+        start = 0
+        while start < limit and time.time() < DEADLINE:
+            try:
+                time.sleep(0.8)
+                j = json.loads(urllib.request.urlopen(urllib.request.Request(f"{base}/++api++/@search?SearchableText={urllib.parse.quote(q)}&b_size=50&b_start={start}&sort_on=effective&sort_order=descending&metadata_fields=effective&metadata_fields=Subject", headers=hdr), timeout=60).read())
+            except Exception as e:
+                print(source, "search", q, repr(e)[:160]); break
+            items = j.get("items") or []
+            for it in items:
+                u = it.get("@id", "")
+                if not u or u in seen:
+                    continue
+                seen.add(u)
+                title, desc, typ, date = it.get("title") or "", it.get("description") or "", it.get("@type") or "", (it.get("effective") or "")[:10]
+                if typ == "File" or u.lower().endswith(".pdf"):
+                    text, kind = pdf_text(u + "/@@download/file") or pdf_text(u), f"{source} document"
+                else:
+                    text, kind = strip(get(u))[:200000], f"{source} page"
+                if re.search(pat, f"{title} {desc} {text}", re.I):
+                    out.append({"case": case, "source": source, "kind": kind, "date": date, "title": (title or u.rsplit("/", 1)[-1])[:300], "url": u,
+                                "text": (desc + "\n\n" + text).strip(), "subjects": it.get("Subject") or []})
+                    n += 1
+            start += 50
+            if len(items) < 50:
+                break
+    print(source, case, "kept", n, "of", len(seen))
+
+
 def main():
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--break-system-packages", "pypdf"], capture_output=True)
     out = []
     for fn in (lambda: bcb(out), lambda: camara_props(out, "Americanas", ["Americanas"], [2023, 2024, 2025, 2026], cpi_events(out)), lambda: camara_props(out, "Banco Master", ["Banco Master", "Vorcaro"], [2025, 2026]),
                lambda: cvm_site(out, {"Americanas": ("Americanas", r"Americanas"), "Banco Master": ("Banco Master", r"Banco Master|Vorcaro")}),
-               lambda: cvm(out, {"Americanas": r"Americanas S\.?\s?/?A|Lojas Americanas", "Banco Master": r"Banco Master|Vorcaro"})):
+               lambda: cvm(out, {"Americanas": r"Americanas S\.?\s?/?A|Lojas Americanas", "Banco Master": r"Banco Master|Vorcaro"}),
+               lambda: senado(out, "Banco Master", ["Banco Master", "Vorcaro", "Will Financeira", "Compliance Zero"], r"Banco Master|Vorcaro|Will Financeira|Compliance Zero"),
+               lambda: senado(out, "Americanas", ["Americanas"], r"Americanas S\.?\s?/?A|Lojas Americanas|empresa Americanas"),
+               lambda: plone(out, "https://www.mpf.mp.br", "Ministério Público Federal", "Banco Master", ["Banco Master", "Vorcaro", "Compliance Zero"], r"Banco Master|Vorcaro|Compliance Zero"),
+               lambda: plone(out, "https://www.mpf.mp.br", "Ministério Público Federal", "Lava Jato", ["Lava Jato denúncia", "Lava Jato acordo de colaboração", "Lava Jato acordo de leniência", "Odebrecht", "Lava Jato sentença", "Lava Jato devolução recursos Petrobras"], r"Lava Jato|Odebrecht|Petrobras", limit=1500)):
         try:
             fn()
         except Exception as e:

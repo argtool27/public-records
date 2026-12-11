@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        source: [br_stj, co_cc, ar_saij, br_tcu, bz_courts, gt_cc, ky_courts, ecsc, us_courts]
+        source: [br_stj, co_cc, ar_saij, br_tcu, bz_courts, gt_cc, ky_courts, ecsc]
     steps:
       - uses: actions/checkout@v4
         if: ${{ inputs.only == '' || inputs.only == null || inputs.only == matrix.source }}

@@ -61,7 +61,7 @@ class Out:
             if not always:
                 return
         self.n += 1
-        prefix = {"cl_lobby": "CL", "br_agendas": "BA", "br_camara": "BC", "co_secop": "CO", "mx_dof": "MX", "gy_petro": "GY", "ve_armando": "VA", "gt_cicig": "GT", "br_lavajato": "LJ", "br_cgu_pj": "PJ", "br_americanas": "AM", "br_master": "BM", "br_stj": "SJ", "co_cc": "CC", "ar_saij": "AR", "br_tcu": "TU", "bz_courts": "BZ", "gt_cc": "GC", "ky_courts": "KY", "us_courts": "US", "sr_courts": "SR", "lk_catalog": "LK"}.get(key, key[:2].upper())
+        prefix = {"cl_lobby": "CL", "br_agendas": "BA", "br_camara": "BC", "co_secop": "CO", "mx_dof": "MX", "gy_petro": "GY", "ve_armando": "VA", "gt_cicig": "GT", "br_lavajato": "LJ", "br_cgu_pj": "PJ", "br_americanas": "AM", "br_master": "BM", "br_stj": "SJ", "co_cc": "CC", "ar_saij": "AR", "br_tcu": "TU", "bz_courts": "BZ", "gt_cc": "GC", "ky_courts": "KY", "us_courts": "US", "sr_courts": "SR", "lk_catalog": "LK", "br_lj_mpf": "LM"}.get(key, key[:2].upper())
         h = hashlib.sha1("|".join([key, doc.get("date", ""), doc.get("title", ""), doc.get("url", ""), (text or "")[:300]]).encode("utf-8")).hexdigest()
         doc["id"] = f"{prefix}{int(h[:12], 16) % 10**11}"  # stable across builds, so citations and files never get mixed up
         while doc["id"] in self.ids:
@@ -319,11 +319,12 @@ def br_cases(o, tmp):
     p = fetch(a["url"], tmp / "br_cases.jsonl.gz")
     for line in gzip.open(p, "rt", encoding="utf-8"):
         r = json.loads(line)
-        key = "br_americanas" if r["case"] == "Americanas" else "br_master"
-        src = "Brazil: Americanas case (CVM, Congress inquiry)" if key == "br_americanas" else "Brazil: Banco Master case (central bank, Congress, CVM)"
+        key, src = {"Americanas": ("br_americanas", "Brazil: Americanas case (CVM, Congress inquiry)"),
+                    "Lava Jato": ("br_lj_mpf", "Brazil: Lava Jato prosecutors' releases, charges and agreements (MPF)")}.get(
+            r["case"], ("br_master", "Brazil: Banco Master case (central bank, Congress, CVM)"))
         body = r.get("text") or r["title"]
         # every field the collector kept, at the top of the text, so it is searchable and shown with the record
-        head = "\n".join(f"{k}: {v}" for k, v in r.items() if k not in ("text",) and v not in (None, "", [], {}))
+        head = "\n".join(f"{k}: {v if isinstance(v, str) else json.dumps(v, ensure_ascii=False)}" for k, v in r.items() if k not in ("text",) and v not in (None, "", [], {}))
         text = f"{head}\n\n{body}"
         lead = lead_from(body, r["title"]) or r["title"]
         o.add(key, {"src": src, "org": "Brazil", "agency": r["source"], "kind": r.get("kind") or "Document", "date": r.get("date") or "", "title": r["title"][:300],

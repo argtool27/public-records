@@ -14,6 +14,8 @@ Usage: python3 courts.py <source_id>
   bz_courts  Belize, Judiciary: judgments and rulings (PDFs) of the Senior Courts, from the judiciary's own site.
   gt_cc      Guatemala, Corte de Constitucionalidad: documents published on its site (PDFs).
   ky_courts  Cayman Islands, Judicial Administration: published judgments, lists and notices (PDFs).
+  us_courts  United States federal dockets naming Latin American companies and people (CourtListener). Its API needs a
+             token for use from servers, so this is not scheduled; the records are gathered with the CourtListener connector.
 
 Every field a source publishes is kept ("fields"). Nothing a source masked is unmasked. Polite: a pause between
 requests, time budget, stops when a site asks. Records: release courts-files, <source_id>.jsonl.gz (merged each run);
