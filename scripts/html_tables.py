@@ -69,11 +69,6 @@ SETS = {
         "ht_brh_transfer": "https://www.brh.ht/supervision/maisons-de-transfert/",
         "ht_brh_exchange": "https://www.brh.ht/supervision/agents-de-change-2/",
         "ht_brh_psp": "https://www.brh.ht/supervision/fournisseur-de-services-de-paiement-electronique-fspe/",
-        "ve_sudeban_banks": "https://sudeban.gob.ve/index.php/bancario/",
-        "ve_sudeban_liquidation": "https://sudeban.gob.ve/index.php/entidad-en-proceso-de-liquidacion/",
-        "ve_sudeban_directors": "https://sudeban.gob.ve/index.php/personal-directivo/",
-        "ve_sudeban_professionals": "https://sudeban.gob.ve/index.php/registro-de-profesionales-externos/",
-        "ve_sudeban_pos_providers": "https://sudeban.gob.ve/index.php/registro-proveedores-puntos-de-venta/",
         "jm_fsc_insurance_companies": "https://www.fscjamaica.org/entity/insurance-companies/",
         "jm_fsc_insurance_intermediaries": "https://www.fscjamaica.org/entity/insurance-intermediaries/",
         "jm_fsc_investment_managers": "https://www.fscjamaica.org/entity/licensed-investment-managers/",
@@ -81,6 +76,13 @@ SETS = {
         "jm_fsc_retirement_schemes": "https://www.fscjamaica.org/entity/registered-retirement-schemes/",
         "jm_fsc_company_dealers": "https://www.fscjamaica.org/entity/company-dealers-and-investment-advisors/",
         "jm_fsc_individual_dealers": "https://www.fscjamaica.org/entity/individual-dealers-and-investment-advisors/",
+    }),
+    "ve_regs": ("Venezuela: SUDEBAN register of banks, entities in liquidation, bank directors and external professionals", {
+        "ve_sudeban_banks": "https://sudeban.gob.ve/index.php/bancario/",
+        "ve_sudeban_liquidation": "https://sudeban.gob.ve/index.php/entidad-en-proceso-de-liquidacion/",
+        "ve_sudeban_directors": "https://sudeban.gob.ve/index.php/personal-directivo/",
+        "ve_sudeban_professionals": "https://sudeban.gob.ve/index.php/registro-de-profesionales-externos/",
+        "ve_sudeban_pos_providers": "https://sudeban.gob.ve/index.php/registro-proveedores-puntos-de-venta/",
     }),
     "ca_regs": ("Central America: financial regulators' registers of supervised institutions and sanctions (SUGEF, CNBS, SIBOIF)", {
         "cr_sugef_entidades": "https://www.sugef.fi.cr/entidades_supervisadas/lista_entidades_supervisadas_por_SUGEF.aspx",
@@ -150,11 +152,14 @@ class P(HTMLParser):
         self.cell, self.href, self.in_a, self.a_text, self.h = None, None, False, "", None
         self.skip = 0
         self.items, self.li = [], None
+        self.lines, self.nav = [], 0
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         if tag in ("script", "style"):
             self.skip += 1
+        elif tag in ("nav", "header", "footer"):
+            self.nav += 1
         elif tag == "table":
             self.stack.append([])
         elif tag == "tr" and self.stack:
@@ -175,6 +180,8 @@ class P(HTMLParser):
     def handle_endtag(self, tag):
         if tag in ("script", "style"):
             self.skip = max(0, self.skip - 1)
+        elif tag in ("nav", "header", "footer"):
+            self.nav = max(0, self.nav - 1)
         elif tag in ("td", "th") and self.cell is not None:
             if self.stack and self.stack[-1]:
                 self.stack[-1][-1].append(self.cell)
@@ -200,6 +207,10 @@ class P(HTMLParser):
     def handle_data(self, d):
         if self.skip:
             return
+        if not self.nav and len(self.lines) < 8000:
+            t = re.sub(r"\s+", " ", d).strip()
+            if len(t) >= 2:
+                self.lines.append(t)
         if self.cell is not None:
             self.cell["t"] += d
         if self.in_a:
@@ -228,7 +239,7 @@ def main(sid):
                 txt = raw.decode("latin-1")
             p = P()
             p.feed(txt)
-            out = {"id": pid, "url": url, "fetched": now(), "headings": p.headings[:200], "items": p.items, "tables": p.tables, "links": p.links[:2000], "title": (re.search(r"<title>(.*?)</title>", txt, re.S | re.I) or [None, ""])[1].strip()}
+            out = {"id": pid, "url": url, "fetched": now(), "headings": p.headings[:200], "items": p.items, "lines": p.lines, "tables": p.tables, "links": p.links[:2000], "title": (re.search(r"<title>(.*?)</title>", txt, re.S | re.I) or [None, ""])[1].strip()}
             (DATA / sid).mkdir(parents=True, exist_ok=True)
             (DATA / sid / f"{pid}.json").write_text(json.dumps(out, ensure_ascii=False))
             print(f"{pid}: {len(p.tables)} tables ({sum(len(t) for t in p.tables)} rows), {len(p.links)} links")
