@@ -166,7 +166,9 @@ Verified 2026-12-11 (item 7): no open declaration-level customs data with trader
    Bank, Haiti BRH, Venezuela SUDEBAN loaded. Refuse GitHub: BVI FSC, Trinidad and Tobago SEC/Central Bank, Suriname CBvS,
    Curaçao CBCS, ECCB/ECSRC; no answer: Antigua, St Vincent, Grenada, Anguilla, Sint Maarten regulators, Guyana BoG and Belize
    FSC pages (script-driven), Cayman CIMA (search form only), Bahamas SCB (fee pages only; licensee search is a form).
-   Mirror-trade view built from DIAN counterparties (build_mirror.py); SUNAT withholds supplier and consignee names.
+   Mirror-trade view built from DIAN and SUNAT counterparties (build_mirror.py; both name the foreign supplier or consignee
+   with its country). 13:40: the DIAN side had never matched (country names in capitals) - fixed; 26,000 mirror entities,
+   Venezuela 611, Guyana 54, Suriname 13.
    Checked 07:40 on their own sites: Panama ANA (no statistics page), Nicaragua DGA (bare page), Belize Customs (no statistics),
    DR datos.gob.do DGA sets (aggregates by chapter, regime and trade agreement 2017-2026: no importer), COCATRAM (regional port
    aggregates), Panama Canal (aggregates), Panama AMP (ship registry is a per-vessel query: to check whether it allows a listing);
