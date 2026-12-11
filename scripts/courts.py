@@ -448,10 +448,30 @@ def jm_supreme():
     """Supreme Court of Jamaica judgments list (case number, parties, presiding judge, delivery date), each judgment's PDF from
     its page, with text; originals archived. Names are as the court publishes them (family cases are anonymised by the court)."""
     st = Store("jm_supreme")
+    man = load("courts/jm_supreme.json", {})
+    done = set(man.get("years_done", []))
+    first = get(f"{JM}/content/judgments", timeout=90).decode("utf-8", "replace")
+    sel = re.search(r'(?s)<select[^>]+name="tid".*?</select>', first)
+    years = sorted(((v, y) for v, y in re.findall(r'<option value="(\d+)"[^>]*>(\d{4})</option>', sel.group(0) if sel else "") if int(y) >= 2010), key=lambda x: x[1], reverse=True)
+    this = now()[:4]
+    for tid, year in years or [("All", this)]:
+        if year in done and year < str(int(this) - 1):
+            continue
+        if left() < 600:
+            break
+        if jm_year(st, tid):
+            done.add(year)
+        print("jm", year, len(st.recs))
+    man["years_done"] = sorted(done)
+    jm_pdfs(st)
+    st.close({"years_done": sorted(done)})
+
+
+def jm_year(st, tid):
     page, empty = 0, 0
     while left() > 300 and page < 200:
         try:
-            h = get(f"{JM}/content/judgments?page={page}", timeout=90).decode("utf-8", "replace")
+            h = get(f"{JM}/content/judgments?tid={tid}&page={page}", timeout=90).decode("utf-8", "replace")
         except Stop:
             break
         except Exception as e:
@@ -471,10 +491,11 @@ def jm_supreme():
                 fresh += 1
             st.put({"id": rid, "country": "Jamaica", "court": "Supreme Court of Judicature of Jamaica", "kind": "Judgment", "date": date, "case": case, "judge": judge,
                     "title": f"{title} ({case})" if case else title, "url": JM + node.group(1), "fields": {"case_number": case, "title": title, "presiding_judge": judge, "date_of_delivery": date, "node": node.group(1)}})
-        empty = empty + 1 if not fresh else 0
         page += 1
-        if empty >= 3 and load("courts/jm_supreme.json", {}).get("complete"):
-            break
+    return left() > 300
+
+
+def jm_pdfs(st):
     # each judgment's PDF, newest first, a batch per run
     for r in sorted((x for x in st.recs.values() if not x.get("archive") and not x.get("fetch_error")), key=lambda x: x.get("date") or "", reverse=True):
         if left() < 240:
@@ -495,7 +516,6 @@ def jm_supreme():
             break
         except Exception as e:
             r["fetch_error"] = str(e)[:120]
-    st.close({"complete": True} if left() > 300 else {})
 
 
 # ---------------------------------------------------------------- Puerto Rico, Supreme Court
