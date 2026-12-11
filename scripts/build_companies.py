@@ -399,6 +399,74 @@ def brazil_contracts(sh, tmp):
     return attach_contracts(sh, "Brazil", won, lambda r: r["id"][2:] if re.fullmatch(r"BR\d{8}", r.get("id", "")) else "", "Compras.gov.br, 2024 on", "BRL")
 
 
+def brazil_cvm_extra(sh, tmp):
+    """Brazil: the securities regulator's other registers (dados.cvm.gov.br): portfolio managers, securities consultants
+    and intermediaries with their partners, directors and responsible officers; autonomous investment agents; auditors;
+    and every sanction proceeding with the people and companies accused."""
+    import collections, csv
+    assets = release_assets("br_cvm_extra-files")
+    X = "https://dados.cvm.gov.br/#registers"
+    def table(part, name):
+        a = sorted((x for x in assets if part in x["name"] and x["name"].endswith(".zip.gz")), key=lambda x: x["name"])
+        if not a:
+            return []
+        gz = fetch(a[-1]["url"], tmp / f"cvmx_{part}.zip.gz")
+        z = zipfile.ZipFile(io.BytesIO(gzip.open(gz, "rb").read()))
+        if name not in z.namelist():
+            return []
+        return csv.DictReader(io.TextIOWrapper(z.open(name), encoding="latin-1"), delimiter=";")
+    fmt = lambda c: f"{c[:2]}.{c[2:5]}.{c[5:8]}/{c[8:12]}-{c[12:]}" if len(c) == 14 else c
+    n = 0
+    for part, label in (("cad_adm_cart", "Portfolio manager"), ("cad_consultor_vlmob", "Securities consultant"), ("cad_intermed", "Market intermediary"), ("cad_agente_auton", "Autonomous investment agent (firm)")):
+        people = collections.defaultdict(list)
+        for suffix, col, role in (("_socios", "SOCIOS", "Partner"), ("_diretor", "DIRETOR", "Director"), ("_resp", "RESP", "Responsible officer")):
+            for r in table(part, part + suffix + ".csv"):
+                nm = (r.get(col) or "").strip(); c = re.sub(r"\D", "", r.get("CNPJ") or "")
+                if len(nm) > 3 and c:
+                    extra = "; ".join(x for x in ((r.get("TP_RESP") or "").strip().capitalize(), ("since " + r["DT_INI_RESP"]) if r.get("DT_INI_RESP") else "") if x)
+                    people[c].append((nm, role + (f" ({extra})" if extra else "")))
+        for r in table(part, part + ("_pj.csv" if part != "cad_intermed" else ".csv")):
+            c = re.sub(r"\D", "", r.get("CNPJ") or ""); name = (r.get("DENOM_SOCIAL") or "").strip()
+            if not c or len(name) < 3:
+                continue
+            ps = list(dict.fromkeys(people.get(c, [])))
+            rid = "BRCVMX" + part[4:7].upper() + c
+            kind = label + (f", {r['TP_PARTIC'].strip().lower()}" if r.get("TP_PARTIC") else "") + (f", {r['CATEG_REG'].strip().lower()}" if r.get("CATEG_REG") else "")
+            sh.company("Brazil", {"id": rid, "n": name, "t": "CNPJ " + fmt(c), "e": kind + " registered with the CVM", "s": "; ".join(x for x in ((r.get("SIT") or "").strip().capitalize(), ("registered " + r["DT_REG"]) if r.get("DT_REG") else "", ("cancelled " + r["DT_CANCEL"] + (" (" + r["MOTIVO_CANCEL"].strip().lower() + ")" if r.get("MOTIVO_CANCEL") else "")) if r.get("DT_CANCEL") else "") if x),
+                                  "k": ("Control: " + r["CONTROLE_ACIONARIO"].strip().lower()) if r.get("CONTROLE_ACIONARIO") else "", "a": ", ".join(x.strip() for x in (r.get("LOGRADOURO") or "", r.get("COMPL") or "", r.get("BAIRRO") or "", r.get("MUN") or "", r.get("UF") or "", r.get("CEP") or "") if x.strip()),
+                                  "h": "; ".join(x for x in (("Trades as " + r["DENOM_COMERC"].strip()) if (r.get("DENOM_COMERC") or "").strip() not in ("", name) else "", ("Email " + r["EMAIL"].strip().lower()) if r.get("EMAIL") else "", ("Website " + (r.get("SITE_ADMIN") or r.get("SITE_WEB") or "").strip().lower()) if (r.get("SITE_ADMIN") or r.get("SITE_WEB")) else "",
+                                                             ("Phone " + (r.get("DDD") or r.get("DDD_TEL") or "").strip() + " " + r["TEL"].strip()) if r.get("TEL") else "", ("Net worth R$ " + r["VL_PATRIM_LIQ"] + " at " + (r.get("DT_PATRIM_LIQ") or "")) if r.get("VL_PATRIM_LIQ") else "") if x),
+                                  "o": "; ".join(f"{nm} ({ro})" for nm, ro in ps)[:3000], "x": X, "src": "Brazil CVM registers of managers, consultants, intermediaries and agents"})
+            for nm, ro in ps:
+                sh.person("Brazil", {"n": nm.title(), "r": f"{ro} of a {label.lower()} registered with the CVM", "co": name, "t": "CNPJ " + fmt(c), "x": X})
+            n += 1
+    for part, fname, col, label in (("cad_adm_cart", "cad_adm_cart_pf.csv", "ADMIN", "Individual portfolio manager"), ("cad_consultor_vlmob", "cad_consultor_vlmob_pf.csv", "NOME", "Individual securities consultant"),
+                                    ("cad_agente_auton", "cad_agente_auton_pf.csv", "NOME", "Autonomous investment agent"), ("cad_auditor", "cad_auditor_pf.csv", "AUDITOR", "Independent auditor (individual)")):
+        for r in table(part, fname):
+            nm = (r.get(col) or "").strip()
+            if len(nm) < 4:
+                continue
+            sh.person("Brazil", {"n": nm.title(), "r": "; ".join(x for x in (label + " registered with the CVM", (r.get("SIT") or "").strip().lower(), ("registered " + r["DT_REG"]) if r.get("DT_REG") else "", ("cancelled " + r["DT_CANCEL"] + (" (" + r["MOTIVO_CANCEL"].strip().lower() + ")" if r.get("MOTIVO_CANCEL") else "")) if r.get("DT_CANCEL") else "",
+                                                                         (r.get("CATEG_REG") or "").strip().lower()) if x), "co": "CVM register", "x": X})
+            n += 1
+    for r in table("cad_auditor", "cad_auditor_pj.csv"):
+        c = re.sub(r"\D", "", r.get("CNPJ") or ""); name = (r.get("DENOM_SOCIAL") or "").strip()
+        if c and len(name) >= 3:
+            sh.company("Brazil", {"id": "BRCVMXAUD" + c, "n": name, "t": "CNPJ " + fmt(c), "e": "Independent audit firm registered with the CVM", "s": (r.get("SIT") or "").strip().capitalize() + ((" since " + r["DT_INI_SIT"]) if r.get("DT_INI_SIT") else ""),
+                                  "a": ", ".join(x.strip() for x in (r.get("LOGRADOURO") or "", r.get("BAIRRO") or "", r.get("MUN") or "", r.get("UF") or "") if x.strip()), "x": X, "src": "Brazil CVM registers of managers, consultants, intermediaries and agents"})
+            n += 1
+    procs = {r.get("NUP"): r for r in table("processo_sancionador", "processo_sancionador.csv")}
+    XS = "https://dados.cvm.gov.br/dataset/processo-sancionador"
+    for r in table("processo_sancionador", "processo_sancionador_acusado.csv"):
+        nm = (r.get("Nome_Acusado") or "").strip(); pr = procs.get(r.get("NUP")) or {}
+        if len(nm) < 4:
+            continue
+        sh.person("Brazil", {"n": nm.title(), "r": "; ".join(x for x in (f"ACCUSED in CVM sanction proceeding {r.get('NUP', '')}", (r.get("Situacao") or "").strip() + ((" (" + r["Data_Situacao"] + ")") if r.get("Data_Situacao") else ""), ("opened " + pr["Data_Abertura"]) if pr.get("Data_Abertura") else "",
+                                                                     ("phase: " + pr["Fase_Atual"].strip().lower()) if pr.get("Fase_Atual") else "", (pr.get("Objeto") or pr.get("Ementa") or "").strip()[:420]) if x), "co": "CVM sanction proceeding " + (r.get("NUP") or ""), "x": XS})
+        n += 1
+    return n
+
+
 def argentina_afip(sh, tmp):
     """AFIP's list of every tax ID (CUIT) with its name; legal entities are the CUITs starting 30, 33 and 34. Names are cut at 30 characters by AFIP."""
     a = [x for x in release_assets("ar_afip-files") if "apellidoNombreDenominacion" in x["name"]]
@@ -1958,7 +2026,7 @@ def main():
         g = globals()
         for name, country, pair in (("peru", "Peru", False), ("argentina", "Argentina", True), ("argentina_bo", "Argentina", False),
                                     ("argentina_rns", "Argentina", False), ("argentina_ddjj", "Argentina", False), ("argentina_bcra", "Argentina", False), ("argentina_afip", "Argentina", False), ("chile", "Chile", False), ("chile_sma", "Chile", False), ("chile_contracts", "Chile", False), ("brazil_contracts", "Brazil", False), ("chile_probidad", "Chile", False),
-                                    ("chile_cmf", "Chile", True), ("brazil", "Brazil", True), ("brazil_cvm", "Brazil", True), ("brazil_tse", "Brazil", False),
+                                    ("chile_cmf", "Chile", True), ("brazil", "Brazil", True), ("brazil_cvm", "Brazil", True), ("brazil_tse", "Brazil", False), ("brazil_cvm_extra", "Brazil", False),
                                     ("colombia", "Colombia", False), ("paraguay", "Paraguay", False), ("paraguay_sanciones", "Paraguay", False), ("mexico", "Mexico", False),
                                     ("mexico_denue", "Mexico", False), ("ecuador", "Ecuador", False), ("uruguay", "Uruguay", False),
                                     ("dominican_republic", "Dominican Republic", False)):
@@ -2005,6 +2073,10 @@ def main():
         counts["Brazil election candidates and their declared assets (TSE 2022, 2024)"] = brazil_tse(sh, tmp)
     except Exception as e:
         errors.append(f"brazil_tse: {e!r}"[:300])
+    try:
+        counts["Brazil asset managers, advisers, intermediaries, agents and sanction proceedings (CVM)"] = brazil_cvm_extra(sh, tmp)
+    except Exception as e:
+        errors.append(f"brazil_cvm_extra: {e!r}"[:300])
     try:
         counts["Brazil companies with federal contracts won (Compras.gov.br)"] = brazil_contracts(sh, tmp)
     except Exception as e:
