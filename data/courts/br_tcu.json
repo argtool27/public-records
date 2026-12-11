@@ -1,10 +1,10 @@
 {
- "last_run": "2026-12-11T15:08:50+00:00",
- "new_last_run": 1,
+ "last_run": "2026-12-11T20:24:06+00:00",
+ "new_last_run": 5720,
  "newest": "2026-12-02",
  "oldest": "1992-02-19",
  "query": "phrase-v2",
- "records": 5722,
+ "records": 5720,
  "source": "br_tcu",
  "uploaded": true
 }
