@@ -61,7 +61,7 @@ class Out:
             if not always:
                 return
         self.n += 1
-        prefix = {"cl_lobby": "CL", "br_agendas": "BA", "br_camara": "BC", "co_secop": "CO", "mx_dof": "MX", "gy_petro": "GY", "ve_armando": "VA", "gt_cicig": "GT", "br_lavajato": "LJ", "br_cgu_pj": "PJ", "br_americanas": "AM", "br_master": "BM", "br_stj": "SJ", "co_cc": "CC", "ar_saij": "AR", "br_tcu": "TU", "bz_courts": "BZ", "gt_cc": "GC", "ky_courts": "KY", "us_courts": "US", "sr_courts": "SR"}.get(key, key[:2].upper())
+        prefix = {"cl_lobby": "CL", "br_agendas": "BA", "br_camara": "BC", "co_secop": "CO", "mx_dof": "MX", "gy_petro": "GY", "ve_armando": "VA", "gt_cicig": "GT", "br_lavajato": "LJ", "br_cgu_pj": "PJ", "br_americanas": "AM", "br_master": "BM", "br_stj": "SJ", "co_cc": "CC", "ar_saij": "AR", "br_tcu": "TU", "bz_courts": "BZ", "gt_cc": "GC", "ky_courts": "KY", "us_courts": "US", "sr_courts": "SR", "lk_catalog": "LK"}.get(key, key[:2].upper())
         h = hashlib.sha1("|".join([key, doc.get("date", ""), doc.get("title", ""), doc.get("url", ""), (text or "")[:300]]).encode("utf-8")).hexdigest()
         doc["id"] = f"{prefix}{int(h[:12], 16) % 10**11}"  # stable across builds, so citations and files never get mixed up
         while doc["id"] in self.ids:
@@ -406,6 +406,20 @@ def doc_library(o, tmp, sid, key, label, country, kind, publisher):
                     "archive": url or "", "lead": lead, "pdf": d.get("url", "")}, text, always=True)
 
 
+def leak_catalogue(o):
+    """Catalogue of hacked and leaked datasets bearing on the region: descriptions only, never the data itself."""
+    path = DATA / "leak_catalogue.json"
+    if not path.exists():
+        return
+    cat = json.loads(path.read_text(encoding="utf-8"))
+    for e in cat["entries"]:
+        text = "\n".join(f"{k.replace('_', ' ').capitalize()}: {', '.join(v) if isinstance(v, list) else v}" for k, v in e.items() if k != "id" and v)
+        o.add("lk_catalog", {"src": "Leaks: catalogue of hacked and leaked datasets (descriptions only)", "org": "Leaks (catalogue)", "kind": e.get("type", "Leak"),
+                             "date": (re.findall(r"\d{4}", e.get("year", "")) or [""])[0] + "-01-01" if re.findall(r"\d{4}", e.get("year", "")) else "",
+                             "title": e["name"], "url": (e.get("reporting") or [""])[0], "lead": e.get("contents", "")[:400]},
+              cat["about"] + "\n\n" + text, always=True)
+
+
 def co_secop(o, tmp):
     man = DATA / "co_secop2_contracts" / "manifest.json"
     if not man.exists():
@@ -499,7 +513,7 @@ def main():
     o = Out()
     errors = []
     for fn in [lambda: mx_dof(o), lambda: cl_infolobby(o, tmp), lambda: br_eagendas(o, tmp), lambda: br_congress(o), lambda: gy_petroleum(o, tmp), lambda: co_secop(o, tmp), lambda: ve_armando(o), lambda: gt_cicig(o), lambda: cb_ecsc(o), lambda: br_lavajato(o, tmp), lambda: br_cases(o, tmp), lambda: courts(o, tmp),
-               lambda: doc_library(o, tmp, "sr_rechtspraak", "sr_courts", "Suriname: court rulings (Judiciary of Suriname)", "Suriname", "Court ruling or notice", "the Judiciary of Suriname")]:
+               lambda: doc_library(o, tmp, "sr_rechtspraak", "sr_courts", "Suriname: court rulings (Judiciary of Suriname)", "Suriname", "Court ruling or notice", "the Judiciary of Suriname"), lambda: leak_catalogue(o)]:
         try:
             fn()
         except Exception as e:
