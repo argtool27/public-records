@@ -1,0 +1,24 @@
+name: Chile Port of San Antonio vessel requests, companies, ships
+
+on:
+  schedule:
+    - cron: "11 7 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: cl-sanantonio
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collect
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
+        run: cd scripts && python3 cl_sanantonio.py
