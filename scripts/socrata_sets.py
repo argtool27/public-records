@@ -95,6 +95,8 @@ CKANQ = {
         ("Agentes do Setor Elétrico", r"\.csv$", 3),
         ("Participação Acionária", r"\.csv$", 3),
         ("Composição Societária", r"\.csv$", 3)]),
+    "ar_energia": ("Argentina: energy secretariat open data: oil and gas concessions and permits, operating companies, fuel outlets (datos.energia.gob.ar)", "http://datos.energia.gob.ar", [
+        ("concesiones de explotación", r"\.csv$", 2), ("permisos de exploración", r"\.csv$", 2), ("empresas", r"\.csv$", 2), ("bocas de expendio", r"\.csv$", 2), ("regalías", r"\.csv$", 2), ("registro", r"\.csv$", 2), ("operadores", r"\.csv$", 2)]),
     "uy_empresas": ("Uruguay: companies created through Empresa en el Día, broadcasting licence holders (open data catalogue)", "https://catalogodatos.gub.uy", [
         ("Creación de Empresas a través de Empresa en el Dia", r"\.csv$", 100),
         ("Titularidad de servicios de difusión de contenido audiovisual", r"\.csv$", 2)]),
@@ -113,7 +115,7 @@ def ckan_query(sid, title, api, wants):
             print(sid, name, "search failed"); continue
         hit = next((h for h in hits if (h.get("title") or "").strip().lower().startswith(name.lower()[:40])), None)
         if not hit:
-            print(sid, name, "not found among", [h.get("title") for h in hits][:5]); continue
+            print(sid, name, "not found among", [(h.get("title") or "")[:70] for h in hits][:10]); continue
         res = [r for r in hit["resources"] if re.search(pat, (r.get("url") or "").split("?")[0], re.I)]
         res.sort(key=lambda r: r.get("created") or r.get("last_modified") or "", reverse=True)
         for r in res[:most]:
