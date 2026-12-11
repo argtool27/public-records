@@ -285,8 +285,56 @@ def mx_padron(folder):
     COUNTS["Mexico individuals in SAT import and export registers (padrón)"] = npe
 
 
+# ---- Guyana: government crude lifts announced by the Ministry of Natural Resources ----
+def gy_lifts(folder):
+    C = "Guyana"
+    f = os.path.join(folder, "posts.jsonl.gz")
+    if not os.path.exists(f):
+        return
+    lifts = {}
+    posts = []
+    MON = {m: i for i, m in enumerate(("january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"), 1)}
+    def iso(d):
+        m = re.match(r"(\d{1,2})\s*(?:st|nd|rd|th)?\s+([A-Za-z]+),?\s+(\d{4})", d) or re.match(r"([A-Za-z]+) (\d{1,2}),? (\d{4})", d)
+        if not m:
+            return d
+        a, b, y = m.groups()
+        day, mon = (a, b) if a.isdigit() else (b, a)
+        return f"{y}-{MON.get(mon.lower(), 0):02d}-{int(day):02d}"
+    DATE = r"(\d{1,2}\s*(?:st|nd|rd|th)?\s+[A-Z][a-z]+,?\s+\d{4}|[A-Z][a-z]+ \d{1,2},? \d{4})"
+    for line in gzip.open(f, "rt", encoding="utf-8"):
+        r = json.loads(line)
+        t = r.get("text") or ""
+        if "lift" not in (r.get("title", "") + t[:4000]).lower() or "barrel" not in t.lower():
+            continue
+        fpso = "Liza Unity" if "Liza Unity" in t else ("Liza Destiny" if "Liza Destiny" in t else "")
+        n = 0
+        for m in re.finditer(DATE + r"\s+([\d,]{6,})\s+([\d,]+\.\d\d)", t):
+            d = iso(m.group(1))
+            key = (d, m.group(2))
+            if key not in lifts:
+                lifts[key] = [d, fpso, m.group(2), m.group(3), r.get("link", "")]; n += 1
+        m = re.search(r"On " + DATE + r",? ([\d,]+) barrels of oil were lifted from (Liza \w+)[^.]*?value of US\$ ?([\d,]+\.\d\d)", t)
+        if m:
+            d = iso(m.group(1))
+            lifts.setdefault((d, m.group(2)), [d, m.group(3), m.group(2), m.group(4), r.get("link", "")])
+        posts.append([r.get("date", "")[:10], r.get("title", ""), r.get("link", "")])
+    if not lifts:
+        return
+    rows = sorted(lifts.values(), key=lambda x: x[0])
+    rid = "GYLIFT0001"
+    tot = sum(int(x[2].replace(",", "")) for x in rows)
+    SH.company(C, {"id": rid, "n": "Government of Guyana crude oil lifts (Stabroek Block)", "e": "Government", "s": f"{len(rows)} government entitlement lifts announced by the Ministry of Natural Resources, {rows[0][0]} to {rows[-1][0]}: {tot:,} barrels",
+                   "k": "Liza Destiny and Liza Unity FPSOs; proceeds paid into the Natural Resources Fund", "x": "https://mnr.gov.gy/category/press-releases/", "src": "Ministry of Natural Resources press releases"})
+    SH.detail(C, rid, {"kv": [["Lifts announced", str(len(rows))], ["Barrels", f"{tot:,}"], ["Note", "Later lifts are reported in the Ministry of Finance's Natural Resource Fund reports and the mid-year and budget reports, not in MNR press releases"]],
+                       "gl": rows, "gp": sorted(posts, reverse=True)})
+    COUNTS["Guyana government crude oil lifts (Ministry of Natural Resources)"] = len(rows)
+
+
 META = {"Dominican Republic": {"mt": {"title": "Mining rights and applications", "src": "Dirección General de Minería: general list of mining rights and applications entered in the public register; Ministerio de Energía y Minas: concessions 1958 on (datos.gob.do)",
                                        "cols": ["Code", "Name", "Type", "Minerals", "Status", "Applied / changed", "Granted", "Expires", "Area (ha)", "Provinces", "Municipalities", "Source list"]}},
+        "Guyana": {"gl": {"title": "Government crude oil lifts", "src": "Ministry of Natural Resources press releases on government entitlement lifts and payments into the Natural Resources Fund", "cols": ["Bill of lading date", "FPSO", "Barrels", "Value (USD)", "Press release"]},
+                   "gp": {"title": "Press releases on lifts", "src": "Ministry of Natural Resources (mnr.gov.gy)", "cols": ["Date", "Title", "Link"]}},
         "Mexico": {"ps2": {"title": "Sector registrations", "src": "SAT: Padrón de Importadores de Sectores Específicos and Padrón de Exportadores Sectorial (sector number and description, registration date)", "cols": ["Register", "Sector", "Sector no.", "Registered"]},
                    "sx": {"src": "SAT: taxpayers suspended from the import/export registers (causal under rule 1.3.3 of the Reglas Generales de Comercio Exterior, date, type)", "cols": ["Date", "", "Suspension", "", ""]}},
         "Panama": {"sv": {"title": "Registered shares and participation units", "src": "SMV: issuers with registered shares, year by year (datosabiertos.gob.pa)", "cols": ["Year", "Type", "Registration resolution", "Registered amount (USD)"]},
@@ -297,7 +345,7 @@ def main():
     out = pathlib.Path(sys.argv[1])
     inputs = dict(a.split("=", 1) for a in sys.argv[2:])
     errors = []
-    for fn, key in ((do_mining, "do_regs"), (pa_smv, "pa_regs"), (pa_asep, "pa_regs"), (mx_padron, "mx_padron")):
+    for fn, key in ((do_mining, "do_regs"), (pa_smv, "pa_regs"), (pa_asep, "pa_regs"), (mx_padron, "mx_padron"), (gy_lifts, "gy_mnr")):
         if key in inputs:
             try:
                 fn(inputs[key])
