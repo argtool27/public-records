@@ -2,7 +2,7 @@
  "errors": [],
  "files": {
   "https://www.afip.gob.ar/genericos/cInscripcion/archivos/apellidoNombreDenominacion.zip": {
-   "last_checked": "2026-12-10T14:45:11+00:00",
+   "last_checked": "2026-12-11T12:20:06+00:00",
    "versions": [
     {
      "asset": "2026-12-09_691ee5ec52_apellidoNombreDenominacion.zip",
@@ -14,7 +14,7 @@
    ]
   }
  },
- "last_run": "2026-12-11T10:28:27+00:00",
+ "last_run": "2026-12-11T12:20:06+00:00",
  "links_seen": [
   "https://www.afip.gob.ar/genericos/cInscripcion/archivos/apellidoNombreDenominacion.zip"
  ],
