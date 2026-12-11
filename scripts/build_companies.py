@@ -92,6 +92,51 @@ def argentina_bo(sh, tmp):
     return n
 
 
+RNS_BY_CUIT = {}
+
+
+def argentina_rns(sh, tmp):
+    """Argentina's Registro Nacional de Sociedades (Ministry of Justice open data): every company, partnership, association,
+    cooperative and foundation in every province, with full name, legal form, date of the founding contract, registration
+    number, legal and fiscal addresses and declared activities. One record per CUIT."""
+    import csv, gzip, itertools, shutil
+    a = [x for x in release_assets("ar_justicia-files") if re.search(r"registro-nacional-sociedades-\d{4}(-[a-z-]+bimestre)?\.zip\.gz$", x["name"])]
+    if not a:
+        return 0
+    gz = fetch(sorted(a, key=lambda x: x["name"])[-1]["url"], tmp / "rns.zip.gz")
+    with gzip.open(gz, "rb") as fi, open(tmp / "rns.zip", "wb") as fo:
+        shutil.copyfileobj(fi, fo)
+    z = zipfile.ZipFile(tmp / "rns.zip")
+    addr = lambda r, p: ", ".join(x for x in (" ".join(x for x in (r.get(p + "calle", ""), r.get(p + "numero", ""), ("piso " + r[p + "piso"]) if r.get(p + "piso") else "", ("dpto " + r[p + "departamento"]) if r.get(p + "departamento") else "") if x).strip(),
+                                              r.get(p + "localidad", ""), r.get(p + "provincia", ""), ("CP " + r[p + "cp"]) if r.get(p + "cp") else "") if x)
+    n = 0
+    with z.open(z.infolist()[0]) as fh:
+        rd = csv.DictReader(io.TextIOWrapper(fh, encoding="utf-8-sig", errors="replace"))
+        for cuit, grp in itertools.groupby(rd, key=lambda r: r.get("cuit", "")):
+            rs = list(grp); r = rs[0]
+            name = (r.get("razon_social") or "").strip()
+            if len(cuit) != 11 or not name:
+                continue
+            acts = [x for x in rs if x.get("actividad_descripcion") and x.get("actividad_estado") == "AC"]
+            acts.sort(key=lambda x: x.get("actividad_orden") or "9")
+            legal, fiscal = addr(r, "dom_legal_"), addr(r, "dom_fiscal_")
+            form = (r.get("tipo_societario") or "").capitalize()
+            g = IGJ_BY_CUIT.get(cuit)
+            if g:  # already in the IGJ register: add what the national register knows
+                extra = "; ".join(x for x in (("National register: " + form) if form else "", ("legal address " + legal) if legal else "", ("activity: " + acts[0]["actividad_descripcion"]) if acts else "") if x)
+                g["h"] = "; ".join(x for x in (g.get("h"), extra) if x)[:600]
+                n += 1
+                continue
+            e = {"id": "AR" + cuit, "n": name, "t": f"{cuit[:2]}-{cuit[2:10]}-{cuit[10:]}", "e": form, "f": (r.get("fecha_hora_contrato_social") or "")[:10],
+                 "s": ("Registration no. " + r["numero_inscripcion"]) if r.get("numero_inscripcion") else "", "k": acts[0]["actividad_descripcion"][:160] if acts else "", "a": legal or fiscal,
+                 "h": "; ".join(x for x in (("Fiscal address: " + fiscal) if fiscal and fiscal != legal else "", ("Other activities: " + " | ".join(x["actividad_descripcion"] for x in acts[1:4])) if len(acts) > 1 else "",
+                                            ("Record updated " + r["fecha_hora_actualizacion"][:10]) if r.get("fecha_hora_actualizacion") else "") if x)[:500],
+                 "x": "https://www.argentina.gob.ar/justicia/registro-nacional-sociedades", "src": "Argentina national company register (RNS, all provinces)"}
+            sh.company("Argentina", e); RNS_BY_CUIT[cuit] = e
+            n += 1
+    return n
+
+
 def argentina_afip(sh, tmp):
     """AFIP's list of every tax ID (CUIT) with its name; legal entities are the CUITs starting 30, 33 and 34. Names are cut at 30 characters by AFIP."""
     a = [x for x in release_assets("ar_afip-files") if "apellidoNombreDenominacion" in x["name"]]
@@ -106,8 +151,8 @@ def argentina_afip(sh, tmp):
             cuit, name, iva, emp = line[:11], line[11:41].strip(), line[43:45], line[48:49]
             if not name:
                 continue
-            g = IGJ_BY_CUIT.get(cuit)
-            if g:  # already in the IGJ register: add the tax details to that record
+            g = IGJ_BY_CUIT.get(cuit) or RNS_BY_CUIT.get(cuit)
+            if g:  # already in the IGJ or national register: add the tax details to that record
                 g["s"] = " · ".join(x for x in [g["s"], IVA.get(iva, ""), "employer" if emp == "S" else ""] if x)
                 n += 1
                 continue
@@ -1650,7 +1695,7 @@ def main():
     if only:  # a fast build of some countries; the apps keep every other country's live files
         g = globals()
         for name, country, pair in (("peru", "Peru", False), ("argentina", "Argentina", True), ("argentina_bo", "Argentina", False),
-                                    ("argentina_afip", "Argentina", False), ("chile", "Chile", False), ("chile_probidad", "Chile", False),
+                                    ("argentina_rns", "Argentina", False), ("argentina_afip", "Argentina", False), ("chile", "Chile", False), ("chile_probidad", "Chile", False),
                                     ("chile_cmf", "Chile", True), ("brazil", "Brazil", True), ("brazil_cvm", "Brazil", True),
                                     ("colombia", "Colombia", False), ("paraguay", "Paraguay", False), ("mexico", "Mexico", False),
                                     ("mexico_denue", "Mexico", False), ("ecuador", "Ecuador", False), ("uruguay", "Uruguay", False),
@@ -1669,7 +1714,7 @@ def main():
         counts["Argentina companies (IGJ register)"], counts["Argentina officers and partners (IGJ)"] = c, p
     except Exception as e:
         errors.append(f"argentina: {e!r}"[:300])
-    for label, fn in (("Argentina people in Boletín Oficial company notices", argentina_bo), ("Argentina companies (AFIP tax register)", argentina_afip), ("Chile companies (SII and Register of Companies and Partnerships)", chile),
+    for label, fn in (("Argentina people in Boletín Oficial company notices", argentina_bo), ("Argentina national company register (RNS, all provinces)", argentina_rns), ("Argentina companies (AFIP tax register)", argentina_afip), ("Chile companies (SII and Register of Companies and Partnerships)", chile),
                       ("Colombia companies (chambers of commerce, RUES)", colombia), ("Paraguay companies (DNIT taxpayer register and DNCP state suppliers)", paraguay)):
         try:
             counts[label] = fn(sh, tmp)
