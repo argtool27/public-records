@@ -40,18 +40,11 @@ def explore():
     act = re.search(r'action="([^"]+)"', f).group(1)
     adv, u2 = req(urllib.parse.urljoin(BASE, act.replace("/PSM/", "")), h)
     save("avanzada", adv); print("avanzada", u2, len(adv))
-    # type 30 (shareholder structure notices), last 30 days
-    forms = re.findall(r'<form id="([^"]+)"', html)
-    for form in forms:
-        h, f = hidden(html, form)
-        if 'name="consulta"' in f:
-            for k in list(h):
-                if k not in ("jakarta.faces.ViewState", form):
-                    h[k] = "30"
-            h["consulta"] = "De acuerdo"
-            act = re.search(r'action="([^"]+)"', f).group(1)
-            res, u3 = req(urllib.parse.urljoin(BASE, act.replace("/PSM/", "")), h)
-            save("tipo30", res); print("tipo30", u3, len(res), h.keys())
+    h, f = hidden(adv, "j_idt9")
+    for tipo, d1, d2 in (("30", "01/11/2026", "10/12/2026"), ("2", "01/12/2026", "10/12/2026")):
+        q = dict(h, calendar1=d1, calendar2=d2, pClave="", numPub="", tipoPublicacionesGB=tipo, j_idt18="Buscar")
+        res, u3 = req(BASE + "busqueda_resultados.jsf", q)
+        save("res_tipo" + tipo, res); print("res", tipo, u3, len(res))
 
 
 if __name__ == "__main__":
