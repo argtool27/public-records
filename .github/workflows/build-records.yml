@@ -43,7 +43,21 @@ jobs:
           # GitHub API calls): rebuild it every 6 hours only; in between the app keeps its live index and finds newer records
           # by title while they wait for the next rebuild
           h=$(date -u +%H); if [ $((10#$h % 6)) -eq 0 ] || [ "${{ github.event_name }}" = "workflow_dispatch" -a -n "${{ inputs.index }}" ]; then python3 build_index.py /tmp/app; else echo "index: not this hour"; fi
+      - name: Check the build against the live manifest
+        id: guard
+        run: |
+          curl -sSfL -o /tmp/live.json https://github.com/argtool27/public-records/releases/download/app-data/manifest.json || echo '{}' > /tmp/live.json
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          old = json.load(open("/tmp/live.json")); new = json.load(open("/tmp/app/manifest.json"))
+          # a build that read far fewer records than the live one has lost sources (GitHub's API limit, a site down): nothing of it is uploaded
+          ok = not old.get("documents") or new.get("documents", 0) >= 0.8 * old["documents"]
+          print("ok=" + str(ok).lower())
+          print("NOT UPLOADED: only", new.get("documents"), "documents against", old.get("documents"), "live; errors:", new.get("errors")) if not ok else print("ok:", new.get("documents"), "documents")
+          PY
+          cat "$GITHUB_OUTPUT" | tail -2
       - name: Remove release files no manifest uses (GitHub allows 1,000 per release)
+        if: steps.guard.outputs.ok == 'true'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
@@ -66,6 +80,7 @@ jobs:
           wc -l < /tmp/del.txt
           xargs -r -P 8 -I{} gh api -X DELETE "repos/${{ github.repository }}/releases/assets/{}" < /tmp/del.txt || true
       - name: Upload changed record files
+        if: steps.guard.outputs.ok == 'true'
         env:
           GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
         run: |
@@ -92,6 +107,7 @@ jobs:
           ls /tmp/flat/*.zip 2>/dev/null | xargs -r -P 4 -I{} bash -c 'up "{}"'
           up /tmp/flat/docs.json; up /tmp/flat/always.json
       - name: Upload changed search-index files
+        if: steps.guard.outputs.ok == 'true'
         env:
           GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
         run: |
@@ -117,13 +133,14 @@ jobs:
           export -f up
           xargs -r -P 6 -I{} bash -c 'up "{}"' < /tmp/ixup.txt
       - name: Publish the records manifest now (company entries kept as they are; the publish job merges again later)
+        if: steps.guard.outputs.ok == 'true'
         env:
           GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
         run: |
           # the companies job can run for hours; without this the records app would wait for it before seeing new records
           curl -sSfL -o /tmp/old_manifest.json https://github.com/argtool27/public-records/releases/download/app-data/manifest.json || echo '{}' > /tmp/old_manifest.json
           python3 - <<'PY'
-          import json
+          import json, sys
           old = json.load(open("/tmp/old_manifest.json"))
           new = json.load(open("/tmp/app/manifest.json"))
           new["companies"] = old.get("companies", {})
