@@ -65,11 +65,11 @@ def year(f, y, sample=None):
                         continue
                     g = lambda k: (el.findtext(k) or "").strip()
                     if kind == "anu":
-                        duas.pop((g("DFCODADU"), g("DDNUME_CORRE_PUBLICO")), None)
+                        duas.pop(g("DDNUME_CORRE_PUBLICO"), None)
                     else:
                         name = re.sub(r"\s+", " ", g("DDDNOMBRE"))
                         if name:
-                            fresh.setdefault((g("DDCODI_ADUAN"), g("DDNUME_CORRE_PUBLICO")), []).append(
+                            fresh.setdefault(g("DDNUME_CORRE_PUBLICO"), []).append(
                                 (name, g("DDTIPO_REGI"), g("DDTIPO_DOCUM"), re.sub(r"\D", "", g("DDLIBR_TRIBU")), num(g("DDVAD_INCR")), num(g("DDPESO_NETO")), g("DDPART_NANDI")[:8],
                                  g("DDPUER_EMBAR"), g("DDADUAINGEGR") or g("DDCODI_ADUAN"), n[6:8], g("DDCODI_REGI")))
                     el.clear()
