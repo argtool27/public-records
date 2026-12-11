@@ -32,7 +32,31 @@ def put(name, data):
     print("stored" if store_release(TAG, TITLE, p) else "not stored", name, len(data))
 
 
+SANTOS = "https://www.portodesantos.com.br/informacoes-operacionais/operacoes-portuarias/navegacao-e-movimento-de-navios/"
+
+
+def santos():
+    """Port of Santos: the port authority's public vessel pages (expected, scheduled berthings, anchored, berthed)."""
+    global TAG, TITLE
+    keep = TAG, TITLE
+    TAG, TITLE = "br_santos-files", "Brazil: Port of Santos vessel pages, dated snapshots (Autoridade Portuária de Santos)"
+    for pg in ("navios-esperados-carga", "atracacoes-programadas", "navios-fundeados", "atracados-porto-terminais", "navios-esperados-passageiros"):
+        try:
+            b = get(SANTOS + pg + "/")
+            if b"IMO" in b or b"DUV" in b:
+                put(f"br_santos_{pg}_{now()[:13].replace(':', '')}.html.gz", b)
+            else:
+                print("santos page without table", pg, len(b))
+        except Exception as e:
+            print("santos failed", pg, repr(e)[:160])
+    TAG, TITLE = keep
+
+
 def main():
+    try:
+        santos()
+    except Exception as e:
+        print("santos failed", repr(e)[:160])
     got = have()
     try:
         b = get(LINEUP)
