@@ -34,6 +34,24 @@ SETS = {
         "juntas_3": "uqv9-4rwc",         # Oriente Antioqueño chamber: boards
         "resp_fiscal": "jr8e-e8tu",      # fiscal liability findings
     }),
+    "co_regs": ("Colombia: sanctions, declarations, campaign finance, oil and gas production, regulated entities (datos.gov.co)", {
+        "secop2_multas": "it5q-hg94",    # SECOP II fines and sanctions on contractors
+        "sic_sanciones": "73dx-n59j",    # final sanctions imposed by the Superintendencia de Industria y Comercio
+        "contadores": "fs36-azrv",       # Junta Central de Contadores: sanctioned accountants and statutory auditors
+        "declaraciones_bienes": "8tz7-h3eu",  # asset declarations of public servants (Función Pública)
+        "cuentas_claras_2019": "jgra-rz2t",   # CNE Cuentas Claras: campaign income 2019 (donors and candidates)
+        "anh_crudo": "fdvb-hsrf",        # ANH crude production by field and operator
+        "anh_gas": "5dux-bfvx",          # ANH gas production by field and operator
+        "anh_regalias": "j7js-yk74",     # ANH royalties by field
+        "anh_derechos": "55hp-hhm9",     # ANH economic rights collected, by contract
+        "supersoc_obligados": "dd55-74ss",  # companies required to report to Supersociedades
+        "supersoc_caratula": "6hqw-m3dm",   # Supersociedades NIIF filings: cover sheet (company, period, auditor)
+        "supersoc_balance": "pfdp-zks5",    # NIIF statement of financial position
+        "supersoc_resultados": "prwj-nzxa", # NIIF income statement
+        "sic_fabricantes_importadores": "xtay-ctbb",  # SIC register of manufacturers, importers and service providers
+        "fogacoop": "atd2-5jyz",         # cooperatives registered with Fogacoop
+        "biocombustibles": "macx-96u2",  # producers of biodiesel and fuel ethanol (MinEnergía)
+    }),
     "co_sanciones": ("Colombia: fines and sanctions on state contractors (SECOP)", {
         "multas_secop1": "4n4q-k399",   # fines and sanctions imposed on contractors, SECOP I
     }),
