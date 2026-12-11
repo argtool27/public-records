@@ -19,17 +19,23 @@
      "stored": true
     }
    ]
+  },
+  "https://data.open-contracting.org/en/publication/20/download?name=full.jsonl.gz#bo_agetic_full.jsonl.gz": {
+   "last_checked": "2026-12-11T02:04:53+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-11_c932f56652_bo_agetic_full.jsonl.gz",
+     "bytes": 21631,
+     "fetched": "2026-12-11T02:04:53+00:00",
+     "sha256": "c932f566521fc562d7ef18fecc6588f0116173062f162b4847733b52dac0a3fc",
+     "stored": true
+    }
+   ]
   }
  },
- "last_run": "2026-12-11T01:22:29+00:00",
+ "last_run": "2026-12-11T02:04:53+00:00",
  "links_seen": [
-  "https://data.open-contracting.org/en/publication/20/download?name=2026.jsonl.gz#bo_agetic_2026.jsonl.gz",
-  "https://data.open-contracting.org/en/publication/20/download?name=2025.jsonl.gz#bo_agetic_2025.jsonl.gz",
-  "https://data.open-contracting.org/en/publication/20/download?name=2024.jsonl.gz#bo_agetic_2024.jsonl.gz",
-  "https://data.open-contracting.org/en/publication/20/download?name=2023.jsonl.gz#bo_agetic_2023.jsonl.gz",
-  "https://data.open-contracting.org/en/publication/20/download?name=2022.jsonl.gz#bo_agetic_2022.jsonl.gz",
-  "https://data.open-contracting.org/en/publication/20/download?name=2021.jsonl.gz#bo_agetic_2021.jsonl.gz",
-  "https://data.open-contracting.org/en/publication/20/download?name=2020.jsonl.gz#bo_agetic_2020.jsonl.gz"
+  "https://data.open-contracting.org/en/publication/20/download?name=full.jsonl.gz#bo_agetic_full.jsonl.gz"
  ],
  "source": "Bolivia: SICOES procurement data (AGETIC, OCDS), via the Open Contracting Partnership data registry"
 }
