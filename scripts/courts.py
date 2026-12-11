@@ -15,6 +15,7 @@ Usage: python3 courts.py <source_id>
   gt_cc      Guatemala, Corte de Constitucionalidad: documents published on its site (PDFs).
   ky_courts  Cayman Islands, Judicial Administration: published judgments, lists and notices (PDFs).
   jm_supreme Jamaica, Supreme Court: judgments list (case number, parties, judge, date) and each judgment's PDF.
+  pr_tspr    Puerto Rico, Supreme Court: opinions (TSPR) from 2010, with PDFs.
   us_courts  United States federal dockets naming Latin American companies and people (CourtListener). Its API needs a
              token for use from servers, so this is not scheduled; the records are gathered with the CourtListener connector.
 
@@ -489,6 +490,63 @@ def jm_supreme():
     st.close({"complete": True} if left() > 300 else {})
 
 
+# ---------------------------------------------------------------- Puerto Rico, Supreme Court
+PR = "https://poderjudicial.pr/tribunal-supremo/decisiones-del-tribunal-supremo/decisiones-del-tribunal-supremo-{y}/"
+
+
+def pr_tspr():
+    """Supreme Court of Puerto Rico opinions (TSPR), from the judiciary's yearly lists, with each opinion's PDF and text;
+    originals archived. 2010 on; the current and previous year are re-read each run."""
+    st = Store("pr_tspr")
+    man = load("courts/pr_tspr.json", {})
+    done = set(man.get("years_done", []))
+    this = int(now()[:4])
+    for y in range(this, 2009, -1):
+        if left() < 300:
+            break
+        if str(y) in done and y < this - 1:
+            continue
+        try:
+            h = get(PR.format(y=y) if y > 2020 else PR.format(y=y).replace("poderjudicial.pr/", "poderjudicial.pr/index.php/"), timeout=90).decode("utf-8", "replace")
+        except Stop:
+            break
+        except Exception as e:
+            print("pr", y, str(e)[:120]); continue
+        for href, label in re.findall(r'<a[^>]+href="(https?://dts\.poderjudicial\.pr/ts/\d{4}/[^"]+\.pdf)"[^>]*>(.*?)</a>', h, re.S):
+            label = flat(html.unescape(re.sub(r"<[^>]+>", " ", label)))
+            m = re.search(r"(\d{4})tspr(\d+)", href, re.I)
+            rid = f"PR{m.group(1)}-{int(m.group(2)):03d}" if m else "PR" + re.sub(r"\W", "", href)[-30:]
+            # the list line often carries the case name and date next to the citation
+            ctx = flat(html.unescape(re.sub(r"<[^>]+>", " ", h[max(0, h.find(href) - 600):h.find(href) + 600])))
+            st.put({"id": rid, "country": "Puerto Rico", "court": "Tribunal Supremo de Puerto Rico", "kind": "Opinion", "case": label or rid,
+                    "title": f"{label or rid}: Supreme Court of Puerto Rico opinion", "url": href, "pdf": href,
+                    "date": st.recs.get(rid, {}).get("date") or f"{y}-01-01", "fields": {"citation": label, "year": y, "pdf": href, "list_context": ctx[:400]}})
+        done.add(str(y))
+    # each opinion's PDF, newest first, a batch per run; the opinion's own date is read from its first page
+    for r in sorted((x for x in st.recs.values() if not x.get("archive") and "403" not in (x.get("fetch_error") or "")), key=lambda x: x["id"], reverse=True):
+        if left() < 240:
+            break
+        try:
+            b = get(r["pdf"], timeout=180)
+            if b[:4] != b"%PDF":
+                r["fetch_error"] = "not a PDF"; continue
+            tx = flat(pdf_text(b))
+            r["text"], r["summary"] = tx[:TEXT_MAX], tx[:1200]
+            months = {"enero": 1, "febrero": 2, "marzo": 3, "abril": 4, "mayo": 5, "junio": 6, "julio": 7, "agosto": 8, "septiembre": 9, "octubre": 10, "noviembre": 11, "diciembre": 12}
+            dm = re.search(r"(\d{1,2}) de (" + "|".join(months) + r") de (\d{4})", tx[:4000], re.I)
+            if dm:
+                r["date"] = f"{dm.group(3)}-{months[dm.group(2).lower()]:02d}-{int(dm.group(1)):02d}"
+            parties = re.search(r"(?s)^(.{10,300}?)\s(?:Peticionari|Recurrid|Demandant|Querellad|Apelad|Apelant)", tx[:3000])
+            if parties:
+                r["title"] = f"{r['case']}: {parties.group(1)[:220]}"
+            r["archive"] = st.original(r["date"][:7], r["pdf"].rsplit("/", 1)[-1], b)
+        except Stop:
+            break
+        except Exception as e:
+            r["fetch_error"] = str(e)[:120]
+    st.close({"years_done": sorted(done)})
+
+
 # ---------------------------------------------------------------- United States, federal courts (CourtListener / RECAP)
 US_QUERIES = ["Odebrecht", "Novonor", "Braskem", "Petrobras", "Petroleo Brasileiro", "Americanas", "Banco Master", "Vorcaro", "Saab Moran", "Petroleos de Venezuela",
               "PDVSA", "Citgo", "Crystallex", "Pemex", "Petroleos Mexicanos", "Garcia Luna", "Embraer", "Eletrobras", "JBS", "J&F Investimentos", "Vale S.A.",
@@ -549,7 +607,7 @@ def us_courts_api():
 
 if __name__ == "__main__":
     sid = sys.argv[1]
-    fn = {"br_stj": br_stj, "co_cc": co_cc, "ar_saij": ar_saij, "br_tcu": br_tcu, "us_courts": us_courts, "jm_supreme": jm_supreme}.get(sid)
+    fn = {"br_stj": br_stj, "co_cc": co_cc, "ar_saij": ar_saij, "br_tcu": br_tcu, "us_courts": us_courts, "jm_supreme": jm_supreme, "pr_tspr": pr_tspr}.get(sid)
     try:
         fn() if fn else wp_pdfs(sid)
     except Exception as e:
