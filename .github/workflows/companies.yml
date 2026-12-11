@@ -34,6 +34,8 @@ jobs:
           - { id: br_pep, cmd: "python3 socrata_sets.py br_pep" }
           - { id: br_bndes, cmd: "python3 socrata_sets.py br_bndes" }
           - { id: ar_puertos, cmd: "python3 socrata_sets.py ar_puertos" }
+          - { id: ar_lineup, cmd: "python3 socrata_sets.py ar_lineup" }
+          - { id: pa_agentes, cmd: "python3 socrata_sets.py pa_agentes" }
           - { id: uy_recursos, cmd: "python3 socrata_sets.py uy_recursos" }
           - { id: br_aneel, cmd: "python3 socrata_sets.py br_aneel" }
           - { id: br_cvm_extra, cmd: "python3 socrata_sets.py br_cvm_extra" }
