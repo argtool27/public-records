@@ -4,8 +4,9 @@
   "2026": {
    "asset": "uy_dua_2026.jsonl.gz",
    "complete": true,
-   "traders": 18500,
-   "updated": "2026-12-11T03:15:55+00:00"
+   "traders": 18570,
+   "updated": "2026-12-11T03:56:22+00:00",
+   "v": 3
   }
  }
 }
