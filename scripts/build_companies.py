@@ -467,6 +467,135 @@ def brazil_cvm_extra(sh, tmp):
     return n
 
 
+def pga_calls(t, snap):
+    """Rows of the Paraná ports line-up page -> one dict per vessel programme and operator."""
+    import html as _h
+    x = re.sub(r"(?is)<script.*?</script>|<style.*?</style>", "", t)
+    cells = lambda r: [re.sub(r"\s+", " ", _h.unescape(re.sub(r"<[^>]+>", "", c))).strip() for c in re.split(r"(?i)</t[dh]>", r)][:-1]
+    out = []
+    for m in re.finditer(r"(?is)<table[^>]*>(.*?)</table>", x):
+        rows = [r for r in (cells(r) for r in re.split(r"(?i)</tr>", m.group(1))) if any(r)]
+        if len(rows) < 3 or len(rows[0]) > 2:
+            continue
+        sec = " ".join(v for v in rows[0] if v).strip()
+        hd = next((r for r in rows[1:3] if "Programação" in r), None)
+        if not hd or sec == "LEGENDA":
+            continue
+        last = None
+        for r in rows[rows.index(hd) + 1:]:
+            if len(r) == len(hd) + 1:
+                d = dict(zip(hd, r[1:]))
+            elif len(r) == len(hd):
+                d = dict(zip(hd, r))
+            elif last and len(r) < len(hd):  # a further operator on the same vessel
+                k = next((i for i, h in enumerate(hd) if h in ("Bordo", "Sentido") and len(hd) - i == len(r)), None)
+                if k is None:
+                    continue
+                d = dict(last); d.update(zip(hd[k:], r))
+            else:
+                continue
+            if not d.get("Embarcação") or not re.fullmatch(r"\d+", d.get("Programação") or ""):
+                continue
+            d["sec"], d["snap"] = sec, snap
+            out.append(d); last = d
+    return out
+
+
+def pga_exporters(text):
+    """Grain export corridor minutes (PDF text) -> {programme number: [(exporter, terminal)]}."""
+    out, cur, term = {}, None, None
+    for l in text.splitlines():
+        l = l.strip()
+        m = re.match(r"(?:LINE UP|SEM PROG|PROGRAMADO|ATRACADO|PR[ÉE]-LINE UP|ANUNCIADO|\d+)\s+(.+?)\s+(\d\d\.\d{3})\s+\d\d/\d\d \d", l)
+        if m:
+            cur, term = m.group(2).replace(".", ""), None
+            continue
+        if l.startswith("Terminal "):
+            term = l[9:].strip()
+            continue
+        if l.startswith(("TOTAL", "NAVIO:", "SITUAÇÃO")):
+            term = None if l.startswith("TOTAL") else term
+            continue
+        if cur and term and term != "TBN" and term in l:
+            ex = l[:l.index(term)].strip()
+            if 2 <= len(ex) <= 40 and (ex, term) not in out.setdefault(cur, []):
+                out[cur].append((ex, term))
+    return out
+
+
+def brazil_paranagua(sh, tmp):
+    """Brazil: vessel calls at the Paraná ports (Paranaguá, Antonina) from the port authority's public line-up, kept as
+    dated snapshots: vessel and IMO, berth, direction, shipping agency, port operator, cargo, tonnes, dates; for grain
+    vessels the exporters and terminals named in the export-corridor minutes. Searchable by vessel, agency, operator
+    and exporter. Also the authority's yearly ranking of grain exporters (CNPJ root, tonnes)."""
+    import collections
+    a = release_assets("br_paranagua-files")
+    X = "http://www.appaweb.appa.pr.gov.br/appaweb/pesquisa.aspx?WCI=relLineUpRetroativo"
+    calls = {}
+    for f in sorted((x for x in a if "_lineup_" in x["name"] and x["name"].endswith(".html.gz")), key=lambda x: x["name"]):
+        try:
+            t = gzip.open(fetch(f["url"], tmp / "pga.html.gz"), "rb").read().decode("utf-8", "replace")
+        except Exception:
+            continue
+        snap = (re.search(r"(\d{4}-\d\d-\d\d)", f["name"]) or [0, ""])[1]
+        for d in pga_calls(t, snap):
+            k = (d["Programação"], d.get("Operador", ""), d.get("Mercadoria", ""))
+            old = calls.get(k) or {}
+            calls[k] = {**{kk: v for kk, v in old.items() if v}, **{kk: v for kk, v in d.items() if v}, "first": old.get("first") or snap}
+    exps = collections.defaultdict(list)
+    rank = []
+    try:
+        from pypdf import PdfReader
+        for f in a:
+            if re.search(r"_LINEUP_?\d{8}\.pdf\.gz$", f["name"]) or "ranking" in f["name"]:
+                try:
+                    txt = "\n".join(p.extract_text() or "" for p in PdfReader(io.BytesIO(gzip.open(fetch(f["url"], tmp / "pga.pdf.gz"), "rb").read())).pages)
+                except Exception:
+                    continue
+                if "ranking" in f["name"]:
+                    per = (re.search(r"(\d\d/\d\d/\d{4}) à (\d\d/\d\d/\d{4})", txt) or [""])[0]
+                    rank += [(m.group(1), m.group(2).strip(), m.group(3), m.group(4), per) for m in re.finditer(r"(?m)^(\d\d\.\d{3}\.\d{3}) - (.+?) ([\d.]+) ([\d,]+ %)$", txt)]
+                else:
+                    for k, v in pga_exporters(txt).items():
+                        exps[k] += [e for e in v if e not in exps[k]]
+    except ImportError:
+        pass
+    if not calls and not rank:
+        return 0
+    def line(d):
+        tons = d.get("Realizado") or d.get("Previsto") or ""
+        ex = "; exporters: " + ", ".join(f"{e} ({t})" for e, t in exps.get(d["Programação"], [])) if exps.get(d["Programação"]) else ""
+        return "; ".join(x for x in (d["Embarcação"] + (f" (IMO {d['IMO']})" if d.get("IMO") else ""), {"Imp": "import", "Exp": "export", "Imp/Exp": "import and export"}.get(d.get("Sentido"), d.get("Sentido", "")),
+                                    (d.get("Mercadoria") or "").capitalize(), tons, ("berth " + d["Berço"]) if d.get("Berço") else "", ("agency " + d["Agência"]) if d.get("Agência") else "", ("operator " + d["Operador"]) if d.get("Operador") else "",
+                                    ("arrived " + d["Chegada"]) if d.get("Chegada") else (("expected " + d["ETA"]) if d.get("ETA") else ""), ("berthed " + d["Atracação"]) if d.get("Atracação") else "",
+                                    ("sailed " + (d.get("Desatracação") or d.get("Desatracacao"))) if (d.get("Desatracação") or d.get("Desatracacao")) else "", "status " + d["sec"].lower() + " on " + d["snap"], "programme " + d["Programação"]) if x) + ex
+    slug = lambda v: re.sub(r"[^A-Z0-9]", "", __import__("unicodedata").normalize("NFKD", v).encode("ascii", "ignore").decode().upper())[:24]
+    groups = collections.defaultdict(list)
+    for d in calls.values():
+        for kind, v in (("V", d["Embarcação"]), ("A", d.get("Agência", "")), ("O", d.get("Operador", ""))):
+            if len(v) >= 2:
+                groups[(kind, v)].append(d)
+        for e, t in exps.get(d["Programação"], []):
+            groups[("E", e)].append(d)
+    lab = {"V": "Vessel calling at the Paraná ports", "A": "Shipping agency at the Paraná ports", "O": "Port operator / terminal at the Paraná ports", "E": "Grain exporter named in Paraná export-corridor line-up"}
+    n = 0
+    for (kind, v), ds in groups.items():
+        ds = sorted({id(d): d for d in ds}.values(), key=lambda d: d["snap"] + d["Programação"], reverse=True)
+        rid = "BRPGA" + kind + slug(v)
+        prog = {d["Programação"] for d in ds}
+        d0 = ds[0]
+        sh.company("Brazil", {"id": rid, "n": v, "e": lab[kind], "s": f"{len(prog)} vessel call{'s' if len(prog) != 1 else ''} in the public line-up; latest: {d0['snap']}" + (f"; IMO {d0['IMO']}, {d0.get('DWT', '')} dwt" if kind == "V" and d0.get("IMO") else ""),
+                             "k": ", ".join(list(dict.fromkeys((d.get("Mercadoria") or "").capitalize() for d in ds if d.get("Mercadoria")))[:6])[:160], "a": "Paranaguá / Antonina, Paraná", "x": X, "src": "Brazil Paraná ports vessel line-up (Portos do Paraná)"})
+        sh.detail("Brazil", rid, {"kv": [[d["snap"] + " " + d["sec"].capitalize(), line(d)[:900]] for d in ds[:150]]})
+        n += 1
+    for root, name, kg, pct, per in rank:
+        rid = "BRPGAR" + root.replace(".", "")
+        sh.company("Brazil", {"id": rid, "n": name, "t": "CNPJ root " + root, "e": "Grain exporter (Paraná export corridor ranking)", "s": f"{int(kg.replace('.', '')) / 1000:,.0f} t shipped through the Paranaguá export corridor, {pct} of the total ({per})",
+                             "a": "Paranaguá, Paraná", "x": "https://www.portosdoparana.pr.gov.br/Operacional/Pagina/Ranking-de-Exportadores-Corredor-de-Exportacoes", "src": "Brazil Paraná ports vessel line-up (Portos do Paraná)"})
+        n += 1
+    return n
+
+
 def brazil_aneel(sh, tmp):
     """Brazil: the power regulator's open data (ANEEL): every sector agent (generation, transmission, distribution,
     trading) with CNPJ; every power plant with type, fuel, capacity, phase and its owners with their percentages; and the
@@ -2090,7 +2219,7 @@ def main():
         g = globals()
         for name, country, pair in (("peru", "Peru", False), ("argentina", "Argentina", True), ("argentina_bo", "Argentina", False),
                                     ("argentina_rns", "Argentina", False), ("argentina_ddjj", "Argentina", False), ("argentina_bcra", "Argentina", False), ("argentina_afip", "Argentina", False), ("chile", "Chile", False), ("chile_sma", "Chile", False), ("chile_contracts", "Chile", False), ("brazil_contracts", "Brazil", False), ("chile_probidad", "Chile", False),
-                                    ("chile_cmf", "Chile", True), ("brazil", "Brazil", True), ("brazil_cvm", "Brazil", True), ("brazil_tse", "Brazil", False), ("brazil_aneel", "Brazil", False), ("brazil_cvm_extra", "Brazil", False),
+                                    ("chile_cmf", "Chile", True), ("brazil", "Brazil", True), ("brazil_cvm", "Brazil", True), ("brazil_tse", "Brazil", False), ("brazil_aneel", "Brazil", False), ("brazil_paranagua", "Brazil", False), ("brazil_cvm_extra", "Brazil", False),
                                     ("colombia", "Colombia", False), ("paraguay", "Paraguay", False), ("paraguay_sanciones", "Paraguay", False), ("mexico", "Mexico", False),
                                     ("mexico_denue", "Mexico", False), ("ecuador", "Ecuador", False), ("uruguay", "Uruguay", False),
                                     ("dominican_republic", "Dominican Republic", False)):
@@ -2141,6 +2270,10 @@ def main():
         counts["Brazil asset managers, advisers, intermediaries, agents and sanction proceedings (CVM)"] = brazil_cvm_extra(sh, tmp)
     except Exception as e:
         errors.append(f"brazil_cvm_extra: {e!r}"[:300])
+    try:
+        counts["Brazil vessel calls, agencies, operators and grain exporters at the Paraná ports (line-up)"] = brazil_paranagua(sh, tmp)
+    except Exception as e:
+        errors.append(f"brazil_paranagua: {e!r}"[:300])
     try:
         counts["Brazil power sector: agents, plants with owners, ownership chains (ANEEL)"] = brazil_aneel(sh, tmp)
     except Exception as e:
