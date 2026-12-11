@@ -149,9 +149,13 @@ Overlooked registers still to collect, in order:
 Verified 2026-12-11 (item 7): no open declaration-level customs data with trader names for Ecuador (SENAE: paid request only),
    Mexico (pedimentos not public; SAT padrón lists collected as mx_padron), Dominican Republic (ONE microdata and DGA files have no
    importer; DGA/ONE catalogue blocks GitHub), Argentina (ARCA aggregates only; register suspensions in the Boletín Oficial).
-   Mirror-trade view built from DIAN counterparties (build_mirror.py); SUNAT withholds supplier and consignee names. Still to check on
-   their own sites: Panama ANA, Nicaragua DGA, Belize Customs (answer from GitHub); Costa Rica, Guatemala, Bolivia (pages moved);
-   Honduras, El Salvador (403). Port vessel-call lists: not yet checked (Panama Canal publishes aggregates only).
+   Mirror-trade view built from DIAN counterparties (build_mirror.py); SUNAT withholds supplier and consignee names.
+   Checked 07:40 on their own sites: Panama ANA (no statistics page), Nicaragua DGA (bare page), Belize Customs (no statistics),
+   DR datos.gob.do DGA sets (aggregates by chapter, regime and trade agreement 2017-2026: no importer), COCATRAM (regional port
+   aggregates), Panama Canal (aggregates), Panama AMP (ship registry is a per-vessel query: to check whether it allows a listing);
+   Costa Rica PROCOMER directory (404), Guatemala export.gov.gt, Peru APN, Ecuador port authorities, Guyana MARAD, Suriname MAS
+   (no answer). Found: Ecuador PRO ECUADOR exporter directory (ec_proecuador, collecting), Guyana petroleum agreements and
+   licences (gy_petroleum documents, Records app), Staatsolie site answers (reports only).
 7. (added 05:24/05:26) Customs and trade, remaining countries. Verify declaration-level data for Ecuador (SENAE: check
    whether the importer RUC/name is published), Mexico (importer/exporter registers), Dominican Republic (DGA), Costa Rica,
    Panama, Guatemala, Bolivia, Honduras, El Salvador, Nicaragua, Belize, Argentina. Load what exists. For the rest (and for
