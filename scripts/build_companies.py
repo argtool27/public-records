@@ -1971,6 +1971,7 @@ def main():
         counts["Guatemala companies named in CICIG case material"] = CICIG_N
     shards = write(sh, out)
     man = {"counts": counts, "errors": errors, "shards": shards}
+    out.mkdir(parents=True, exist_ok=True)
     (out / "companies.json").write_text(json.dumps(man, ensure_ascii=False))
     print(json.dumps({"counts": counts, "errors": errors, "shards": len(shards), "mb": sum(s["bytes"] for s in shards) // 1048576}))
 

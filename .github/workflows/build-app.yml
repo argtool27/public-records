@@ -150,7 +150,7 @@ jobs:
       - name: Build company registers
         env:
           GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
-        run: cd scripts && python3 build_companies.py /tmp/co
+        run: cd scripts && python3 build_companies_split.py /tmp/co
       - name: Upload changed company files
         env:
           GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
