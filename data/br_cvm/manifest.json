@@ -2,7 +2,7 @@
  "errors": [],
  "files": {
   "https://dados.cvm.gov.br/dados/CIA_ABERTA/CAD/DADOS/cad_cia_aberta.csv": {
-   "last_checked": "2026-12-10T23:54:58+00:00",
+   "last_checked": "2026-12-11T20:17:34+00:00",
    "versions": [
     {
      "asset": "2026-12-10_768a77ee63_cad_cia_aberta.csv",
@@ -17,11 +17,18 @@
      "fetched": "2026-12-10T23:54:58+00:00",
      "sha256": "0ee0a9cfe6430d2c3384577f3ccc5eb3aab8d717abfc8006c1b467ff46ca8e48",
      "stored": true
+    },
+    {
+     "asset": "2026-12-11_f9b2fa4f29_cad_cia_aberta.csv",
+     "bytes": 1496632,
+     "fetched": "2026-12-11T20:17:34+00:00",
+     "sha256": "f9b2fa4f2973cce7727adc8c3bd2397517962460657340cfe53145c9dc257bf7",
+     "stored": true
     }
    ]
   },
   "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/FCA/DADOS/fca_cia_aberta_2025.zip": {
-   "last_checked": "2026-12-10T23:55:05+00:00",
+   "last_checked": "2026-12-11T20:17:41+00:00",
    "versions": [
     {
      "asset": "2026-12-10_48cc6b0dc6_fca_cia_aberta_2025.zip",
@@ -33,7 +40,7 @@
    ]
   },
   "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/FCA/DADOS/fca_cia_aberta_2026.zip": {
-   "last_checked": "2026-12-10T23:55:07+00:00",
+   "last_checked": "2026-12-11T20:17:43+00:00",
    "versions": [
     {
      "asset": "2026-12-10_62c72d77c4_fca_cia_aberta_2026.zip",
@@ -45,7 +52,7 @@
    ]
   },
   "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/FRE/DADOS/fre_cia_aberta_2025.zip": {
-   "last_checked": "2026-12-10T23:55:01+00:00",
+   "last_checked": "2026-12-11T20:17:37+00:00",
    "versions": [
     {
      "asset": "2026-12-10_76c81b3854_fre_cia_aberta_2025.zip",
@@ -57,7 +64,7 @@
    ]
   },
   "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/FRE/DADOS/fre_cia_aberta_2026.zip": {
-   "last_checked": "2026-12-10T23:55:03+00:00",
+   "last_checked": "2026-12-11T20:17:39+00:00",
    "versions": [
     {
      "asset": "2026-12-10_7341c6db7d_fre_cia_aberta_2026.zip",
@@ -69,7 +76,7 @@
    ]
   }
  },
- "last_run": "2026-12-11T18:12:32+00:00",
+ "last_run": "2026-12-11T20:17:43+00:00",
  "links_seen": [
   "https://dados.cvm.gov.br/dados/CIA_ABERTA/CAD/DADOS/cad_cia_aberta.csv",
   "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/FRE/DADOS/fre_cia_aberta_2025.zip",
