@@ -129,6 +129,8 @@ def direct(sid, title, urls):
         import re as _re, urllib.parse as _up
         u = _up.urlparse(url)
         name = pathlib.Path(u.path).name if "?" not in url else u.netloc.split(".")[-3] + "_" + pathlib.Path(u.path).parent.name
+        if name.isdigit() and sid != "br_pep":
+            name = pathlib.Path(u.path).parent.name + "_" + name
         raw = pathlib.Path(f"/tmp/{sid}_{now()[:10]}_{u.netloc.split('.')[-2]}_{_re.sub(r'[^A-Za-z0-9._-]', '_', name)}")
         r = subprocess.run(["curl", "-sSL", "--retry", "3", "--max-time", "900", "-A", "Mozilla/5.0 (public-records archive; github.com/argtool27/public-records)", "-o", str(raw), url])
         if r.returncode or not raw.exists() or raw.stat().st_size < 200:
