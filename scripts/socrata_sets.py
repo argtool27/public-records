@@ -19,6 +19,10 @@ SETS = {
         "anotaciones": "si2v-pbq5",      # National Mining Register annotations on titles
         "regalias": "r85m-vv6c",         # royalties paid and volumes by project
     }),
+    "co_normas": ("Colombia: national legislation indexes (Presidencia, SUIN-Juriscol)", {
+        "presidencia": "88h2-dykw",      # laws, decrees and other national norms published by the Presidency
+        "suin": "fiev-nid6",             # norms loaded in SUIN-Juriscol (Ministry of Justice)
+    }),
 }
 
 
