@@ -52,10 +52,10 @@ def fetch(url):
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=3600) as r:
                 return r.read()
         except Exception as e:
-            if getattr(e, "code", 0) in (403, 404):
-                return b""
-            print("retry", url, repr(e)[:120], flush=True)
-            time.sleep(60 * (i + 1))
+            if getattr(e, "code", 0) == 404:
+                print("404", url[-40:], flush=True); return b""
+            print("retry", url[-40:], repr(e)[:120], flush=True)
+            time.sleep(120 * (i + 1))   # a 403 or a dropped connection while other months download: wait, then try again
     return b""
 
 
