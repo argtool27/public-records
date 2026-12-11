@@ -1,0 +1,94 @@
+{
+ "errors": [
+  "2026-12-11T01:22:29+00:00 https://data.open-contracting.org/en/publication/16/download?name=2026.jsonl.gz#cr_pj_2026.jsonl.gz: HTTP Error 404: Not Found",
+  "2026-12-11T01:22:30+00:00 https://data.open-contracting.org/en/publication/16/download?name=2025.jsonl.gz#cr_pj_2025.jsonl.gz: HTTP Error 404: Not Found",
+  "2026-12-11T01:22:30+00:00 https://data.open-contracting.org/en/publication/16/download?name=2024.jsonl.gz#cr_pj_2024.jsonl.gz: HTTP Error 404: Not Found"
+ ],
+ "files": {
+  "https://data.open-contracting.org/en/publication/16/download?name=2018.jsonl.gz#cr_pj_2018.jsonl.gz": {
+   "last_checked": "2026-12-11T01:23:18+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-11_5d0a201742_cr_pj_2018.jsonl.gz",
+     "bytes": 2371090,
+     "fetched": "2026-12-11T01:23:18+00:00",
+     "sha256": "5d0a2017427cffc49550ad9ed469d1e6e628558493631373cb83baea2a1214de",
+     "stored": true
+    }
+   ]
+  },
+  "https://data.open-contracting.org/en/publication/16/download?name=2019.jsonl.gz#cr_pj_2019.jsonl.gz": {
+   "last_checked": "2026-12-11T01:23:08+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-11_764ddd17ff_cr_pj_2019.jsonl.gz",
+     "bytes": 2366936,
+     "fetched": "2026-12-11T01:23:08+00:00",
+     "sha256": "764ddd17ff988af3d0c9d04664784ec9cc0db7784bc48044b955cbc5b5475d4b",
+     "stored": true
+    }
+   ]
+  },
+  "https://data.open-contracting.org/en/publication/16/download?name=2020.jsonl.gz#cr_pj_2020.jsonl.gz": {
+   "last_checked": "2026-12-11T01:23:01+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-11_addf1bd2c9_cr_pj_2020.jsonl.gz",
+     "bytes": 2177180,
+     "fetched": "2026-12-11T01:23:01+00:00",
+     "sha256": "addf1bd2c906bade7a981e38517b8269bb1f5206cdd9049f1458dcd9c198394b",
+     "stored": true
+    }
+   ]
+  },
+  "https://data.open-contracting.org/en/publication/16/download?name=2021.jsonl.gz#cr_pj_2021.jsonl.gz": {
+   "last_checked": "2026-12-11T01:22:53+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-11_e03d10d913_cr_pj_2021.jsonl.gz",
+     "bytes": 2023948,
+     "fetched": "2026-12-11T01:22:53+00:00",
+     "sha256": "e03d10d913de84711e824729d8d786cae5c9530221a8df4f575221d633ebed5b",
+     "stored": true
+    }
+   ]
+  },
+  "https://data.open-contracting.org/en/publication/16/download?name=2022.jsonl.gz#cr_pj_2022.jsonl.gz": {
+   "last_checked": "2026-12-11T01:22:45+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-11_bdfcbf59ec_cr_pj_2022.jsonl.gz",
+     "bytes": 1535830,
+     "fetched": "2026-12-11T01:22:45+00:00",
+     "sha256": "bdfcbf59ec0378b934cd6b11c7380123c4469bd70cea5f5880ea0a52862d2752",
+     "stored": true
+    }
+   ]
+  },
+  "https://data.open-contracting.org/en/publication/16/download?name=2023.jsonl.gz#cr_pj_2023.jsonl.gz": {
+   "last_checked": "2026-12-11T01:22:38+00:00",
+   "versions": [
+    {
+     "asset": "2026-12-11_d861318c87_cr_pj_2023.jsonl.gz",
+     "bytes": 527691,
+     "fetched": "2026-12-11T01:22:38+00:00",
+     "sha256": "d861318c878c931e5beb90e96b6c00e86ef4b80e9cd31ff58db56892ec40f362",
+     "stored": true
+    }
+   ]
+  }
+ },
+ "last_run": "2026-12-11T01:23:18+00:00",
+ "links_seen": [
+  "https://data.open-contracting.org/en/publication/16/download?name=2026.jsonl.gz#cr_pj_2026.jsonl.gz",
+  "https://data.open-contracting.org/en/publication/16/download?name=2025.jsonl.gz#cr_pj_2025.jsonl.gz",
+  "https://data.open-contracting.org/en/publication/16/download?name=2024.jsonl.gz#cr_pj_2024.jsonl.gz",
+  "https://data.open-contracting.org/en/publication/16/download?name=2023.jsonl.gz#cr_pj_2023.jsonl.gz",
+  "https://data.open-contracting.org/en/publication/16/download?name=2022.jsonl.gz#cr_pj_2022.jsonl.gz",
+  "https://data.open-contracting.org/en/publication/16/download?name=2021.jsonl.gz#cr_pj_2021.jsonl.gz",
+  "https://data.open-contracting.org/en/publication/16/download?name=2020.jsonl.gz#cr_pj_2020.jsonl.gz",
+  "https://data.open-contracting.org/en/publication/16/download?name=2019.jsonl.gz#cr_pj_2019.jsonl.gz",
+  "https://data.open-contracting.org/en/publication/16/download?name=2018.jsonl.gz#cr_pj_2018.jsonl.gz"
+ ],
+ "source": "Costa Rica: Poder Judicial procurement (OCDS), via the Open Contracting Partnership data registry"
+}
