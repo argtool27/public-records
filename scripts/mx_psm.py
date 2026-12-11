@@ -15,6 +15,7 @@ import pathlib
 import re
 import time
 import urllib.parse
+import zipfile
 import urllib.request
 
 from common import DEADLINE, load, now, save, store_release
@@ -108,14 +109,38 @@ def doc_text(raw):
     except Exception:
         return ""
     t = re.sub(r"FIRMAS ELECTR.NICAS.*", "", t, flags=re.S)  # signature blocks
-    t = re.sub(r"\b[A-ZÑ&]{4}\d{6}[A-Z0-9]{3}\b", "[RFC of an individual removed]", t)  # 13 characters: a person's RFC
     return re.sub(r"[ \t]+", " ", t).strip()[:20000]
 
 
 def fetch_docs(s, man):
     """Documents of the priority types, newest first, at most 5 per 10 minutes (the site's limit)."""
+    if man.get("docs_v") != 2:   # earlier runs kept documents without their text: fetch them again
+        man["docs_done"], man["doc_window"], man["docs_v"] = {}, {}, 2
     done = man.setdefault("docs_done", {})
     out, n = [], 0
+    stamp = now()[:19].replace(":", "")
+    pdfs = zipfile.ZipFile(f"/tmp/{SID}_pdfs_{stamp}.zip", "w", zipfile.ZIP_STORED)
+
+    def flush():
+        """Save what has been fetched so far: the texts as one file, the PDFs as published in a zip beside it."""
+        if not out:
+            return
+        p = pathlib.Path(f"/tmp/{SID}_docs_{stamp}.jsonl.gz")
+        with gzip.open(p, "wt", encoding="utf-8") as fh:
+            for r in out:
+                fh.write(json.dumps(r, ensure_ascii=False) + "\n")
+        import subprocess
+        store_release(f"{SID}-files", TITLE, p)
+        subprocess.run(["gh", "release", "upload", f"{SID}-files", str(p), "--clobber"], capture_output=True)
+        pdfs.fp.flush()
+        z2 = pathlib.Path(f"/tmp/{SID}_pdfs_{stamp}_part.zip")
+        with zipfile.ZipFile(z2, "w", zipfile.ZIP_STORED) as zz:
+            for nm, raw in RAW.items():
+                zz.writestr(nm, raw)
+        store_release(f"{SID}-pdfs", TITLE + " (notices as published, PDF)", z2)
+        subprocess.run(["gh", "release", "upload", f"{SID}-pdfs", str(z2), "--clobber"], capture_output=True)
+        save(f"{SID}/manifest.json", man)
+    RAW = {}
     today = dt.date.today()
     window = man.setdefault("doc_window", {})  # per type: how far back documents have been fetched
     for tipo in DOC_TYPES:
@@ -149,8 +174,18 @@ def fetch_docs(s, man):
                     print("doc refused", r["num"], repr(e)[:120]); pending = True
                     break
                 n += 1
+                text = doc_text(raw) if raw[:4] == b"%PDF" else ""
+                if raw[:4] == b"%PDF" and not text and not out:
+                    try:
+                        import pypdf  # noqa: F401
+                    except ImportError:
+                        print("PDF reader missing: stopping rather than keeping documents without text"); return 0
                 done[r["num"]] = m.group(1)
-                out.append(dict({k: r[k] for k in ("company", "type", "name", "num", "date")}, id_pub=m.group(1), tipo=tipo, text=doc_text(raw) if raw[:4] == b"%PDF" else ""))
+                if raw[:4] == b"%PDF":
+                    RAW[f"{r['num']}_{m.group(1)}.pdf"] = raw
+                out.append(dict({k: r[k] for k in ("company", "type", "name", "num", "date")}, id_pub=m.group(1), tipo=tipo, text=text))
+                if n % 10 == 0:
+                    flush()
             first += 20
             if pending or first >= tot:
                 break
@@ -160,12 +195,8 @@ def fetch_docs(s, man):
             if start < dt.date(2015, 6, 1):
                 window[tipo] = {"next_end": today.isoformat()}
     if out:
-        p = pathlib.Path(f"/tmp/{SID}_docs_{now()[:19].replace(':', '')}.jsonl.gz")
-        with gzip.open(p, "wt", encoding="utf-8") as fh:
-            for r in out:
-                fh.write(json.dumps(r, ensure_ascii=False) + "\n")
-        store_release(f"{SID}-files", TITLE, p)
-        man.setdefault("doc_files", []).append({"asset": p.name, "docs": len(out), "fetched": now()})
+        flush()
+        man.setdefault("doc_files", []).append({"asset": f"{SID}_docs_{stamp}.jsonl.gz", "pdfs": f"{SID}_pdfs_{stamp}_part.zip", "docs": len(out), "fetched": now()})
     return len(out)
 
 
