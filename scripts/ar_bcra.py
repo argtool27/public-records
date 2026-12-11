@@ -38,8 +38,11 @@ def tables(h):
 
 def main():
     h = get(B + "entidades-financieras/")
-    sel = re.search(r'(?is)<select[^>]*name="bco".*?</select>', h)
-    ents = [(v, cell(n)) for v, n in re.findall(r'(?is)<option[^>]*value="(\d+)"[^>]*>(.*?)</option>', sel.group(0) if sel else "")]
+    sel = re.search(r"""(?is)<select[^>]*(?:name|id)=["']?bco\b.*?</select>""", h)
+    ents = [(v, cell(n)) for v, n in re.findall(r"""(?is)<option[^>]*value=["']?(\d{3,6})["']?[^>]*>(.*?)(?:</option>|(?=<option)|$)""", sel.group(0) if sel else h)]
+    ents = list(dict.fromkeys(ents))
+    if not ents:
+        i = h.find("bco"); print("no options; context:", re.sub(r"\s+", " ", h[max(0, i - 200):i + 600]))
     print(len(ents), "institutions listed; page bytes", len(h))
     rows = []
     for code, name in ents:
