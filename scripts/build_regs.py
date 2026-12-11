@@ -364,12 +364,100 @@ def ec_exporters(folder):
     COUNTS["Ecuador exporters listed by PRO ECUADOR"] = n
 
 
+# ---- Mexico: PDN Sistema 3 sanctioned companies and individuals ----
+MX_STATES = {"01": "Aguascalientes", "02": "Baja California", "03": "Baja California Sur", "04": "Campeche", "05": "Coahuila", "06": "Colima", "07": "Chiapas", "08": "Chihuahua", "09": "Ciudad de México", "10": "Durango",
+             "11": "Guanajuato", "12": "Guerrero", "13": "Hidalgo", "14": "Jalisco", "15": "Estado de México", "16": "Michoacán", "17": "Morelos", "18": "Nayarit", "19": "Nuevo León", "20": "Oaxaca", "21": "Puebla",
+             "22": "Querétaro", "23": "Quintana Roo", "24": "San Luis Potosí", "25": "Sinaloa", "26": "Sonora", "27": "Tabasco", "28": "Tamaulipas", "29": "Tlaxcala", "30": "Veracruz", "31": "Yucatán", "32": "Zacatecas"}
+PDN_COLL = {"faltas_graves_personas_morales": "Company: serious offence", "faltas_graves_personas_fisicas": "Private individual: serious offence",
+            "faltas_administrativas_graves": "Public servant: serious administrative offence", "faltas_administrativas_no_graves": "Public servant: non-serious administrative offence"}
+
+
+def _w(x):
+    return re.sub(r"_", " ", str(x or "")).strip().capitalize()
+
+
+def mx_pdn(folder):
+    C = "Mexico"
+    X = "https://www.plataformadigitalnacional.org/sancionados"
+    SRC = "Plataforma Digital Nacional, Sistema 3 (sanctioned public servants and private parties)"
+    cos, n = {}, 0
+    for coll, label in PDN_COLL.items():
+        f = os.path.join(folder, f"{coll}.jsonl.gz")
+        if not os.path.exists(f):
+            continue
+        for line in gzip.open(f, "rt", encoding="utf-8"):
+            r = json.loads(line)
+            g = r.get("datosGenerales") or {}
+            company = coll == "faltas_graves_personas_morales"
+            if company:
+                name = clean(g.get("nombreRazonSocial") or "")
+            else:
+                name = clean(" ".join(str(g.get(k) or "") for k in ("nombres", "primerApellido", "segundoApellido")))
+            if not name:
+                continue
+            w = r.get("dondeCometioLaFalta") or {}
+            body = clean(w.get("nombreEntePublico") or (r.get("entePublico") or {}).get("nombre") or "")
+            state = MX_STATES.get(str(w.get("entidadFederativa") or ""), "")
+            offences = "; ".join(x for x in (_w(fc.get("clave")) + (f" ({fc.get('valor')})" if fc.get("valor") else "") for fc in r.get("faltaCometida") or []) if x)
+            facts = " ".join(clean(fc.get("descripcionHechos") or "") for fc in r.get("faltaCometida") or [])[:600]
+            norms = "; ".join(f"{nn.get('nombreNormatividad') or ''} art. {nn.get('articulo') or ''}" + (f" fr. {nn.get('fraccion')}" if nn.get("fraccion") else "") for fc in r.get("faltaCometida") or [] for nn in fc.get("normatividadInfringida") or [])
+            res = r.get("resolucion") or {}
+            sanc, inh, fine = [], "", ""
+            for t in r.get("tipoSancion") or []:
+                k = _w(t.get("clave"))
+                if t.get("inhabilitacion"):
+                    i = t["inhabilitacion"]; dur = ", ".join(f"{i.get(a)} {u}" for a, u in (("plazoAnios", "years"), ("plazoMeses", "months"), ("plazoDias", "days")) if i.get(a))
+                    inh = f"{i.get('fechaInicial') or ''} to {i.get('fechaFinal') or ''}" + (f" ({dur})" if dur else ""); k += ": " + inh
+                if t.get("sancionEconomica") and (t["sancionEconomica"].get("monto") is not None):
+                    e2 = t["sancionEconomica"]; fine = f"{e2.get('monto'):,} {e2.get('moneda') or 'MXN'}"; k += ": " + fine
+                if t.get("indemnizacion") and isinstance(t["indemnizacion"], dict) and t["indemnizacion"].get("monto") is not None:
+                    k += f": {t['indemnizacion'].get('monto'):,} {t['indemnizacion'].get('moneda') or 'MXN'}"
+                if t.get("otro") and isinstance(t["otro"], dict) and t["otro"].get("denominacionSancion"):
+                    k += ": " + clean(t["otro"]["denominacionSancion"])
+                if t.get("suspensionActividades") and isinstance(t["suspensionActividades"], dict):
+                    sa = t["suspensionActividades"]; k += f": {sa.get('fechaInicial') or ''} to {sa.get('fechaFinal') or ''}"
+                sanc.append(k)
+            links = " ".join(u for u in (res.get("urlResolucion"), res.get("urlResolucionFirme")) if u)
+            row = [res.get("fechaResolucion") or r.get("fecha") or (r.get("date_created") or "")[:10], label, offences, body + (f" ({state})" if state else ""), clean(res.get("autoridadResolutora") or ""),
+                   "; ".join(sanc), norms, facts, links, r.get("expediente") or "", r.get("_provider_name") or r.get("_provider") or ""]
+            emp = r.get("empleoCargoComision") or {}
+            post = clean(emp.get("nombre") or emp.get("denominacion") or "") if isinstance(emp, dict) else ""
+            if company:
+                rfc = (g.get("rfc") or "").strip()
+                key = rfc or bc._pkey(name)
+                e = cos.setdefault(key, {"n": name, "rfc": rfc, "obj": clean(g.get("objetoSocial") or "")[:300], "rows": [], "addr": "", "fine": 0.0, "inh": ""})
+                dm = g.get("domicilioMexico") or {}
+                de = g.get("domicilioExtranjero") or {}
+                if dm:
+                    e["addr"] = ", ".join(x for x in (" ".join(str(dm.get(k) or "") for k in ("tipoVialidad", "nombreVialidad", "numeroExterior", "numeroInterior")).strip(), dm.get("coloniaLocalidad"), dm.get("municipioAlcaldia"), MX_STATES.get(str(dm.get("entidadFederativa") or "")), dm.get("codigoPostal")) if x)
+                elif de:
+                    e["addr"] = ", ".join(str(x) for x in (de.get("calle"), de.get("ciudad"), de.get("provincia"), de.get("pais")) if x)
+                e["rows"].append(row)
+                if inh: e["inh"] = inh
+            else:
+                rr = "; ".join(x for x in (label + (f" as {post}" if post else ""), offences, "sanction: " + "; ".join(sanc) if sanc else "", "resolved " + (res.get("fechaResolucion") or "") if res.get("fechaResolucion") else "",
+                                           "authority: " + clean(res.get("autoridadResolutora") or "") if res.get("autoridadResolutora") else "", "file " + str(r.get("expediente")) if r.get("expediente") else "",
+                                           "published by " + str(r.get("_provider_name") or "")) if x)
+                SH.person(C, {"n": name, "r": rr[:900], "co": body or "(public body not given)", "x": links.split(" ")[0] if links else X})
+                n += 1
+    for key, e in cos.items():
+        rid = "MXPD" + (e["rfc"] if re.fullmatch(r"[A-Z&Ñ]{3}\d{6}[A-Z0-9]{3}", e["rfc"]) else H(key))
+        rows = sorted(e["rows"], reverse=True)
+        SH.company(C, {"id": rid, "n": e["n"], "t": ("RFC " + e["rfc"]) if e["rfc"] else "", "e": "Company or organisation",
+                       "s": f"Sanctioned for {len(rows)} serious offence{'s' if len(rows) > 1 else ''} (PDN Sistema 3)" + (": " + "; ".join(sorted({x[2] for x in rows if x[2]}))[:200] if any(x[2] for x in rows) else "") + (f"; disqualified {e['inh']}" if e["inh"] else ""),
+                       "k": ("Business purpose: " + e["obj"])[:180] if e["obj"] else "", "a": e["addr"][:200], "x": X, "src": SRC, "et": "sanction"})
+        SH.detail(C, rid, {"kv": [x for x in (["RFC", e["rfc"]], ["Address", e["addr"]], ["Business purpose", e["obj"]]) if x[1]], "pd": rows})
+    COUNTS["Mexico companies sanctioned for serious offences (PDN Sistema 3)"] = len(cos)
+    COUNTS["Mexico individuals and public servants sanctioned (PDN Sistema 3)"] = n
+
+
 META = {"Dominican Republic": {"mt": {"title": "Mining rights and applications", "src": "Dirección General de Minería: general list of mining rights and applications entered in the public register; Ministerio de Energía y Minas: concessions 1958 on (datos.gob.do)",
                                        "cols": ["Code", "Name", "Type", "Minerals", "Status", "Applied / changed", "Granted", "Expires", "Area (ha)", "Provinces", "Municipalities", "Source list"]}},
         "Ecuador": {"xp": {"title": "Products offered for export", "src": "PRO ECUADOR exporter directory: products listed by the exporter", "cols": ["Product"]}},
         "Guyana": {"gl": {"title": "Government crude oil lifts", "src": "Ministry of Natural Resources press releases on government entitlement lifts and payments into the Natural Resources Fund", "cols": ["Bill of lading date", "FPSO", "Barrels", "Value (USD)", "Press release"]},
                    "gp": {"title": "Press releases on lifts", "src": "Ministry of Natural Resources (mnr.gov.gy)", "cols": ["Date", "Title", "Link"]}},
-        "Mexico": {"ps2": {"title": "Sector registrations", "src": "SAT: Padrón de Importadores de Sectores Específicos and Padrón de Exportadores Sectorial (sector number and description, registration date)", "cols": ["Register", "Sector", "Sector no.", "Registered"]},
+        "Mexico": {"pd": {"title": "Sanctions (PDN Sistema 3)", "src": "Plataforma Digital Nacional, Sistema 3 v2: sanctions reported by federal and state anticorruption secretariats; the links open the resolution where the provider published one", "cols": ["Resolved", "Kind", "Offence", "Public body where committed", "Resolving authority", "Sanction", "Rules infringed", "Facts (as published)", "Resolution", "File", "Reported by"]},
+                   "ps2": {"title": "Sector registrations", "src": "SAT: Padrón de Importadores de Sectores Específicos and Padrón de Exportadores Sectorial (sector number and description, registration date)", "cols": ["Register", "Sector", "Sector no.", "Registered"]},
                    "sx": {"src": "SAT: taxpayers suspended from the import/export registers (causal under rule 1.3.3 of the Reglas Generales de Comercio Exterior, date, type)", "cols": ["Date", "", "Suspension", "", ""]}},
         "Panama": {"sv": {"title": "Registered shares and participation units", "src": "SMV: issuers with registered shares, year by year (datosabiertos.gob.pa)", "cols": ["Year", "Type", "Registration resolution", "Registered amount (USD)"]},
                    "ep": {"title": "Generation concessions", "src": "ASEP: hydro and other generation concessions in operation, granted and in process (datosabiertos.gob.pa)", "cols": ["Project", "Resource", "MW", "Province", "District", "Corregimiento", "Start of operation", "Condition", "List"]}}}
@@ -379,7 +467,7 @@ def main():
     out = pathlib.Path(sys.argv[1])
     inputs = dict(a.split("=", 1) for a in sys.argv[2:])
     errors = []
-    for fn, key in ((do_mining, "do_regs"), (pa_smv, "pa_regs"), (pa_asep, "pa_regs"), (mx_padron, "mx_padron"), (gy_lifts, "gy_mnr"), (ec_exporters, "ec_proecuador")):
+    for fn, key in ((do_mining, "do_regs"), (pa_smv, "pa_regs"), (pa_asep, "pa_regs"), (mx_padron, "mx_padron"), (gy_lifts, "gy_mnr"), (ec_exporters, "ec_proecuador"), (mx_pdn, "mx_pdn_s3")):
         if key in inputs:
             try:
                 fn(inputs[key])
