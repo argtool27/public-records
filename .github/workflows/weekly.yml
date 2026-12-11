@@ -40,7 +40,7 @@ jobs:
         timeout-minutes: 50
         env:
           MINUTES: "45"
-        run: cd scripts && ${{ matrix.source.cmd }}
+        run: pip -q install pypdf && cd scripts && ${{ matrix.source.cmd }}
       - name: Save
         if: always()
         run: |

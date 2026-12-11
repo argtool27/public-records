@@ -44,6 +44,17 @@ SETS = {
 }
 
 
+# pages whose current list is a PDF linked from the first table: the newest link matching the pattern is fetched and its text kept
+PDF_LATEST = {"cr_sugef_entidades": r"entidades_fiscalizadas/actual/\d{4}_\d{2}\.pdf$"}
+
+
+def pdf_text(raw):
+    import io
+    import pypdf
+    r = pypdf.PdfReader(io.BytesIO(raw))
+    return [(pg.extract_text() or "") for pg in r.pages]
+
+
 class P(HTMLParser):
     def __init__(self):
         super().__init__()
@@ -124,6 +135,19 @@ def main(sid):
             (DATA / sid / f"{pid}.json").write_text(json.dumps(out, ensure_ascii=False))
             print(f"{pid}: {len(p.tables)} tables ({sum(len(t) for t in p.tables)} rows), {len(p.links)} links")
             n += 1
+            if pid in PDF_LATEST:
+                import urllib.parse
+                cands = [c["l"] for t in p.tables for r in t for c in r if c.get("l") and re.search(PDF_LATEST[pid], c["l"])]
+                if cands:
+                    u = urllib.parse.urljoin(url, sorted(set(cands))[-1])
+                    try:
+                        pages = pdf_text(get(u, pause=3, timeout=300))
+                        (DATA / sid / f"{pid}__pdf.json").write_text(json.dumps({"id": pid, "pdf_url": u, "fetched": now(), "pages": pages}, ensure_ascii=False))
+                        print(f"{pid}: pdf {u[-40:]}: {len(pages)} pages, {sum(len(x) for x in pages)} chars")
+                    except Stop:
+                        raise
+                    except Exception as e:
+                        print(pid, "pdf failed", str(e)[:120])
     except Stop as e:
         print("stopped:", e)
     man.update({"last_run": now(), "pages": n})
