@@ -2,7 +2,7 @@
 
 ftp://ftp.aduanas.gub.uy/DUA Diarios XML/<year>/ddYYYYMMDD.zip, one row per declaration item, with the importer's or
 exporter's name and document. Kept here as one summary per trader, regime and year: declarations, customs value, weight,
-main products (NCM chapter and 8-digit code), countries, customs offices and months. Documents of individuals are dropped.
+main products (NCM chapter and 8-digit code), countries, customs offices and months. Document numbers are kept as published.
 """
 import collections, ftplib, gzip, io, json, pathlib, re, subprocess, sys, time, zipfile
 import datetime as dt

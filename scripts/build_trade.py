@@ -346,7 +346,7 @@ EN = {"2701": "Coal", "2704": "Coke", "2709": "Crude oil", "2710": "Refined petr
 
 def uruguay_customs(sh, folder):
     """Uruguay: importers and exporters in the customs declarations (DUA) that the Dirección Nacional de Aduanas publishes
-    daily under Ley 19.438 art. 43. One record per trader, with a row per year and flow. Only RUT numbers are kept."""
+    daily under Ley 19.438 art. 43. One record per trader, with a row per year and flow. Document numbers are kept as customs publishes them."""
     import gzip, glob
     try:
         import pycountry
@@ -363,6 +363,8 @@ def uruguay_customs(sh, folder):
                 continue
             rut = r["doc"] if (str(r.get("doc_type")) == "4" and len(r["doc"]) == 12) else ""
             e = ents.setdefault(rut or ("N:" + bc._pkey(name)), {"n": name, "t": rut, "rows": [], "tot": {}})
+            if not rut and r.get("doc") and not e.get("doc"):
+                e["doc"] = f"document type {r.get('doc_type')}: {r['doc']}"   # as published by customs
             fl = flow.get(r["regime"], r["regime"] or "Other")
             e["tot"][fl] = e["tot"].get(fl, 0) + r["value"]
             for k2, v2 in r["ncm"]:
@@ -375,7 +377,7 @@ def uruguay_customs(sh, folder):
         rid = "UYCU" + hashlib.sha1(k.encode()).hexdigest()[:12]
         rows = sorted(e["rows"], key=lambda x: (x[0], x[1]), reverse=True)
         yrs = sorted({x[0] for x in rows})
-        sh.company("Uruguay", {"id": rid, "n": e["n"], "t": ("RUT " + e["t"]) if e["t"] else "", "e": "Company or organisation" if bc.CO_WORDS.search(e["n"]) or re.search(r"\b(S\.?A\.?S?|S\.?R\.?L\.?|LTDA)\.?$", e["n"], re.I) else "",
+        sh.company("Uruguay", {"id": rid, "n": e["n"], "t": ("RUT " + e["t"]) if e["t"] else (e.get("doc") or ""), "e": "Company or organisation" if bc.CO_WORDS.search(e["n"]) or re.search(r"\b(S\.?A\.?S?|S\.?R\.?L\.?|LTDA)\.?$", e["n"], re.I) else "",
                                "s": "; ".join(f"{fl} USD {v:,}" for fl, v in sorted(e["tot"].items(), key=lambda x: -x[1])) + f" ({yrs[0]}–{yrs[-1]})" if yrs else "",
                                "k": ("Latest year: " + rows[0][5])[:160] if rows else "", "x": "https://www.aduanas.gub.uy/", "src": "Uruguay customs declarations (DNA, DUA diarios)",
                                "g": ",".join(c for c, _ in sorted(e.get("ch", {}).items(), key=lambda x: -x[1])[:8] if c in HS), "v": sum(e["tot"].values())})
@@ -480,7 +482,7 @@ def uruguay_open(sh, folder):
     for r in rows("lista-actualizada-de-pep"):
         nm = (r.get("NOMBRE") or "").strip()
         if len(nm) > 3:
-            sh.person("Uruguay", {"n": nm.title(), "r": "Politically exposed person: " + (r.get("CARGO") or "").strip().capitalize(), "co": (r.get("ORGANISMO") or "").strip(),
+            sh.person("Uruguay", {"n": nm.title(), "r": "Politically exposed person: " + (r.get("CARGO") or "").strip().capitalize() + (f" (CI {r['CI'].strip()})" if (r.get("CI") or "").strip() else ""), "co": (r.get("ORGANISMO") or "").strip(),
                                   "x": "https://www.gub.uy/secretaria-nacional-lucha-contra-lavado-activos-financiamiento-terrorismo/"}); n += 1
     return n
 
