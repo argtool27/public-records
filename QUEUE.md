@@ -146,7 +146,7 @@ Overlooked registers still to collect, in order:
    sanctions), CNBS (remittance companies with directors and shareholders, adjusters) loaded (set regs, ca_regs collector,
    weekly). Refuse or time out from GitHub: all gob.ec sites but Supercias (SERCOP, Superbancos, ARCERNNR), Guatecompras,
    SIB and MEM Guatemala, Honducompras, SISCAE/NicaraguaCompra, SSF El Salvador. CNBS registrospublicos grids need a login
-   (not used). SUGEVAL RNVI (issuers) is a JavaScript app: check for a data endpoint. Mexico PDN Sistema 3 v2 loaded (16
+   (not used). SUGEVAL RNVI (issuers, disciplinary measures) sits behind F5 bot defence (TSPD challenge): not used. Mexico PDN Sistema 3 v2 loaded (16
    companies, 1,408 named servants/individuals; older v1 records are not exposed by the PDN site).
 6. Peru: SMV publishes board composition and material events on datosabiertos.gob.pe (group superintendencia-del-mercado-de-valores-smv),
    but that portal answers 418 (bot block) to GitHub's runners, and geocatmin.ingemmet.gob.pe and osinergmin.gob.pe do not answer:
