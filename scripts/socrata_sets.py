@@ -99,6 +99,8 @@ CKANQ = {
         ("concesiones de explotación", r"\.csv$", 2), ("permisos de exploración", r"\.csv$", 2), ("empresas", r"\.csv$", 2), ("bocas de expendio", r"\.csv$", 2), ("regalías", r"\.csv$", 2), ("registro", r"\.csv$", 2), ("operadores", r"\.csv$", 2)]),
     "uy_recursos": ("Uruguay: mining titles, energy generators, fuel outlets, fishing and forestry permits (open data catalogue)", "https://catalogodatos.gub.uy", [
         ("títulos mineros", r"\.csv$", 2), ("minería", r"\.csv$", 2), ("generadores", r"\.csv$", 2), ("estaciones de servicio", r"\.csv$", 2), ("permisos de pesca", r"\.csv$", 2), ("zonas francas", r"\.csv$", 2), ("registro de empresas", r"\.csv$", 2), ("proveedores", r"\.csv$", 2)]),
+    "ar_puertos": ("Argentina: vessel entries and departures at the Port of Buenos Aires and port registers (datos.transporte.gob.ar)", "https://datos.transporte.gob.ar", [
+        ("Detalle de entrada y salida de buques", r"\.csv$", 12), ("buques", r"\.csv$", 6), ("puertos", r"\.csv$", 4), ("cargas", r"\.csv$", 4), ("contenedores", r"\.csv$", 4)]),
     "uy_empresas": ("Uruguay: companies created through Empresa en el Día, broadcasting licence holders (open data catalogue)", "https://catalogodatos.gub.uy", [
         ("Creación de Empresas a través de Empresa en el Dia", r"\.csv$", 100),
         ("Titularidad de servicios de difusión de contenido audiovisual", r"\.csv$", 2)]),
