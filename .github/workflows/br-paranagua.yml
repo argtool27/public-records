@@ -1,0 +1,24 @@
+name: Brazil Paraná ports vessel line-up (Paranaguá)
+
+on:
+  schedule:
+    - cron: "23 1,9,15,21 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: br-paranagua
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collect
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
+        run: cd scripts && python3 br_paranagua.py
