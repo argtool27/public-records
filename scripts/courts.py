@@ -663,7 +663,7 @@ def us_doj():
     press-release API), with the documents attached to them (plea agreements, informations, deferred prosecution agreements,
     statements of facts) and their text; originals archived."""
     st = Store("us_doj")
-    if load("courts/us_doj.json", {}).get("query") != "title-v2":  # the first run's keyword parameter was ignored by the API: start again
+    if load("courts/us_doj.json", {}).get("query") != "title-v3":  # the first run's keyword parameter was ignored by the API: start again
         st.recs.clear()
     for term in DOJ_TERMS:
         page = 0
@@ -682,8 +682,9 @@ def us_doj():
                 url = x.get("url") or ""
                 if not must.search(f"{x.get('title', '')} {x.get('body', '')}"):
                     continue
-                if term.endswith(" bribery") and not re.search(r"(?i)brib|corrupt|FCPA|kickback", f"{x.get('title', '')} {x.get('body', '')}"):
-                    continue
+                topics = " ".join(c.get("name", "") for c in (x.get("topic") or []) if isinstance(c, dict))
+                if term.endswith(" bribery") and not (re.search(r"Corruption|Foreign Corrupt", topics) or re.search(r"(?i)brib|corrupt|FCPA|kickback", x.get("title", ""))):
+                    continue  # a country search keeps only releases DOJ tags as corruption, or whose title says so
                 rid = "DOJ" + str(x.get("uuid") or re.sub(r"\W", "", url)[-40:])
                 body = x.get("body") or ""
                 ts = x.get("date") or x.get("created")
@@ -692,6 +693,9 @@ def us_doj():
                 except Exception:
                     date = str(ts or "")[:10]
                 links = [l if l.startswith("http") else "https://www.justice.gov" + l for l in re.findall(r'href="([^"]+(?:/file/\d+/dl[^"]*|/dl\?inline|\.pdf))"', body)]
+                # documents attached to the release (plea agreements, informations, DPAs): file ids, served at /media/<id>/dl
+                links += [f"https://www.justice.gov/media/{a['file']['id']}/dl" for a in (x.get("attachment") or []) if isinstance(a, dict) and (a.get("file") or {}).get("id")]
+                links = list(dict.fromkeys(links))
                 old = st.recs.get(rid, {})
                 text = strip_html(body)
                 st.put({"id": rid, "country": "United States", "court": ", ".join(c.get("name", "") for c in (x.get("component") or []) if isinstance(c, dict)) or "U.S. Department of Justice",
@@ -712,7 +716,13 @@ def us_doj():
             if u in have or left() < 240:
                 continue
             try:
-                b = get(u, timeout=180)
+                try:
+                    b = get(u, timeout=180)
+                except Exception:
+                    m = re.search(r"/media/(\d+)/dl", u)
+                    if not m:
+                        raise
+                    b = get(f"https://www.justice.gov/opa/press-release/file/{m.group(1)}/dl", timeout=180)  # older address of the same file
                 d = {"url": u}
                 if b[:4] == b"%PDF":
                     tx = flat(pdf_text(b))
@@ -725,7 +735,7 @@ def us_doj():
         if r.get("documents"):
             r["text"] = (r.get("text") or "")[:TEXT_MAX // 2] + "".join(f"\n\nAttached document ({d['url']}):\n{d.get('text', '')[:TEXT_MAX // 2]}" for d in r["documents"] if d.get("text"))[:TEXT_MAX]
             r["archive"] = next((d["archive"] for d in r["documents"] if d.get("archive")), r.get("archive", ""))
-    st.close({"query": "title-v2"})
+    st.close({"query": "title-v3"})
 
 
 # ---------------------------------------------------------------- United States, federal courts (CourtListener / RECAP)
