@@ -13,6 +13,7 @@ from common import DATA, Stop, get, load, now, save
 
 SOURCES = {
     "gt_cicig": ("https://www.cicig.org", "Guatemala: CICIG (International Commission against Impunity in Guatemala, 2007-2019) case pages, press releases and reports"),
+    "gy_mnr": ("https://mnr.gov.gy", "Guyana: Ministry of Natural Resources press releases and pages (crude oil lifts and payments, licences, Stabroek Block)"),
 }
 
 

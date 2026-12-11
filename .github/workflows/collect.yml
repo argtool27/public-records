@@ -34,6 +34,7 @@ jobs:
           - { id: sr_rechtspraak, cmd: "python3 wp_documents.py sr_rechtspraak" }
           - { id: gt_cicig_docs, cmd: "python3 wp_documents.py gt_cicig" }
           - { id: gt_cicig, cmd: "python3 wp_posts.py gt_cicig" }
+          - { id: gy_mnr, cmd: "python3 wp_posts.py gy_mnr" }
           - { id: ve_armando, cmd: "python3 wp_journalism.py ve_armando" }
           - { id: br_congress, cmd: "python3 br_congress.py" }
     steps:
