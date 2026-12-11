@@ -460,10 +460,11 @@
   "espelhos-de-acordaos-terceira-turma/20260930.json",
   "espelhos-de-acordaos-terceira-turma/20261031.json"
  ],
- "last_run": "2026-12-11T11:17:13+00:00",
+ "last_run": "2026-12-11T15:11:12+00:00",
  "new_last_run": 0,
  "newest": "2026-10-27",
  "oldest": "2005-06-07",
  "records": 183363,
- "source": "br_stj"
+ "source": "br_stj",
+ "uploaded": true
 }
