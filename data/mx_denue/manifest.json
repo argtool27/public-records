@@ -21,11 +21,12 @@
   "2026-12-12T01:04:50+00:00 https://www.inegi.org.mx/contenidos/masiva/denue/denue_15_csv.zip#mx_denue_15_csv.zip: the site answered with a web page, not the file (moved?)",
   "2026-12-12T03:17:08+00:00 https://www.inegi.org.mx/contenidos/masiva/denue/denue_15_csv.zip#mx_denue_15_csv.zip: the site answered with a web page, not the file (moved?)",
   "2026-12-12T05:14:55+00:00 https://www.inegi.org.mx/contenidos/masiva/denue/denue_15_csv.zip#mx_denue_15_csv.zip: the site answered with a web page, not the file (moved?)",
-  "2026-12-12T07:15:06+00:00 https://www.inegi.org.mx/contenidos/masiva/denue/denue_15_csv.zip#mx_denue_15_csv.zip: the site answered with a web page, not the file (moved?)"
+  "2026-12-12T07:15:06+00:00 https://www.inegi.org.mx/contenidos/masiva/denue/denue_15_csv.zip#mx_denue_15_csv.zip: the site answered with a web page, not the file (moved?)",
+  "2026-12-12T09:19:40+00:00 https://www.inegi.org.mx/contenidos/masiva/denue/denue_15_csv.zip#mx_denue_15_csv.zip: the site answered with a web page, not the file (moved?)"
  ],
  "files": {
   "https://www.inegi.org.mx/contenidos/masiva/denue/denue_01_csv.zip#mx_denue_01_csv.zip": {
-   "last_checked": "2026-12-11T12:33:01+00:00",
+   "last_checked": "2026-12-12T09:17:46+00:00",
    "versions": [
     {
      "asset": "2026-12-10_20ec111e5e_mx_denue_01_csv.zip",
@@ -37,7 +38,7 @@
    ]
   },
   "https://www.inegi.org.mx/contenidos/masiva/denue/denue_02_csv.zip#mx_denue_02_csv.zip": {
-   "last_checked": "2026-12-11T12:33:07+00:00",
+   "last_checked": "2026-12-12T09:17:52+00:00",
    "versions": [
     {
      "asset": "2026-12-10_edd718aa28_mx_denue_02_csv.zip",
@@ -49,7 +50,7 @@
    ]
   },
   "https://www.inegi.org.mx/contenidos/masiva/denue/denue_03_csv.zip#mx_denue_03_csv.zip": {
-   "last_checked": "2026-12-11T12:33:11+00:00",
+   "last_checked": "2026-12-12T09:17:56+00:00",
    "versions": [
     {
      "asset": "2026-12-10_4e28694502_mx_denue_03_csv.zip",
@@ -61,7 +62,7 @@
    ]
   },
   "https://www.inegi.org.mx/contenidos/masiva/denue/denue_04_csv.zip#mx_denue_04_csv.zip": {
-   "last_checked": "2026-12-11T12:33:16+00:00",
+   "last_checked": "2026-12-12T09:17:59+00:00",
    "versions": [
     {
      "asset": "2026-12-10_81b41bbb1d_mx_denue_04_csv.zip",
@@ -73,7 +74,7 @@
    ]
   },
   "https://www.inegi.org.mx/contenidos/masiva/denue/denue_05_csv.zip#mx_denue_05_csv.zip": {
-   "last_checked": "2026-12-11T12:33:22+00:00",
+   "last_checked": "2026-12-12T09:18:08+00:00",
    "versions": [
     {
      "asset": "2026-12-10_6bd0ba1314_mx_denue_05_csv.zip",
@@ -85,7 +86,7 @@
    ]
   },
   "https://www.inegi.org.mx/contenidos/masiva/denue/denue_06_csv.zip#mx_denue_06_csv.zip": {
-   "last_checked": "2026-12-11T12:33:26+00:00",
+   "last_checked": "2026-12-12T09:18:11+00:00",
    "versions": [
     {
      "asset": "2026-12-10_f353b2575c_mx_denue_06_csv.zip",
@@ -97,7 +98,7 @@
    ]
   },
   "https://www.inegi.org.mx/contenidos/masiva/denue/denue_07_csv.zip#mx_denue_07_csv.zip": {
-   "last_checked": "2026-12-11T12:33:35+00:00",
+   "last_checked": "2026-12-12T09:18:21+00:00",
    "versions": [
     {
      "asset": "2026-12-10_6baa3e7ea1_mx_denue_07_csv.zip",
@@ -109,7 +110,7 @@
    ]
   },
   "https://www.inegi.org.mx/contenidos/masiva/denue/denue_08_csv.zip#mx_denue_08_csv.zip": {
-   "last_checked": "2026-12-11T12:33:41+00:00",
+   "last_checked": "2026-12-12T09:18:29+00:00",
    "versions": [
     {
      "asset": "2026-12-10_d1b133317b_mx_denue_08_csv.zip",
@@ -121,7 +122,7 @@
    ]
   },
   "https://www.inegi.org.mx/contenidos/masiva/denue/denue_09_csv.zip#mx_denue_09_csv.zip": {
-   "last_checked": "2026-12-11T12:34:01+00:00",
+   "last_checked": "2026-12-12T09:18:44+00:00",
    "versions": [
     {
      "asset": "2026-12-10_91a83d5446_mx_denue_09_csv.zip",
@@ -133,7 +134,7 @@
    ]
   },
   "https://www.inegi.org.mx/contenidos/masiva/denue/denue_10_csv.zip#mx_denue_10_csv.zip": {
-   "last_checked": "2026-12-11T12:34:05+00:00",
+   "last_checked": "2026-12-12T09:18:48+00:00",
    "versions": [
     {
      "asset": "2026-12-10_f77603a755_mx_denue_10_csv.zip",
@@ -145,7 +146,7 @@
    ]
   },
   "https://www.inegi.org.mx/contenidos/masiva/denue/denue_11_csv.zip#mx_denue_11_csv.zip": {
-   "last_checked": "2026-12-11T12:34:17+00:00",
+   "last_checked": "2026-12-12T09:19:05+00:00",
    "versions": [
     {
      "asset": "2026-12-10_0b80608592_mx_denue_11_csv.zip",
@@ -157,7 +158,7 @@
    ]
   },
   "https://www.inegi.org.mx/contenidos/masiva/denue/denue_12_csv.zip#mx_denue_12_csv.zip": {
-   "last_checked": "2026-12-11T12:34:25+00:00",
+   "last_checked": "2026-12-12T09:19:16+00:00",
    "versions": [
     {
      "asset": "2026-12-10_10a5fd07a6_mx_denue_12_csv.zip",
@@ -169,7 +170,7 @@
    ]
   },
   "https://www.inegi.org.mx/contenidos/masiva/denue/denue_13_csv.zip#mx_denue_13_csv.zip": {
-   "last_checked": "2026-12-11T12:34:33+00:00",
+   "last_checked": "2026-12-12T09:19:23+00:00",
    "versions": [
     {
      "asset": "2026-12-10_357fd1f8e9_mx_denue_13_csv.zip",
@@ -181,7 +182,7 @@
    ]
   },
   "https://www.inegi.org.mx/contenidos/masiva/denue/denue_14_csv.zip#mx_denue_14_csv.zip": {
-   "last_checked": "2026-12-11T12:34:55+00:00",
+   "last_checked": "2026-12-12T09:19:38+00:00",
    "versions": [
     {
      "asset": "2026-12-10_77ea719510_mx_denue_14_csv.zip",
@@ -193,7 +194,7 @@
    ]
   },
   "https://www.inegi.org.mx/contenidos/masiva/denue/denue_16_csv.zip#mx_denue_16_csv.zip": {
-   "last_checked": "2026-12-11T12:35:10+00:00",
+   "last_checked": "2026-12-12T09:19:50+00:00",
    "versions": [
     {
      "asset": "2026-12-10_9bac8137e1_mx_denue_16_csv.zip",
@@ -205,7 +206,7 @@
    ]
   },
   "https://www.inegi.org.mx/contenidos/masiva/denue/denue_17_csv.zip#mx_denue_17_csv.zip": {
-   "last_checked": "2026-12-11T12:35:15+00:00",
+   "last_checked": "2026-12-12T09:19:56+00:00",
    "versions": [
     {
      "asset": "2026-12-10_80c505d847_mx_denue_17_csv.zip",
@@ -217,7 +218,7 @@
    ]
   },
   "https://www.inegi.org.mx/contenidos/masiva/denue/denue_18_csv.zip#mx_denue_18_csv.zip": {
-   "last_checked": "2026-12-11T12:35:20+00:00",
+   "last_checked": "2026-12-12T09:20:03+00:00",
    "versions": [
     {
      "asset": "2026-12-10_7bd7e29cd2_mx_denue_18_csv.zip",
@@ -229,7 +230,7 @@
    ]
   },
   "https://www.inegi.org.mx/contenidos/masiva/denue/denue_19_csv.zip#mx_denue_19_csv.zip": {
-   "last_checked": "2026-12-11T12:35:32+00:00",
+   "last_checked": "2026-12-12T09:20:16+00:00",
    "versions": [
     {
      "asset": "2026-12-10_c74f5cae5b_mx_denue_19_csv.zip",
@@ -241,7 +242,7 @@
    ]
   },
   "https://www.inegi.org.mx/contenidos/masiva/denue/denue_20_csv.zip#mx_denue_20_csv.zip": {
-   "last_checked": "2026-12-11T12:35:41+00:00",
+   "last_checked": "2026-12-12T09:20:28+00:00",
    "versions": [
     {
      "asset": "2026-12-10_8bc945b01e_mx_denue_20_csv.zip",
@@ -253,7 +254,7 @@
    ]
   },
   "https://www.inegi.org.mx/contenidos/masiva/denue/denue_21_csv.zip#mx_denue_21_csv.zip": {
-   "last_checked": "2026-12-11T12:35:54+00:00",
+   "last_checked": "2026-12-12T09:20:44+00:00",
    "versions": [
     {
      "asset": "2026-12-10_94103add79_mx_denue_21_csv.zip",
@@ -265,7 +266,7 @@
    ]
   },
   "https://www.inegi.org.mx/contenidos/masiva/denue/denue_22_csv.zip#mx_denue_22_csv.zip": {
-   "last_checked": "2026-12-11T12:36:00+00:00",
+   "last_checked": "2026-12-12T09:20:49+00:00",
    "versions": [
     {
      "asset": "2026-12-10_b65fa751f7_mx_denue_22_csv.zip",
@@ -277,7 +278,7 @@
    ]
   },
   "https://www.inegi.org.mx/contenidos/masiva/denue/denue_23_csv.zip#mx_denue_23_csv.zip": {
-   "last_checked": "2026-12-11T12:36:04+00:00",
+   "last_checked": "2026-12-12T09:20:53+00:00",
    "versions": [
     {
      "asset": "2026-12-10_f50f1fb8e3_mx_denue_23_csv.zip",
@@ -289,7 +290,7 @@
    ]
   },
   "https://www.inegi.org.mx/contenidos/masiva/denue/denue_24_csv.zip#mx_denue_24_csv.zip": {
-   "last_checked": "2026-12-11T12:36:12+00:00",
+   "last_checked": "2026-12-12T09:20:58+00:00",
    "versions": [
     {
      "asset": "2026-12-10_ee8ff9376c_mx_denue_24_csv.zip",
@@ -301,7 +302,7 @@
    ]
   },
   "https://www.inegi.org.mx/contenidos/masiva/denue/denue_25_csv.zip#mx_denue_25_csv.zip": {
-   "last_checked": "2026-12-11T12:36:18+00:00",
+   "last_checked": "2026-12-12T09:21:06+00:00",
    "versions": [
     {
      "asset": "2026-12-10_6fe19bfd5c_mx_denue_25_csv.zip",
@@ -313,7 +314,7 @@
    ]
   },
   "https://www.inegi.org.mx/contenidos/masiva/denue/denue_26_csv.zip#mx_denue_26_csv.zip": {
-   "last_checked": "2026-12-11T12:36:24+00:00",
+   "last_checked": "2026-12-12T09:21:15+00:00",
    "versions": [
     {
      "asset": "2026-12-10_c1d7601e1e_mx_denue_26_csv.zip",
@@ -325,7 +326,7 @@
    ]
   },
   "https://www.inegi.org.mx/contenidos/masiva/denue/denue_27_csv.zip#mx_denue_27_csv.zip": {
-   "last_checked": "2026-12-11T12:36:32+00:00",
+   "last_checked": "2026-12-12T09:21:20+00:00",
    "versions": [
     {
      "asset": "2026-12-10_3955e2597a_mx_denue_27_csv.zip",
@@ -337,7 +338,7 @@
    ]
   },
   "https://www.inegi.org.mx/contenidos/masiva/denue/denue_28_csv.zip#mx_denue_28_csv.zip": {
-   "last_checked": "2026-12-11T12:36:39+00:00",
+   "last_checked": "2026-12-12T09:21:26+00:00",
    "versions": [
     {
      "asset": "2026-12-10_8f7f6371c5_mx_denue_28_csv.zip",
@@ -349,7 +350,7 @@
    ]
   },
   "https://www.inegi.org.mx/contenidos/masiva/denue/denue_29_csv.zip#mx_denue_29_csv.zip": {
-   "last_checked": "2026-12-11T12:36:44+00:00",
+   "last_checked": "2026-12-12T09:21:33+00:00",
    "versions": [
     {
      "asset": "2026-12-10_f5405efea4_mx_denue_29_csv.zip",
@@ -361,7 +362,7 @@
    ]
   },
   "https://www.inegi.org.mx/contenidos/masiva/denue/denue_30_csv.zip#mx_denue_30_csv.zip": {
-   "last_checked": "2026-12-11T12:36:58+00:00",
+   "last_checked": "2026-12-12T09:21:47+00:00",
    "versions": [
     {
      "asset": "2026-12-10_be6b59d291_mx_denue_30_csv.zip",
@@ -373,7 +374,7 @@
    ]
   },
   "https://www.inegi.org.mx/contenidos/masiva/denue/denue_31_csv.zip#mx_denue_31_csv.zip": {
-   "last_checked": "2026-12-11T12:37:03+00:00",
+   "last_checked": "2026-12-12T09:21:52+00:00",
    "versions": [
     {
      "asset": "2026-12-10_577e03d7f8_mx_denue_31_csv.zip",
@@ -385,7 +386,7 @@
    ]
   },
   "https://www.inegi.org.mx/contenidos/masiva/denue/denue_32_csv.zip#mx_denue_32_csv.zip": {
-   "last_checked": "2026-12-11T12:37:08+00:00",
+   "last_checked": "2026-12-12T09:21:56+00:00",
    "versions": [
     {
      "asset": "2026-12-10_e71832a99e_mx_denue_32_csv.zip",
@@ -397,7 +398,7 @@
    ]
   }
  },
- "last_run": "2026-12-12T07:15:06+00:00",
+ "last_run": "2026-12-12T09:21:56+00:00",
  "links_seen": [
   "https://www.inegi.org.mx/contenidos/masiva/denue/denue_01_csv.zip#mx_denue_01_csv.zip",
   "https://www.inegi.org.mx/contenidos/masiva/denue/denue_02_csv.zip#mx_denue_02_csv.zip",
