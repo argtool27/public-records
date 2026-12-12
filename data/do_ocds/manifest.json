@@ -2,7 +2,7 @@
  "errors": [],
  "files": {
   "https://data.open-contracting.org/en/publication/22/download?name=2023.jsonl.gz#do_dgcp_2023.jsonl.gz": {
-   "last_checked": "2026-12-11T08:49:54+00:00",
+   "last_checked": "2026-12-12T05:15:43+00:00",
    "versions": [
     {
      "asset": "2026-12-10_2ee539ef89_do_dgcp_2023.jsonl.gz",
@@ -14,7 +14,7 @@
    ]
   },
   "https://data.open-contracting.org/en/publication/22/download?name=2024.jsonl.gz#do_dgcp_2024.jsonl.gz": {
-   "last_checked": "2026-12-11T08:49:42+00:00",
+   "last_checked": "2026-12-12T05:15:25+00:00",
    "versions": [
     {
      "asset": "2026-12-10_7a31660a94_do_dgcp_2024.jsonl.gz",
@@ -26,7 +26,7 @@
    ]
   },
   "https://data.open-contracting.org/en/publication/22/download?name=2025.jsonl.gz#do_dgcp_2025.jsonl.gz": {
-   "last_checked": "2026-12-11T08:49:29+00:00",
+   "last_checked": "2026-12-12T05:15:10+00:00",
    "versions": [
     {
      "asset": "2026-12-10_3fa2a450b7_do_dgcp_2025.jsonl.gz",
@@ -38,7 +38,7 @@
    ]
   },
   "https://data.open-contracting.org/en/publication/22/download?name=2026.jsonl.gz#do_dgcp_2026.jsonl.gz": {
-   "last_checked": "2026-12-11T08:49:18+00:00",
+   "last_checked": "2026-12-12T05:14:53+00:00",
    "versions": [
     {
      "asset": "2026-12-10_ddb9423adb_do_dgcp_2026.jsonl.gz",
@@ -50,7 +50,7 @@
    ]
   }
  },
- "last_run": "2026-12-12T03:15:48+00:00",
+ "last_run": "2026-12-12T05:15:43+00:00",
  "links_seen": [
   "https://data.open-contracting.org/en/publication/22/download?name=2026.jsonl.gz#do_dgcp_2026.jsonl.gz",
   "https://data.open-contracting.org/en/publication/22/download?name=2025.jsonl.gz#do_dgcp_2025.jsonl.gz",
