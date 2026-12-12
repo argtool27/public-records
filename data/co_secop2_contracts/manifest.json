@@ -1,6 +1,6 @@
 {
  "dataset": "jbjy-vk9h",
- "last_run": "2026-12-11T22:38:45+00:00",
+ "last_run": "2026-12-12T00:04:48+00:00",
  "months": {
   "2023-01-01": {
    "asset": "co_secop2_contracts_2023-01_2026-12-09.csv.gz",
@@ -280,15 +280,15 @@
   },
   "2026-11-01": {
    "asset": "co_secop2_contracts_2026-11_2026-12-11.csv.gz",
-   "fetched": "2026-12-11T22:38:45+00:00",
+   "fetched": "2026-12-12T00:04:48+00:00",
    "rows": 63011,
-   "stored": true
+   "stored": false
   },
   "2026-12-01": {
    "asset": "co_secop2_contracts_2026-12_2026-12-11.csv.gz",
-   "fetched": "2026-12-11T22:36:18+00:00",
+   "fetched": "2026-12-11T23:53:33+00:00",
    "rows": 8153,
-   "stored": true
+   "stored": false
   }
  },
  "source": "Colombia: SECOP II contracts"
