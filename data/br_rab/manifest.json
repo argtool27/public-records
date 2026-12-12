@@ -2,7 +2,7 @@
  "errors": [],
  "files": {
   "https://sistemas.anac.gov.br/dadosabertos/Aeronaves/RAB/dados_aeronaves.csv#br_rab_dados_aeronaves.csv": {
-   "last_checked": "2026-12-11T15:10:42+00:00",
+   "last_checked": "2026-12-12T12:52:48+00:00",
    "versions": [
     {
      "asset": "2026-12-10_2ba6314e13_br_rab_dados_aeronaves.csv",
@@ -17,11 +17,18 @@
      "fetched": "2026-12-11T15:10:42+00:00",
      "sha256": "96690cae3d46405a122c3ddeffee0765dda5533cd2be730b71c4aa20e73faffa",
      "stored": true
+    },
+    {
+     "asset": "2026-12-12_48a871abac_br_rab_dados_aeronaves.csv",
+     "bytes": 24435663,
+     "fetched": "2026-12-12T12:52:48+00:00",
+     "sha256": "48a871abac001db46f8f751444567ddab930124b153728f96203f047690cf1f9",
+     "stored": false
     }
    ]
   }
  },
- "last_run": "2026-12-12T10:48:02+00:00",
+ "last_run": "2026-12-12T12:52:48+00:00",
  "links_seen": [
   "https://sistemas.anac.gov.br/dadosabertos/Aeronaves/RAB/dados_aeronaves.csv#br_rab_dados_aeronaves.csv"
  ],
