@@ -1,9 +1,9 @@
 {
- "last_run": "2026-12-11T21:04:07+00:00",
- "new_last_run": 243,
+ "last_run": "2026-12-12T09:26:04+00:00",
+ "new_last_run": 31,
  "newest": "2026-12-10",
- "oldest": "2025-04-07",
- "records": 243,
+ "oldest": "2025-01-02",
+ "records": 274,
  "source": "cl_tdlc",
  "uploaded": true
 }
