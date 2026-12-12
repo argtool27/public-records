@@ -16,7 +16,7 @@
  },
  "proveedores": {
   "limit": 100,
-  "page": 63,
+  "page": 68,
   "parts": [
    {
     "asset": "do_dgcp_api_proveedores_2026-12-11_p1.jsonl.gz",
@@ -62,6 +62,11 @@
     "asset": "do_dgcp_api_proveedores_2026-12-12_p56.jsonl.gz",
     "fetched": "2026-12-12T11:34:39+00:00",
     "rows": 696
+   },
+   {
+    "asset": "do_dgcp_api_proveedores_2026-12-12_p63.jsonl.gz",
+    "fetched": "2026-12-12T13:28:37+00:00",
+    "rows": 494
    }
   ],
   "skipped": [
@@ -291,6 +296,33 @@
      6032
     ],
     "when": "2026-12-12T11:27:58+00:00"
+   },
+   {
+    "limit": 100,
+    "page": 63,
+    "records": [
+     6231,
+     6280
+    ],
+    "when": "2026-12-12T12:56:09+00:00"
+   },
+   {
+    "limit": 100,
+    "page": 65,
+    "records": [
+     6448
+    ],
+    "when": "2026-12-12T13:08:38+00:00"
+   },
+   {
+    "limit": 100,
+    "page": 66,
+    "records": [
+     6559,
+     6561,
+     6591
+    ],
+    "when": "2026-12-12T13:24:23+00:00"
    }
   ],
   "started": "2026-12-11T16:19:22+00:00"
