@@ -355,7 +355,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/193c7501-9628-4cb6-8a25-33b26963a55c/resource/349c889a-4419-44bb-8425-6e3c449b3ced/download/pgn-casos-iniciados-justicia-federal-muestreo.csv": {
-   "last_checked": "2026-12-11T17:25:17+00:00",
+   "last_checked": "2026-12-12T13:28:54+00:00",
    "versions": [
     {
      "asset": "2026-12-09_afa8527257_pgn-casos-iniciados-justicia-federal-muestreo.csv",
@@ -367,7 +367,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/193c7501-9628-4cb6-8a25-33b26963a55c/resource/f79323fc-e69c-4430-8af9-a126401d8a51/download/pgn-casos-iniciados-justicia-federal.zip": {
-   "last_checked": "2026-12-11T17:25:22+00:00",
+   "last_checked": "2026-12-12T13:28:58+00:00",
    "versions": [
     {
      "asset": "2026-12-09_ef94a4a2a6_pgn-casos-iniciados-justicia-federal.zip",
@@ -511,7 +511,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/1ab0cc03-ab9b-4520-975c-5757d87d1061/resource/4358c995-bb04-4ad9-be4a-a9076dc3e42c/download/estadistica-inscripciones-iniciales-automotores-2000-01-2026-11.csv": {
-   "last_checked": "2026-12-11T17:25:25+00:00",
+   "last_checked": "2026-12-12T13:29:02+00:00",
    "versions": [
     {
      "asset": "2026-12-09_d3210b2016_estadistica-inscripciones-iniciales-automotores-2000-01-2026-11.csv",
@@ -523,7 +523,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/1ab0cc03-ab9b-4520-975c-5757d87d1061/resource/7912aa2b-7e9a-49dd-8c14-0570ca043d27/download/estadistica-transferencias-automotores-2000-01-2026-11.csv": {
-   "last_checked": "2026-12-11T17:25:29+00:00",
+   "last_checked": "2026-12-12T13:29:05+00:00",
    "versions": [
     {
      "asset": "2026-12-09_44584ca8b7_estadistica-transferencias-automotores-2000-01-2026-11.csv",
@@ -535,7 +535,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/1ab0cc03-ab9b-4520-975c-5757d87d1061/resource/9828e526-7db8-4556-9740-052673273f17/download/estadistica-tramites-automotores.zip": {
-   "last_checked": "2026-12-11T17:25:32+00:00",
+   "last_checked": "2026-12-12T13:29:09+00:00",
    "versions": [
     {
      "asset": "2026-12-09_bedf07bc25_estadistica-tramites-automotores.zip",
@@ -775,7 +775,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/37c9ad39-f092-44be-9b7f-1201b3c4b7a8/resource/0648ef53-b00c-4446-8e73-cd24e8bad2a7/download/dnrpa-inscripciones-iniciales-autos-2018.zip": {
-   "last_checked": "2026-12-11T17:27:29+00:00",
+   "last_checked": "2026-12-12T13:30:40+00:00",
    "versions": [
     {
      "asset": "2026-12-09_df959e053e_dnrpa-inscripciones-iniciales-autos-2018.zip",
@@ -787,7 +787,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/37c9ad39-f092-44be-9b7f-1201b3c4b7a8/resource/0e0c2d72-e1e2-4579-888a-2d585de4a347/download/dnrpa-inscripciones-iniciales-autos-2024.zip": {
-   "last_checked": "2026-12-11T17:26:31+00:00",
+   "last_checked": "2026-12-12T13:29:54+00:00",
    "versions": [
     {
      "asset": "2026-12-09_fdb2c380c3_dnrpa-inscripciones-iniciales-autos-2024.zip",
@@ -799,7 +799,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/37c9ad39-f092-44be-9b7f-1201b3c4b7a8/resource/4a434f6a-8d2c-492b-93ea-d045f3d9961a/download/dnrpa-inscripciones-iniciales-autos-2019.zip": {
-   "last_checked": "2026-12-11T17:27:12+00:00",
+   "last_checked": "2026-12-12T13:30:25+00:00",
    "versions": [
     {
      "asset": "2026-12-09_4852ba77c4_dnrpa-inscripciones-iniciales-autos-2019.zip",
@@ -811,7 +811,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/37c9ad39-f092-44be-9b7f-1201b3c4b7a8/resource/72ce3f59-564d-4cfc-8505-1058f1f940ea/download/dnrpa-inscripciones-iniciales-autos-2022.zip": {
-   "last_checked": "2026-12-11T17:26:41+00:00",
+   "last_checked": "2026-12-12T13:30:07+00:00",
    "versions": [
     {
      "asset": "2026-12-09_10e7e479b4_dnrpa-inscripciones-iniciales-autos-2022.zip",
@@ -823,7 +823,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/37c9ad39-f092-44be-9b7f-1201b3c4b7a8/resource/895a63ac-f180-4d2b-84c8-cd89fa18109d/download/dnrpa-inscripciones-iniciales-autos-2025.zip": {
-   "last_checked": "2026-12-11T17:26:24+00:00",
+   "last_checked": "2026-12-12T13:29:49+00:00",
    "versions": [
     {
      "asset": "2026-12-09_b10a8df9aa_dnrpa-inscripciones-iniciales-autos-2025.zip",
@@ -835,7 +835,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/37c9ad39-f092-44be-9b7f-1201b3c4b7a8/resource/8a233080-7de9-4796-bfce-75464c26a37d/download/dnrpa-inscripciones-iniciales-autos-2023.zip": {
-   "last_checked": "2026-12-11T17:26:36+00:00",
+   "last_checked": "2026-12-12T13:30:01+00:00",
    "versions": [
     {
      "asset": "2026-12-09_ce578c6a5c_dnrpa-inscripciones-iniciales-autos-2023.zip",
@@ -847,7 +847,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/37c9ad39-f092-44be-9b7f-1201b3c4b7a8/resource/8c2cd9f4-70e1-45b4-9638-bec3c6ac9cc7/download/dnrpa-inscripciones-iniciales-autos-2021.zip": {
-   "last_checked": "2026-12-11T17:26:51+00:00",
+   "last_checked": "2026-12-12T13:30:11+00:00",
    "versions": [
     {
      "asset": "2026-12-09_d20e2e4f43_dnrpa-inscripciones-iniciales-autos-2021.zip",
@@ -883,7 +883,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/37c9ad39-f092-44be-9b7f-1201b3c4b7a8/resource/ce8ae2db-bf61-48f7-a766-6c99ae967234/download/dnrpa-inscripciones-iniciales-autos-2020.zip": {
-   "last_checked": "2026-12-11T17:27:00+00:00",
+   "last_checked": "2026-12-12T13:30:19+00:00",
    "versions": [
     {
      "asset": "2026-12-09_4d245e4cce_dnrpa-inscripciones-iniciales-autos-2020.zip",
@@ -895,7 +895,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/37c9ad39-f092-44be-9b7f-1201b3c4b7a8/resource/f854085c-73e9-447f-b725-6226b81a1caf/download/dnrpa-inscripciones-iniciales-autos-2026.zip": {
-   "last_checked": "2026-12-11T17:26:11+00:00",
+   "last_checked": "2026-12-12T13:29:39+00:00",
    "versions": [
     {
      "asset": "2026-12-09_478ad17221_dnrpa-inscripciones-iniciales-autos-2026.zip",
@@ -903,11 +903,18 @@
      "fetched": "2026-12-09T22:56:07+00:00",
      "sha256": "478ad1722149d0ff061095c91a2a2ca1cfcb026684cae5e4bbd1e1d6ad435825",
      "stored": true
+    },
+    {
+     "asset": "2026-12-12_a65db16762_dnrpa-inscripciones-iniciales-autos-2026.zip",
+     "bytes": 11659876,
+     "fetched": "2026-12-12T13:29:39+00:00",
+     "sha256": "a65db16762062179b9c753d3f6e1e6f473463eca198d353a10560080fbb30dbc",
+     "stored": true
     }
    ]
   },
   "https://datos.jus.gob.ar/dataset/3d94a934-ef05-40c9-820d-319879ba3473/resource/19a2f24d-c091-42ce-bd48-b3255cda202a/download/derecho-autor-2025.xlsx": {
-   "last_checked": "2026-12-11T17:20:50+00:00",
+   "last_checked": "2026-12-12T13:26:06+00:00",
    "versions": [
     {
      "asset": "2026-12-09_2b2df60579_derecho-autor-2025.xlsx",
@@ -919,7 +926,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/3d94a934-ef05-40c9-820d-319879ba3473/resource/931ca0d9-3ab0-44e7-8800-f7362aa04655/download/derecho-autor-2025.csv": {
-   "last_checked": "2026-12-11T17:20:46+00:00",
+   "last_checked": "2026-12-12T13:26:02+00:00",
    "versions": [
     {
      "asset": "2026-12-09_6e16357121_derecho-autor-2025.csv",
@@ -931,7 +938,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/3d94a934-ef05-40c9-820d-319879ba3473/resource/952ed09c-891b-463a-b2d9-a2b411d53765/download/derecho-autor-1999-2025.zip": {
-   "last_checked": "2026-12-11T17:21:41+00:00",
+   "last_checked": "2026-12-12T13:26:24+00:00",
    "versions": [
     {
      "asset": "2026-12-09_d9f4706c48_derecho-autor-1999-2025.zip",
@@ -943,7 +950,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/3d94a934-ef05-40c9-820d-319879ba3473/resource/e9b5132f-b8da-449c-897e-ee241b7c9f98/download/derecho-autor-unificado-1999-2025.zip": {
-   "last_checked": "2026-12-11T17:21:54+00:00",
+   "last_checked": "2026-12-12T13:26:29+00:00",
    "versions": [
     {
      "asset": "2026-12-09_d805bfb363_derecho-autor-unificado-1999-2025.zip",
@@ -1185,7 +1192,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/72d85f23-b751-4d12-935b-25e32ed9445e/resource/6422d3c8-fa7d-47b4-96e9-4b2f2fab1e90/download/estadistica-transferencias-motovehiculos-2007-01-2026-11.csv": {
-   "last_checked": "2026-12-11T17:25:39+00:00",
+   "last_checked": "2026-12-12T13:29:15+00:00",
    "versions": [
     {
      "asset": "2026-12-09_a03f04ed66_estadistica-transferencias-motovehiculos-2007-01-2026-11.csv",
@@ -1197,7 +1204,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/72d85f23-b751-4d12-935b-25e32ed9445e/resource/795b0b55-f40b-4cc8-a886-5a3e5747cc15/download/estadistica-tramites-motovehiculos.zip": {
-   "last_checked": "2026-12-11T17:25:43+00:00",
+   "last_checked": "2026-12-12T13:29:19+00:00",
    "versions": [
     {
      "asset": "2026-12-09_5b29774ae4_estadistica-tramites-motovehiculos.zip",
@@ -1209,7 +1216,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/72d85f23-b751-4d12-935b-25e32ed9445e/resource/d523dd08-5c12-467e-b947-aa3206a24d21/download/estadistica-inscripciones-iniciales-motovehiculos-2007-01-2026-11.csv": {
-   "last_checked": "2026-12-11T17:25:36+00:00",
+   "last_checked": "2026-12-12T13:29:12+00:00",
    "versions": [
     {
      "asset": "2026-12-09_4fae15be6f_estadistica-inscripciones-iniciales-motovehiculos-2007-01-2026-11.csv",
@@ -1305,7 +1312,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/852b58b1-98b5-4f80-9f80-62e09cf3cfbb/resource/4e1fa83d-f7af-409f-843b-a28895cd95a7/download/estadistica-tramites-maquinarias.zip": {
-   "last_checked": "2026-12-11T17:25:53+00:00",
+   "last_checked": "2026-12-12T13:29:28+00:00",
    "versions": [
     {
      "asset": "2026-12-09_d0396d93c4_estadistica-tramites-maquinarias.zip",
@@ -1317,7 +1324,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/852b58b1-98b5-4f80-9f80-62e09cf3cfbb/resource/9bb1bec9-c309-45d5-ac8b-dafb086c6298/download/estadistica-transferencias-maquinarias-2013-09-2026-11.csv": {
-   "last_checked": "2026-12-11T17:25:50+00:00",
+   "last_checked": "2026-12-12T13:29:25+00:00",
    "versions": [
     {
      "asset": "2026-12-09_8f9336a1dc_estadistica-transferencias-maquinarias-2013-09-2026-11.csv",
@@ -1329,7 +1336,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/852b58b1-98b5-4f80-9f80-62e09cf3cfbb/resource/c8ca86f7-beb5-4a40-bc26-3a411d87de5e/download/estadistica-inscripciones-iniciales-maquinarias-2013-09-2026-11.csv": {
-   "last_checked": "2026-12-11T17:25:47+00:00",
+   "last_checked": "2026-12-12T13:29:22+00:00",
    "versions": [
     {
      "asset": "2026-12-09_3f6012b343_estadistica-inscripciones-iniciales-maquinarias-2013-09-2026-11.csv",
@@ -1341,7 +1348,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/9fd118c1-5bfc-4549-a726-5c39b0dfa0c1/resource/1b31c2e2-df88-428d-a038-54858e068bc8/download/derecho-autor-declaraciones-juradas-obras-editadas-2021.zip": {
-   "last_checked": "2026-12-11T17:22:43+00:00",
+   "last_checked": "2026-12-12T13:27:15+00:00",
    "versions": [
     {
      "asset": "2026-12-09_fa39cf6594_derecho-autor-declaraciones-juradas-obras-editadas-2021.zip",
@@ -1353,7 +1360,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/9fd118c1-5bfc-4549-a726-5c39b0dfa0c1/resource/597ca696-5b20-480d-b86c-d3c2595b7e32/download/derecho-autor-declaraciones-juradas-obras-editadas-2018.zip": {
-   "last_checked": "2026-12-11T17:22:54+00:00",
+   "last_checked": "2026-12-12T13:27:26+00:00",
    "versions": [
     {
      "asset": "2026-12-09_1844bd8f24_derecho-autor-declaraciones-juradas-obras-editadas-2018.zip",
@@ -1365,7 +1372,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/9fd118c1-5bfc-4549-a726-5c39b0dfa0c1/resource/6474b545-0bf7-43bd-ab9a-3b0144983119/download/derecho-autor-declaraciones-juradas-obras-editadas-2022.xlsx": {
-   "last_checked": "2026-12-11T17:22:35+00:00",
+   "last_checked": "2026-12-12T13:27:08+00:00",
    "versions": [
     {
      "asset": "2026-12-09_6e05c5f171_derecho-autor-declaraciones-juradas-obras-editadas-2022.xlsx",
@@ -1377,7 +1384,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/9fd118c1-5bfc-4549-a726-5c39b0dfa0c1/resource/7fad95e4-27d0-4f3c-af17-9943a1c4a4d3/download/derecho-autor-declaraciones-juradas-obras-editadas-2020.zip": {
-   "last_checked": "2026-12-11T17:22:47+00:00",
+   "last_checked": "2026-12-12T13:27:18+00:00",
    "versions": [
     {
      "asset": "2026-12-09_00b7f0325a_derecho-autor-declaraciones-juradas-obras-editadas-2020.zip",
@@ -1389,7 +1396,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/9fd118c1-5bfc-4549-a726-5c39b0dfa0c1/resource/88ff2ab0-420d-4cb8-a588-c6030702a14b/download/derecho-autor-declaraciones-juradas-obras-editadas-2022.csv": {
-   "last_checked": "2026-12-11T17:22:31+00:00",
+   "last_checked": "2026-12-12T13:27:04+00:00",
    "versions": [
     {
      "asset": "2026-12-09_41647d5ba7_derecho-autor-declaraciones-juradas-obras-editadas-2022.csv",
@@ -1401,7 +1408,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/9fd118c1-5bfc-4549-a726-5c39b0dfa0c1/resource/b3923e93-5173-4e98-94db-d985f94e5702/download/derecho-autor-declaraciones-juradas-obras-editadas-2022.zip": {
-   "last_checked": "2026-12-11T17:22:39+00:00",
+   "last_checked": "2026-12-12T13:27:12+00:00",
    "versions": [
     {
      "asset": "2026-12-09_348b2a5ffe_derecho-autor-declaraciones-juradas-obras-editadas-2022.zip",
@@ -1413,7 +1420,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/9fd118c1-5bfc-4549-a726-5c39b0dfa0c1/resource/fb4f92bd-0473-4fa1-9193-32192d212739/download/derecho-autor-declaraciones-juradas-obras-editadas-2019.zip": {
-   "last_checked": "2026-12-11T17:22:51+00:00",
+   "last_checked": "2026-12-12T13:27:22+00:00",
    "versions": [
     {
      "asset": "2026-12-09_33130d7257_derecho-autor-declaraciones-juradas-obras-editadas-2019.zip",
@@ -1425,7 +1432,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/a103a160-4da8-4da6-b092-8feb5aa4cc80/resource/10a6d1d3-cbc6-46bf-b885-26975bc5ec67/download/derecho-autor-publicaciones-periodicas-2022.zip": {
-   "last_checked": "2026-12-11T17:22:13+00:00",
+   "last_checked": "2026-12-12T13:26:48+00:00",
    "versions": [
     {
      "asset": "2026-12-09_09ff640ac6_derecho-autor-publicaciones-periodicas-2022.zip",
@@ -1437,7 +1444,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/a103a160-4da8-4da6-b092-8feb5aa4cc80/resource/38f82868-a923-4dd8-ae9c-07d5b3843d51/download/derecho-autor-publicaciones-periodicas-2021.zip": {
-   "last_checked": "2026-12-11T17:22:17+00:00",
+   "last_checked": "2026-12-12T13:26:51+00:00",
    "versions": [
     {
      "asset": "2026-12-09_76a512d7cc_derecho-autor-publicaciones-periodicas-2021.zip",
@@ -1449,7 +1456,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/a103a160-4da8-4da6-b092-8feb5aa4cc80/resource/63b36c52-1050-4999-b405-1451cdda8357/download/derecho-autor-publicaciones-periodicas-2025.zip": {
-   "last_checked": "2026-12-11T17:22:03+00:00",
+   "last_checked": "2026-12-12T13:26:38+00:00",
    "versions": [
     {
      "asset": "2026-12-09_e38324bff6_derecho-autor-publicaciones-periodicas-2025.zip",
@@ -1461,7 +1468,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/a103a160-4da8-4da6-b092-8feb5aa4cc80/resource/7801aa4d-3fb6-45e4-add8-25839cc56fa5/download/derecho-autor-publicaciones-periodicas-2025.csv": {
-   "last_checked": "2026-12-11T17:21:57+00:00",
+   "last_checked": "2026-12-12T13:26:32+00:00",
    "versions": [
     {
      "asset": "2026-12-09_3c49f3866a_derecho-autor-publicaciones-periodicas-2025.csv",
@@ -1473,7 +1480,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/a103a160-4da8-4da6-b092-8feb5aa4cc80/resource/7c107415-68aa-4d2b-ae32-dcbeaa46b90a/download/derecho-autor-publicaciones-periodicas-2023.zip": {
-   "last_checked": "2026-12-11T17:22:10+00:00",
+   "last_checked": "2026-12-12T13:26:45+00:00",
    "versions": [
     {
      "asset": "2026-12-09_f42fecc92f_derecho-autor-publicaciones-periodicas-2023.zip",
@@ -1485,7 +1492,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/a103a160-4da8-4da6-b092-8feb5aa4cc80/resource/7d6fb029-7149-4b2f-a1cb-5e9ee5ef8d72/download/derecho-autor-publicaciones-periodicas-2018.zip": {
-   "last_checked": "2026-12-11T17:22:27+00:00",
+   "last_checked": "2026-12-12T13:27:01+00:00",
    "versions": [
     {
      "asset": "2026-12-09_28dfd07540_derecho-autor-publicaciones-periodicas-2018.zip",
@@ -1497,7 +1504,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/a103a160-4da8-4da6-b092-8feb5aa4cc80/resource/99095e99-5514-4e55-9d2c-90d19ba4857e/download/derecho-autor-publicaciones-periodicas-2025.xlsx": {
-   "last_checked": "2026-12-11T17:22:00+00:00",
+   "last_checked": "2026-12-12T13:26:35+00:00",
    "versions": [
     {
      "asset": "2026-12-09_cd9e5d6981_derecho-autor-publicaciones-periodicas-2025.xlsx",
@@ -1509,7 +1516,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/a103a160-4da8-4da6-b092-8feb5aa4cc80/resource/b7003103-f34f-499a-a87f-4ad120c328fb/download/derecho-autor-publicaciones-periodicas-2019.zip": {
-   "last_checked": "2026-12-11T17:22:23+00:00",
+   "last_checked": "2026-12-12T13:26:58+00:00",
    "versions": [
     {
      "asset": "2026-12-09_58a8a6426e_derecho-autor-publicaciones-periodicas-2019.zip",
@@ -1521,7 +1528,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/a103a160-4da8-4da6-b092-8feb5aa4cc80/resource/d16d5ac0-8443-4885-89e5-52dedf48f433/download/derecho-autor-publicaciones-periodicas-2024.zip": {
-   "last_checked": "2026-12-11T17:22:06+00:00",
+   "last_checked": "2026-12-12T13:26:42+00:00",
    "versions": [
     {
      "asset": "2026-12-09_ba923721fe_derecho-autor-publicaciones-periodicas-2024.zip",
@@ -1533,7 +1540,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/a103a160-4da8-4da6-b092-8feb5aa4cc80/resource/ef7dbaaa-cdf4-4369-9918-ab837f7743b4/download/derecho-autor-publicaciones-periodicas-2020.zip": {
-   "last_checked": "2026-12-11T17:22:20+00:00",
+   "last_checked": "2026-12-12T13:26:54+00:00",
    "versions": [
     {
      "asset": "2026-12-09_53f5968605_derecho-autor-publicaciones-periodicas-2020.zip",
@@ -1830,7 +1837,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/bbdac295-c88e-4e2d-8f74-a845a2e93a61/resource/0ec25d3c-839d-4505-a0f4-1d649b82bc86/download/listado-registros-seccionales-2017.zip": {
-   "last_checked": "2026-12-11T17:23:41+00:00",
+   "last_checked": "2026-12-12T13:28:05+00:00",
    "versions": [
     {
      "asset": "2026-12-09_570a96408e_listado-registros-seccionales-2017.zip",
@@ -1842,7 +1849,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/bbdac295-c88e-4e2d-8f74-a845a2e93a61/resource/28100b66-8117-4230-bc57-6212717245ea/download/listado-registros-seccionales-2022.zip": {
-   "last_checked": "2026-12-11T17:23:20+00:00",
+   "last_checked": "2026-12-12T13:27:47+00:00",
    "versions": [
     {
      "asset": "2026-12-09_7e6ce6c92b_listado-registros-seccionales-2022.zip",
@@ -1854,7 +1861,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/bbdac295-c88e-4e2d-8f74-a845a2e93a61/resource/387f5d32-a2f4-4de5-b88b-e6fd6eb37ba5/download/listado-registros-seccionales-2021.zip": {
-   "last_checked": "2026-12-11T17:23:25+00:00",
+   "last_checked": "2026-12-12T13:27:51+00:00",
    "versions": [
     {
      "asset": "2026-12-09_d6ab30acbf_listado-registros-seccionales-2021.zip",
@@ -1866,7 +1873,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/bbdac295-c88e-4e2d-8f74-a845a2e93a61/resource/66d79a67-a3a3-4bc9-8470-b06a7c3b77ee/download/listado-registros-seccionales-2019.zip": {
-   "last_checked": "2026-12-11T17:23:33+00:00",
+   "last_checked": "2026-12-12T13:27:58+00:00",
    "versions": [
     {
      "asset": "2026-12-09_8eb3cd81b6_listado-registros-seccionales-2019.zip",
@@ -1878,7 +1885,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/bbdac295-c88e-4e2d-8f74-a845a2e93a61/resource/716e09da-2192-43ff-b864-cccf040f5b50/download/listado-registros-seccionales-2018.zip": {
-   "last_checked": "2026-12-11T17:23:37+00:00",
+   "last_checked": "2026-12-12T13:28:02+00:00",
    "versions": [
     {
      "asset": "2026-12-09_394b9479da_listado-registros-seccionales-2018.zip",
@@ -1890,7 +1897,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/bbdac295-c88e-4e2d-8f74-a845a2e93a61/resource/a67af271-1b6a-48a3-93e6-c9967e862b0c/download/listado-registros-seccionales-202611.csv": {
-   "last_checked": "2026-12-11T17:22:58+00:00",
+   "last_checked": "2026-12-12T13:27:29+00:00",
    "versions": [
     {
      "asset": "2026-12-09_07bb65a4e3_listado-registros-seccionales-202611.csv",
@@ -1902,7 +1909,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/bbdac295-c88e-4e2d-8f74-a845a2e93a61/resource/d24c7807-0f1f-4d94-a375-bb2f98855ee6/download/listado-registros-seccionales-2025.zip": {
-   "last_checked": "2026-12-11T17:23:08+00:00",
+   "last_checked": "2026-12-12T13:27:36+00:00",
    "versions": [
     {
      "asset": "2026-12-09_b3c655d340_listado-registros-seccionales-2025.zip",
@@ -1914,7 +1921,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/bbdac295-c88e-4e2d-8f74-a845a2e93a61/resource/d571465c-ad8a-4ab6-bdd2-3ad5acd02c9a/download/listado-registros-seccionales-2024.zip": {
-   "last_checked": "2026-12-11T17:23:12+00:00",
+   "last_checked": "2026-12-12T13:27:40+00:00",
    "versions": [
     {
      "asset": "2026-12-09_01f9a788e2_listado-registros-seccionales-2024.zip",
@@ -1926,7 +1933,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/bbdac295-c88e-4e2d-8f74-a845a2e93a61/resource/dffe1b66-9ed7-48ad-a26e-dca4450d35b6/download/listado-registros-seccionales-2023.zip": {
-   "last_checked": "2026-12-11T17:23:16+00:00",
+   "last_checked": "2026-12-12T13:27:44+00:00",
    "versions": [
     {
      "asset": "2026-12-09_809ace8efd_listado-registros-seccionales-2023.zip",
@@ -1938,7 +1945,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/bbdac295-c88e-4e2d-8f74-a845a2e93a61/resource/e974e335-b57e-41ef-9e5c-c293847d40f6/download/listado-registros-seccionales-2020.zip": {
-   "last_checked": "2026-12-11T17:23:28+00:00",
+   "last_checked": "2026-12-12T13:27:54+00:00",
    "versions": [
     {
      "asset": "2026-12-09_9e7d730709_listado-registros-seccionales-2020.zip",
@@ -1950,7 +1957,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/bbdac295-c88e-4e2d-8f74-a845a2e93a61/resource/edff57e0-8416-400c-b55f-0b8c6b7ef9aa/download/listado-registros-seccionales-2026.zip": {
-   "last_checked": "2026-12-11T17:23:03+00:00",
+   "last_checked": "2026-12-12T13:27:32+00:00",
    "versions": [
     {
      "asset": "2026-12-09_5f33f2680d_listado-registros-seccionales-2026.zip",
@@ -1962,7 +1969,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/c64b3899-65df-4024-afe8-bdf971f30dd8/resource/107ca50e-5a1d-4302-a5a5-4978707b13b2/download/violencia-istitucional-2017.zip": {
-   "last_checked": "2026-12-11T17:25:11+00:00",
+   "last_checked": "2026-12-12T13:28:48+00:00",
    "versions": [
     {
      "asset": "2026-12-09_5e2e8f134a_violencia-istitucional-2017.zip",
@@ -1974,7 +1981,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/c64b3899-65df-4024-afe8-bdf971f30dd8/resource/342b30b7-8ae6-497d-a009-0fe297c1ce78/download/violencia-istitucional-2019.zip": {
-   "last_checked": "2026-12-11T17:25:05+00:00",
+   "last_checked": "2026-12-12T13:28:43+00:00",
    "versions": [
     {
      "asset": "2026-12-09_03954cc430_violencia-istitucional-2019.zip",
@@ -1986,7 +1993,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/c64b3899-65df-4024-afe8-bdf971f30dd8/resource/5497a758-a43f-49bd-bc4a-cc20453bd08e/download/violencia-istitucional-2020.zip": {
-   "last_checked": "2026-12-11T17:25:02+00:00",
+   "last_checked": "2026-12-12T13:28:40+00:00",
    "versions": [
     {
      "asset": "2026-12-09_e14328e94f_violencia-istitucional-2020.zip",
@@ -1998,7 +2005,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/c64b3899-65df-4024-afe8-bdf971f30dd8/resource/5f1b85f4-6fc3-4a27-ac84-f40004e2c139/download/violencia-istitucional-2016.zip": {
-   "last_checked": "2026-12-11T17:25:14+00:00",
+   "last_checked": "2026-12-12T13:28:51+00:00",
    "versions": [
     {
      "asset": "2026-12-09_3213fe684c_violencia-istitucional-2016.zip",
@@ -2010,7 +2017,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/c64b3899-65df-4024-afe8-bdf971f30dd8/resource/cf858a4f-0035-4a0e-bbbf-ada54491ad5e/download/violencia-institucional-202003.csv": {
-   "last_checked": "2026-12-11T17:24:59+00:00",
+   "last_checked": "2026-12-12T13:28:37+00:00",
    "versions": [
     {
      "asset": "2026-12-09_f14a3b117d_violencia-institucional-202003.csv",
@@ -2022,7 +2029,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/c64b3899-65df-4024-afe8-bdf971f30dd8/resource/f7b0defa-67da-4f78-acea-6b9ea62e74ec/download/violencia-istitucional-2018.zip": {
-   "last_checked": "2026-12-11T17:25:08+00:00",
+   "last_checked": "2026-12-12T13:28:46+00:00",
    "versions": [
     {
      "asset": "2026-12-09_94bde41a19_violencia-istitucional-2018.zip",
@@ -2034,7 +2041,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/d9a963ea-8b1d-4ca3-9dd9-07a4773e8c23/resource/0c4fdafe-f4e8-4ac2-bc2e-acf50c27066d/download/base-complementaria-infoleg-normas-modificadas.zip": {
-   "last_checked": "2026-12-11T17:24:47+00:00",
+   "last_checked": "2026-12-12T13:28:29+00:00",
    "versions": [
     {
      "asset": "2026-12-09_04d2bd5346_base-complementaria-infoleg-normas-modificadas.zip",
@@ -2046,7 +2053,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/d9a963ea-8b1d-4ca3-9dd9-07a4773e8c23/resource/1092c0b4-3be5-41dd-bc72-feba592afcdf/download/base-complementaria-infoleg-normas-modificatorias-muestreo.csv": {
-   "last_checked": "2026-12-11T17:23:51+00:00",
+   "last_checked": "2026-12-12T13:28:15+00:00",
    "versions": [
     {
      "asset": "2026-12-09_6122357d98_base-complementaria-infoleg-normas-modificatorias-muestreo.csv",
@@ -2058,7 +2065,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/d9a963ea-8b1d-4ca3-9dd9-07a4773e8c23/resource/8b1c2310-564e-41e6-9a84-99cfa9939bbc/download/base-infoleg-normativa-nacional-muestreo.csv": {
-   "last_checked": "2026-12-11T17:23:44+00:00",
+   "last_checked": "2026-12-12T13:28:08+00:00",
    "versions": [
     {
      "asset": "2026-12-09_fc055842de_base-infoleg-normativa-nacional-muestreo.csv",
@@ -2070,7 +2077,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/d9a963ea-8b1d-4ca3-9dd9-07a4773e8c23/resource/ae4babf3-164c-4726-bc58-8ff1c192afab/download/base-complementaria-infoleg-normas-modificadas-muestreo.csv": {
-   "last_checked": "2026-12-11T17:23:48+00:00",
+   "last_checked": "2026-12-12T13:28:12+00:00",
    "versions": [
     {
      "asset": "2026-12-09_1c18ea1f51_base-complementaria-infoleg-normas-modificadas-muestreo.csv",
@@ -2082,7 +2089,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/d9a963ea-8b1d-4ca3-9dd9-07a4773e8c23/resource/bf0ec116-ad4e-4572-a476-e57167a84403/download/base-infoleg-normativa-nacional.zip": {
-   "last_checked": "2026-12-11T17:24:40+00:00",
+   "last_checked": "2026-12-12T13:28:25+00:00",
    "versions": [
     {
      "asset": "2026-12-09_b279d64180_base-infoleg-normativa-nacional.zip",
@@ -2094,7 +2101,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/d9a963ea-8b1d-4ca3-9dd9-07a4773e8c23/resource/dea3c247-5a5d-408f-a224-39ae0f8eb371/download/base-complementaria-infoleg-normas-modificatorias.zip": {
-   "last_checked": "2026-12-11T17:24:56+00:00",
+   "last_checked": "2026-12-12T13:28:34+00:00",
    "versions": [
     {
      "asset": "2026-12-09_46d08ef05e_base-complementaria-infoleg-normas-modificatorias.zip",
@@ -2154,7 +2161,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/da045e06-35cb-4bdd-9b5e-ddee6712c86c/resource/4432f5f2-8417-4c4a-bd15-fa5dfae6733c/download/igj-2020-semestre-1.zip": {
-   "last_checked": "2026-12-11T16:04:49+00:00",
+   "last_checked": "2026-12-12T13:08:40+00:00",
    "versions": [
     {
      "asset": "2026-12-09_cde3677706_igj-2020-semestre-1.zip",
@@ -2166,7 +2173,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/da045e06-35cb-4bdd-9b5e-ddee6712c86c/resource/4487914e-2f83-4b70-a9de-6abf54678b4d/download/igj-2018-semestre-1.zip": {
-   "last_checked": "2026-12-11T16:22:50+00:00",
+   "last_checked": "2026-12-12T13:15:54+00:00",
    "versions": [
     {
      "asset": "2026-12-09_714f9b03c9_igj-2018-semestre-1.zip",
@@ -2202,7 +2209,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/da045e06-35cb-4bdd-9b5e-ddee6712c86c/resource/64c61e5d-6601-4e99-8e84-06723c6d8f44/download/igj-2018-semestre-2.zip": {
-   "last_checked": "2026-12-11T16:18:40+00:00",
+   "last_checked": "2026-12-12T13:14:10+00:00",
    "versions": [
     {
      "asset": "2026-12-09_cf3402803b_igj-2018-semestre-2.zip",
@@ -2274,7 +2281,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/da045e06-35cb-4bdd-9b5e-ddee6712c86c/resource/9c65b272-bd29-4743-b91a-18d32e846641/download/igj-2017-semestre-1.zip": {
-   "last_checked": "2026-12-11T16:32:08+00:00",
+   "last_checked": "2026-12-12T13:20:23+00:00",
    "versions": [
     {
      "asset": "2026-12-09_4128b23737_igj-2017-semestre-1.zip",
@@ -2298,7 +2305,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/da045e06-35cb-4bdd-9b5e-ddee6712c86c/resource/ba669676-6e53-4c87-a65e-f5165e5366da/download/igj-2016-cuatrimestre-3.zip": {
-   "last_checked": "2026-12-11T16:35:05+00:00",
+   "last_checked": "2026-12-12T13:21:22+00:00",
    "versions": [
     {
      "asset": "2026-12-09_e46580c435_igj-2016-cuatrimestre-3.zip",
@@ -2322,7 +2329,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/da045e06-35cb-4bdd-9b5e-ddee6712c86c/resource/c972e60c-e5da-47b7-801e-6dd9f3451e95/download/igj-2019-semestre-2.zip": {
-   "last_checked": "2026-12-11T16:09:18+00:00",
+   "last_checked": "2026-12-12T13:11:13+00:00",
    "versions": [
     {
      "asset": "2026-12-09_192f140c28_igj-2019-semestre-2.zip",
@@ -2346,7 +2353,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/da045e06-35cb-4bdd-9b5e-ddee6712c86c/resource/e16d7421-e7b7-4b05-9767-75d7754c0ae1/download/igj-2019-semestre-1.zip": {
-   "last_checked": "2026-12-11T16:14:36+00:00",
+   "last_checked": "2026-12-12T13:12:42+00:00",
    "versions": [
     {
      "asset": "2026-12-09_2a97ad0e50_igj-2019-semestre-1.zip",
@@ -2382,7 +2389,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/da045e06-35cb-4bdd-9b5e-ddee6712c86c/resource/f603b951-00c3-4e30-891a-f16703663941/download/igj-2017-semestre-2.zip": {
-   "last_checked": "2026-12-11T16:27:49+00:00",
+   "last_checked": "2026-12-12T13:17:55+00:00",
    "versions": [
     {
      "asset": "2026-12-09_d839886706_igj-2017-semestre-2.zip",
@@ -2418,7 +2425,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/ee83de85-4305-4c53-9a9f-fd3d15e42c36/resource/1126bd77-449e-4cdd-a96c-41e8c414fa75/download/registro-nacional-sociedades-2022.zip": {
-   "last_checked": "2026-12-11T16:40:38+00:00",
+   "last_checked": "2026-12-12T13:23:16+00:00",
    "versions": [
     {
      "asset": "2026-12-09_b7ca105efe_registro-nacional-sociedades-2022.zip",
@@ -2430,7 +2437,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/ee83de85-4305-4c53-9a9f-fd3d15e42c36/resource/13a1a66f-9f49-4d2d-9582-7b4540ef1b83/download/registro-nacional-sociedades-2026.zip": {
-   "last_checked": "2026-12-11T16:37:23+00:00",
+   "last_checked": "2026-12-12T13:22:02+00:00",
    "versions": [
     {
      "asset": "2026-12-09_04dfeaf073_registro-nacional-sociedades-2026.zip",
@@ -2442,7 +2449,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/ee83de85-4305-4c53-9a9f-fd3d15e42c36/resource/1b5f96fa-9399-4580-b97a-cd2739cfa8cd/download/registro-nacional-sociedades-2020.zip": {
-   "last_checked": "2026-12-11T16:42:12+00:00",
+   "last_checked": "2026-12-12T13:23:59+00:00",
    "versions": [
     {
      "asset": "2026-12-09_39c89028bd_registro-nacional-sociedades-2020.zip",
@@ -2454,7 +2461,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/ee83de85-4305-4c53-9a9f-fd3d15e42c36/resource/1c5fa113-2da8-4b0f-b842-68d9026bba66/download/registro-nacional-sociedades-2026-tercer-bimestre.zip": {
-   "last_checked": "2026-12-11T16:45:25+00:00",
+   "last_checked": "2026-12-12T13:25:57+00:00",
    "versions": [
     {
      "asset": "2026-12-09_c99563f6fd_registro-nacional-sociedades-2026-tercer-bimestre.zip",
@@ -2466,7 +2473,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/ee83de85-4305-4c53-9a9f-fd3d15e42c36/resource/6096331b-0511-4728-b01b-6c6b535f4c2b/download/registro-nacional-sociedades-muestreo.csv": {
-   "last_checked": "2026-12-11T16:35:09+00:00",
+   "last_checked": "2026-12-12T13:21:25+00:00",
    "versions": [
     {
      "asset": "2026-12-09_7556ee18c0_registro-nacional-sociedades-muestreo.csv",
@@ -2478,7 +2485,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/ee83de85-4305-4c53-9a9f-fd3d15e42c36/resource/61987339-5160-4d95-b49c-d5c2ff4e5fe7/download/registro-nacional-sociedades-asociaciones-sin-fines-lucro-20260918.csv": {
-   "last_checked": "2026-12-11T16:36:03+00:00",
+   "last_checked": "2026-12-12T13:21:40+00:00",
    "versions": [
     {
      "asset": "2026-12-09_865b71070a_registro-nacional-sociedades-asociaciones-sin-fines-lucro-20260918.csv",
@@ -2490,7 +2497,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/ee83de85-4305-4c53-9a9f-fd3d15e42c36/resource/763036e5-d6a4-4249-9e8d-dc204db63f58/download/registro-nacional-sociedades-2021.zip": {
-   "last_checked": "2026-12-11T16:41:35+00:00",
+   "last_checked": "2026-12-12T13:23:30+00:00",
    "versions": [
     {
      "asset": "2026-12-09_b3f3797387_registro-nacional-sociedades-2021.zip",
@@ -2502,7 +2509,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/ee83de85-4305-4c53-9a9f-fd3d15e42c36/resource/a0301845-8440-4640-9435-9d975b496cac/download/registro-nacional-sociedades-asociaciones-sin-fines-lucro-2026.zip": {
-   "last_checked": "2026-12-11T16:37:35+00:00",
+   "last_checked": "2026-12-12T13:22:08+00:00",
    "versions": [
     {
      "asset": "2026-12-09_079b577b21_registro-nacional-sociedades-asociaciones-sin-fines-lucro-2026.zip",
@@ -2514,7 +2521,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/ee83de85-4305-4c53-9a9f-fd3d15e42c36/resource/a3f34d54-72fc-4848-802e-d3307310b1e9/download/registro-nacional-sociedades-2024.zip": {
-   "last_checked": "2026-12-11T16:39:18+00:00",
+   "last_checked": "2026-12-12T13:22:50+00:00",
    "versions": [
     {
      "asset": "2026-12-09_dedcbc5642_registro-nacional-sociedades-2024.zip",
@@ -2526,7 +2533,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/ee83de85-4305-4c53-9a9f-fd3d15e42c36/resource/ac42fc32-7d72-4be5-9d37-e1f796634e55/download/registro-nacional-sociedades-2019.zip": {
-   "last_checked": "2026-12-11T16:43:10+00:00",
+   "last_checked": "2026-12-12T13:24:46+00:00",
    "versions": [
     {
      "asset": "2026-12-09_34a83ca613_registro-nacional-sociedades-2019.zip",
@@ -2538,7 +2545,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/ee83de85-4305-4c53-9a9f-fd3d15e42c36/resource/cf93b46f-ec0b-4956-bcaf-412cd4799eef/download/registro-nacional-sociedades-2025.zip": {
-   "last_checked": "2026-12-11T16:38:33+00:00",
+   "last_checked": "2026-12-12T13:22:38+00:00",
    "versions": [
     {
      "asset": "2026-12-09_b3d8025c73_registro-nacional-sociedades-2025.zip",
@@ -2550,7 +2557,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/ee83de85-4305-4c53-9a9f-fd3d15e42c36/resource/e7ef4a8d-b1bd-412d-8886-e2b1e81c5fad/download/registro-nacional-sociedades-asociaciones-sin-fines-lucro-2025.zip": {
-   "last_checked": "2026-12-11T16:38:40+00:00",
+   "last_checked": "2026-12-12T13:22:42+00:00",
    "versions": [
     {
      "asset": "2026-12-09_3ce87d03d6_registro-nacional-sociedades-asociaciones-sin-fines-lucro-2025.zip",
@@ -2562,7 +2569,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/ee83de85-4305-4c53-9a9f-fd3d15e42c36/resource/fa9253b2-50c5-43c2-80db-8095e0dcbc8f/download/registro-nacional-sociedades-2023.zip": {
-   "last_checked": "2026-12-11T16:39:41+00:00",
+   "last_checked": "2026-12-12T13:23:06+00:00",
    "versions": [
     {
      "asset": "2026-12-09_09873a69a0_registro-nacional-sociedades-2023.zip",
@@ -2574,7 +2581,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/f6932e82-a039-4462-968d-7dcda77d1a3e/resource/1bde10bd-0067-4f1d-8e8e-e73ca2dec57f/download/dnrpa-transferencias-autos-2026.zip": {
-   "last_checked": "2026-12-11T17:28:48+00:00",
+   "last_checked": "2026-12-12T13:30:56+00:00",
    "versions": [
     {
      "asset": "2026-12-09_9784d99533_dnrpa-transferencias-autos-2026.zip",
@@ -2582,11 +2589,18 @@
      "fetched": "2026-12-09T22:58:16+00:00",
      "sha256": "9784d99533b8882e2c15ee0178f543ab058c1a802db3377cd594c1f16a49c759",
      "stored": true
+    },
+    {
+     "asset": "2026-12-12_d55c8aa5e3_dnrpa-transferencias-autos-2026.zip",
+     "bytes": 54753162,
+     "fetched": "2026-12-12T13:30:56+00:00",
+     "sha256": "d55c8aa5e314a35e7048870bb515a6b5180a3d64d61dbb178a3d8d5c9db3f007",
+     "stored": true
     }
    ]
   },
   "https://datos.jus.gob.ar/dataset/f6932e82-a039-4462-968d-7dcda77d1a3e/resource/2363047f-d6e4-435c-9de1-30081eb7957a/download/dnrpa-transferencias-autos-2024.zip": {
-   "last_checked": "2026-12-11T17:30:43+00:00",
+   "last_checked": "2026-12-12T13:31:17+00:00",
    "versions": [
     {
      "asset": "2026-12-09_8188228376_dnrpa-transferencias-autos-2024.zip",
@@ -2610,7 +2624,7 @@
    ]
   },
   "https://datos.jus.gob.ar/dataset/f6932e82-a039-4462-968d-7dcda77d1a3e/resource/2a7d3463-3ea7-44d1-9c36-908d849369f3/download/dnrpa-transferencias-autos-2025.zip": {
-   "last_checked": "2026-12-11T17:29:48+00:00",
+   "last_checked": "2026-12-12T13:31:06+00:00",
    "versions": [
     {
      "asset": "2026-12-09_825de52286_dnrpa-transferencias-autos-2025.zip",
@@ -2706,7 +2720,7 @@
    ]
   }
  },
- "last_run": "2026-12-12T12:03:47+00:00",
+ "last_run": "2026-12-12T13:31:17+00:00",
  "links_seen": [
   "https://datos.jus.gob.ar/dataset/30f36834-49f0-4d9e-91d9-33621fb52b6d/resource/30558188-9c77-41cb-8c83-06f3bb84b0bf/download/igj-autoridades-genero-202603.csv",
   "https://datos.jus.gob.ar/dataset/da045e06-35cb-4bdd-9b5e-ddee6712c86c/resource/6652404c-7de4-45b5-8344-80f4bcc200f7/download/igj-entidades-muestreo.csv",
