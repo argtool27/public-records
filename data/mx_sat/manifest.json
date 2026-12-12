@@ -2,7 +2,7 @@
  "errors": [],
  "files": {
   "https://wu1agsprosta001.blob.core.windows.net/agsc-publicaciones/Datos_abiertos/Documents_AGAFF/Listado_completo_69-B.csv#mx_sat_Listado_completo_69-B.csv": {
-   "last_checked": "2026-12-11T10:27:06+00:00",
+   "last_checked": "2026-12-12T07:14:06+00:00",
    "versions": [
     {
      "asset": "2026-12-10_475c99628d_mx_sat_Listado_completo_69-B.csv",
@@ -14,7 +14,7 @@
    ]
   },
   "https://wu1agsprosta001.blob.core.windows.net/agsc-publicaciones/Datos_abiertos/Documents_AGGC/Listado_69_B_Bis_Completo.csv#mx_sat_Listado_69_B_Bis_Completo.csv": {
-   "last_checked": "2026-12-11T10:27:10+00:00",
+   "last_checked": "2026-12-12T07:14:08+00:00",
    "versions": [
     {
      "asset": "2026-12-10_25a05c2116_mx_sat_Listado_69_B_Bis_Completo.csv",
@@ -26,7 +26,7 @@
    ]
   },
   "https://wu1agsprosta001.blob.core.windows.net/agsc-publicaciones/Datos_abiertos/Documents_AGR/CSDsinefectos.csv#mx_sat_CSDsinefectos.csv": {
-   "last_checked": "2026-12-11T10:27:01+00:00",
+   "last_checked": "2026-12-12T07:14:04+00:00",
    "versions": [
     {
      "asset": "2026-12-10_22fe4e4c78_mx_sat_CSDsinefectos.csv",
@@ -38,7 +38,7 @@
    ]
   },
   "https://wu1agsprosta001.blob.core.windows.net/agsc-publicaciones/Datos_abiertos/Documents_AGR/Cancelados.csv#mx_sat_Cancelados.csv": {
-   "last_checked": "2026-12-11T10:26:46+00:00",
+   "last_checked": "2026-12-12T07:13:43+00:00",
    "versions": [
     {
      "asset": "2026-12-10_d75fc6341c_mx_sat_Cancelados.csv",
@@ -46,11 +46,18 @@
      "fetched": "2026-12-10T12:59:25+00:00",
      "sha256": "d75fc6341c4c1a54d7c9ac2ea72611384e9abdc4fb4d3401b0d6b634537b5cd0",
      "stored": true
+    },
+    {
+     "asset": "2026-12-12_444cb64672_mx_sat_Cancelados.csv",
+     "bytes": 20673616,
+     "fetched": "2026-12-12T07:13:43+00:00",
+     "sha256": "444cb64672204ee09da581343d333cbca11a368b08bac79b61150eeb3e27b2b0",
+     "stored": true
     }
    ]
   },
   "https://wu1agsprosta001.blob.core.windows.net/agsc-publicaciones/Datos_abiertos/Documents_AGR/Exigibles.csv#mx_sat_Exigibles.csv": {
-   "last_checked": "2026-12-11T10:26:49+00:00",
+   "last_checked": "2026-12-12T07:13:47+00:00",
    "versions": [
     {
      "asset": "2026-12-10_33c456af6b_mx_sat_Exigibles.csv",
@@ -58,11 +65,18 @@
      "fetched": "2026-12-10T12:59:30+00:00",
      "sha256": "33c456af6b49dfa357444a84aecff623ce04e717ebcd971fe954cd3963ae3a4c",
      "stored": true
+    },
+    {
+     "asset": "2026-12-12_a7cbb9cd4f_mx_sat_Exigibles.csv",
+     "bytes": 300084,
+     "fetched": "2026-12-12T07:13:47+00:00",
+     "sha256": "a7cbb9cd4f01521195723547db1f8a7195f60616857df27c83b4ce41012ca9a5",
+     "stored": true
     }
    ]
   },
   "https://wu1agsprosta001.blob.core.windows.net/agsc-publicaciones/Datos_abiertos/Documents_AGR/Firmes.csv#mx_sat_Firmes.csv": {
-   "last_checked": "2026-12-11T10:26:52+00:00",
+   "last_checked": "2026-12-12T07:13:54+00:00",
    "versions": [
     {
      "asset": "2026-12-10_ef302284ed_mx_sat_Firmes.csv",
@@ -70,11 +84,18 @@
      "fetched": "2026-12-10T12:59:41+00:00",
      "sha256": "ef302284ed8153855c4cb2e3b87a59a549a8140e6f4378683340f35fe92196cf",
      "stored": true
+    },
+    {
+     "asset": "2026-12-12_095256db80_mx_sat_Firmes.csv",
+     "bytes": 19865121,
+     "fetched": "2026-12-12T07:13:54+00:00",
+     "sha256": "095256db804d5a2f40ac7078b8defaea4685c597f4fae25cb52c19867fb68a36",
+     "stored": true
     }
    ]
   },
   "https://wu1agsprosta001.blob.core.windows.net/agsc-publicaciones/Datos_abiertos/Documents_AGR/No_localizados.csv#mx_sat_No_localizados.csv": {
-   "last_checked": "2026-12-11T10:26:56+00:00",
+   "last_checked": "2026-12-12T07:13:59+00:00",
    "versions": [
     {
      "asset": "2026-12-10_6d7ccab147_mx_sat_No_localizados.csv",
@@ -82,11 +103,18 @@
      "fetched": "2026-12-10T12:59:47+00:00",
      "sha256": "6d7ccab147434a5e0308e5757af7d9f27625481da28b68d93587e647598d850d",
      "stored": true
+    },
+    {
+     "asset": "2026-12-12_e0f54c1c62_mx_sat_No_localizados.csv",
+     "bytes": 4437640,
+     "fetched": "2026-12-12T07:13:59+00:00",
+     "sha256": "e0f54c1c6259c4f2696a748a036c96f3d7d313f455e086cbdc2732505ad9c96d",
+     "stored": true
     }
    ]
   },
   "https://wu1agsprosta001.blob.core.windows.net/agsc-publicaciones/Datos_abiertos/Documents_AGR/Sentencias.csv#mx_sat_Sentencias.csv": {
-   "last_checked": "2026-12-11T10:26:58+00:00",
+   "last_checked": "2026-12-12T07:14:02+00:00",
    "versions": [
     {
      "asset": "2026-12-10_c77dc803c8_mx_sat_Sentencias.csv",
@@ -170,7 +198,7 @@
    ]
   }
  },
- "last_run": "2026-12-12T05:04:22+00:00",
+ "last_run": "2026-12-12T07:14:08+00:00",
  "links_seen": [
   "https://wu1agsprosta001.blob.core.windows.net/agsc-publicaciones/Datos_abiertos/Documents_AGR/Cancelados.csv#mx_sat_Cancelados.csv",
   "https://wu1agsprosta001.blob.core.windows.net/agsc-publicaciones/Datos_abiertos/Documents_AGR/Exigibles.csv#mx_sat_Exigibles.csv",
