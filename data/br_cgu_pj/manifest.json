@@ -2,7 +2,7 @@
  "errors": [],
  "files": {
   "https://dadosabertos-download.cgu.gov.br/CGUPJ/CGUPJ.csv": {
-   "last_checked": "2026-12-11T15:23:02+00:00",
+   "last_checked": "2026-12-12T12:53:06+00:00",
    "versions": [
     {
      "asset": "2026-12-10_af8761a893_CGUPJ.csv",
@@ -14,7 +14,7 @@
    ]
   },
   "https://www.gov.br/cgu/pt-br/acesso-a-informacao/dados-abertos/arquivos/cgu-pj/arquivos/dicionario-de-dados-cgu-pj.xlsx": {
-   "last_checked": "2026-12-11T15:23:05+00:00",
+   "last_checked": "2026-12-12T12:53:08+00:00",
    "versions": [
     {
      "asset": "2026-12-10_b68211c448_dicionario-de-dados-cgu-pj.xlsx",
@@ -26,7 +26,7 @@
    ]
   }
  },
- "last_run": "2026-12-12T10:48:42+00:00",
+ "last_run": "2026-12-12T12:53:08+00:00",
  "links_seen": [
   "https://dadosabertos-download.cgu.gov.br/CGUPJ/CGUPJ.csv",
   "https://www.gov.br/cgu/pt-br/acesso-a-informacao/dados-abertos/arquivos/cgu-pj/arquivos/dicionario-de-dados-cgu-pj.xlsx"
