@@ -249,7 +249,18 @@
    ]
   }
  },
- "last_run": "2026-12-12T10:51:45+00:00",
- "links_seen": [],
+ "last_run": "2026-12-12T12:41:55+00:00",
+ "links_seen": [
+  "https://www.dnit.gov.py/documents/20123/4146814/ruc0.zip/695f47bb-7f65-d691-1c65-2ede912c1fad?t=1796213655224",
+  "https://www.dnit.gov.py/documents/20123/4146814/ruc1.zip/9362af8e-0ffb-b515-01e9-0c0744ecebb0?t=1796213656034",
+  "https://www.dnit.gov.py/documents/20123/4146814/ruc2.zip/55032410-fe55-9084-3f6e-b97e7c9febb7?t=1796213656827",
+  "https://www.dnit.gov.py/documents/20123/4146814/ruc3.zip/1b05c426-901d-c860-fad3-1d9a65e7985b?t=1796213657645",
+  "https://www.dnit.gov.py/documents/20123/4146814/ruc4.zip/6753c1fb-2185-a51c-9111-ad8ae9525877?t=1796213658461",
+  "https://www.dnit.gov.py/documents/20123/4146814/ruc5.zip/50ea60b4-fe6d-814b-6160-0dc3b064913f?t=1796213659274",
+  "https://www.dnit.gov.py/documents/20123/4146814/ruc6.zip/e7bed9b1-5158-86e5-91b4-d06cb771891b?t=1796213660136",
+  "https://www.dnit.gov.py/documents/20123/4146814/ruc7.zip/e163589d-96d0-fd11-5d4e-d377af40f929?t=1796213660927",
+  "https://www.dnit.gov.py/documents/20123/4146814/ruc8.zip/862b524b-7e5a-35c9-cbe3-ff131fb312c8?t=1796213661721",
+  "https://www.dnit.gov.py/documents/20123/4146814/ruc9.zip/21fb0703-d595-9d5a-13b9-8e9d881abe74?t=1796213662526"
+ ],
  "source": "Paraguay: SET taxpayer register (RUC)"
 }
