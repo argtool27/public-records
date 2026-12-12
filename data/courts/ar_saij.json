@@ -1,6 +1,6 @@
 {
- "last_run": "2026-12-11T20:09:41+00:00",
- "new_last_run": 382,
+ "last_run": "2026-12-12T02:26:24+00:00",
+ "new_last_run": 0,
  "newest": "2026-12-04",
  "note": "fallo month slices cleared 2026-12-11: an overlap of two runs had left them marked done without their records",
  "oldest": "2000-02-03",
