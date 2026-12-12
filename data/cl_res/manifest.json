@@ -86,7 +86,7 @@
    ]
   },
   "https://datos.gob.cl/dataset/363edd60-4919-4ff1-b85f-f8e14d61285a/resource/472de7b5-384f-452d-9da5-2928689d8f2f/download/202611-sociedades-por-fecha-rut-constitucion.csv": {
-   "last_checked": "2026-12-11T18:10:53+00:00",
+   "last_checked": "2026-12-12T14:11:09+00:00",
    "versions": [
     {
      "asset": "2026-12-11_97064f32a7_202611-sociedades-por-fecha-rut-constitucion.csv",
@@ -182,7 +182,7 @@
    ]
   }
  },
- "last_run": "2026-12-12T12:41:49+00:00",
+ "last_run": "2026-12-12T14:11:09+00:00",
  "links_seen": [
   "https://datos.gob.cl/dataset/363edd60-4919-4ff1-b85f-f8e14d61285a/resource/fd2b91b0-eb8e-45f1-98d0-1f3316bb6468/download/2013-sociedades-por-fecha-rut-constitucion.csv",
   "https://datos.gob.cl/dataset/363edd60-4919-4ff1-b85f-f8e14d61285a/resource/ba5d9b2a-c292-45f5-9767-93420c62529e/download/2014-sociedades-por-fecha-rut-constitucion.csv",
