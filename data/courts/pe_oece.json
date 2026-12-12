@@ -1,9 +1,9 @@
 {
- "last_run": "2026-12-11T20:59:30+00:00",
- "new_last_run": 9924,
+ "last_run": "2026-12-12T03:21:35+00:00",
+ "new_last_run": 25,
  "newest": "2026-10-01",
- "oldest": "2025-03-11",
- "records": 9924,
+ "oldest": "2025-03-05",
+ "records": 9949,
  "source": "pe_oece",
  "uploaded": true
 }
